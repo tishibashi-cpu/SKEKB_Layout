@@ -1,6 +1,11 @@
 ! Synrad3D wall file (auto-generated) ring=LER
-! sections=185  shapes=91
-! 差し込み（config/<ring>_wall_inserts.json）:
+! sections=219  shapes=99
+! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
+!   ダクト両端配置: Component 1177 行、アンカー（磁石ダクト）600 本、つなぎ目の中央値 200 mm
+!   ダクトが入りきらず縮めた区間 29 か所: QLA4LP–QLA5LP, QD3P.2–QF4P.2, QD3P.4–QF4P.4, QS1FRP–BS2FRP.1, BV1P.1–BV1P.2, QI5P–QI6P, QSBFLP–QS2FLP, QD3P.22–QF4P.22 …
+!   磁石ダクト同士が重なり中点で接続 18 か所（最大 473 mm）
+!   前後とつながるようにテーパーの向きを反転: DTF0503aP, DTOg1450nP, DQX2220dP, DTTctir1097aP
+!   duct_cross_section で差し替え: XRM(0)1026aP→補間
 !   IR left (QCSLP): s=0.5100..2.5100 に 19 断面
 !   IR right (QCSRP): s=3013.7265..3015.8165 に 19 断面
 !   IR right ridge: s=3015.8540..3016.0840 に 47 断面
@@ -15,6 +20,7 @@
 !   D02H1: s=2872.9626..2872.9726 に 2 断面
 !   D02H2: s=2895.8999..2895.9099 に 2 断面
 !   D03H1: s=2616.9764..2616.9864 に 2 断面
+!   chicane NRP: s=658.4076..672.0976、14 点（dx 最大 134.8 mm）
 
 &place section = 0.51000, "IR left (QCSLP)", "f20" /
 &place section = 0.58700, "IR left (QCSLP)", "f20" /
@@ -35,43 +41,72 @@
 &place section = 2.41200, "IR left (QCSLP)", "f70_3" /
 &place section = 2.46200, "IR left (QCSLP)", "f80" /
 &place section = 2.51000, "IR left (QCSLP)", "f80" /
-&place section = 4.62907, "QKALP", "f80" /
-&place section = 13.99846, "QLC1LP", "f80" /
-&place section = 20.38328, "QLC2LP", "f90" /
-&place section = 29.85970, "BLY2LP.1", "f90" /
-&place section = 38.40437, "BLY3LP.1", "f90x220_Ar" /
-&place section = 55.12492, "BLY3LP.2", "f90x220_Ar" /
-&place section = 61.74022, "BLY2LP.2", "f90" /
-&place section = 67.23183, "QLB1LP", "f90" /
-&place section = 67.81555, "QLB1LP", "f90x220_Ar" /
-&place section = 116.30457, "BLX2LP.2", "f90x220_Ar" /
-&place section = 118.53486, "BLX2LP.2", "f90" /
-&place section = 121.02654, "BLA1LP", "f90" /
-&place section = 129.58927, "QLA3LP", "f90x220_Ar" /
-&place section = 656.79124, "QW6NRP", "f90x220_Ar" /
-&place section = 658.71652, "BP2NRP.1", "f90x220_St" /
-&place section = 868.99492, "QS1NP.2", "f90x220_St" /
-&place section = 873.88485, "QSBNP.2", "f90x220_Ar" /
-&place section = 1401.51899, "QR6P", "f90x220_Ar" /
-&place section = 1409.22372, "QR5P", "f90x220H24" /
-&place section = 1423.11243, "QR3P", "f90x220H24" /
-&place section = 1431.94913, "QR2P", "f150" /
-&place section = 1484.96933, "QV4P.1", "f150" /
-&place section = 1491.74293, "QV3P.1", "f94" /
-&place section = 1498.41705, "QV1P.1", "f94" /
-&place section = 1500.62744, "BV2P.1", "f64" /
-&place section = 1516.93770, "-BV2P.2", "f64" /
-&place section = 1520.08731, "QV1P.2", "f94" /
-&place section = 1526.76143, "QV3P.2", "f94" /
-&place section = 1533.41209, "QV4P.2", "f150" /
-&place section = 1577.59559, "QI3P", "f150" /
-&place section = 1587.17978, "QI4P", "60x40" /
-&place section = 1611.24392, "QI7P", "60x40" /
-&place section = 1616.52973, "QI8P", "f90x220_Ar" /
-&place section = 1623.44182, "QS1FLP", "f90x220_Ar" /
-&place section = 1628.33175, "QSBFLP", "122x50" /
-&place section = 1633.22168, "QS2FLP", "f90" /
-&place section = 1633.68395, "QS2FLP", "f90x220_Ar" /
+&place section = 15.80748, "DTTtig2305aP_in", "f80" /
+&place section = 18.11248, "DTTtig2305aP_out", "f90" /
+&place section = 34.49253, "DTTir1190aP_in", "f90" /
+&place section = 35.68253, "DTTir1190aP_out", "f90x220_Ar" /
+&place section = 60.38939, "DTTt0878aP_in", "f90x220_Ar" /
+&place section = 61.26739, "DTTt0878aP_out", "f90" /
+&place section = 66.55319, "DQX1941uP_in", "f90" /
+&place section = 68.47299, "DQX1941uP_out", "f90x220_Ar" /
+&place section = 116.01971, "DBTc2800aP_in", "f90x220_Ar" /
+&place section = 118.81971, "DBTc2800aP_out", "f90" /
+&place section = 125.55340, "DTT1075aP_in", "f90" /
+&place section = 126.62840, "DTT1075aP_out", "f90x220_Ar" /
+&place section = 658.00213, "DQA1961dP_out", "f90x220_Ar" /
+&place section = 658.40763, "DBW1510uP_in", "f90x220_St" /
+&place section = 659.91763, "chicane NRP", "f90x220_St_x+23.70" /
+&place section = 660.11638, "chicane NRP", "f90x220_St_x+30.00" /
+&place section = 662.49338, "chicane NRP", "f90x220_St_x+104.70" /
+&place section = 662.69213, "chicane NRP", "f90x220_St_x+111.00" /
+&place section = 664.20313, "chicane NRP", "f90x220_St_x+134.80" /
+&place section = 664.40263, "chicane NRP", "f90x220_St_x+134.80" /
+&place section = 666.10263, "chicane NRP", "f90x220_St_x+134.80" /
+&place section = 666.30213, "chicane NRP", "f90x220_St_x+134.80" /
+&place section = 667.81313, "chicane NRP", "f90x220_St_x+111.00" /
+&place section = 668.01188, "chicane NRP", "f90x220_St_x+104.70" /
+&place section = 670.38888, "chicane NRP", "f90x220_St_x+30.00" /
+&place section = 670.58763, "chicane NRP", "f90x220_St_x+23.70" /
+&place section = 672.09763, "chicane NRP", "f90x220_St" /
+&place section = 872.78452, "DSWir2390aP_out", "f90x220_St" /
+&place section = 873.20298, "DQAb1826uP_in", "f90x220_Ar" /
+&place section = 1408.25166, "DTF0200aP_in", "f90x220_Ar" /
+&place section = 1408.45166, "DTF0200aP_out", "f90x220H24" /
+&place section = 1427.41649, "DTF0200fP_in", "f90x220H24" /
+&place section = 1427.61649, "DTF0200fP_out", "f90x220" /
+&place section = 1427.69879, "DTF1860aP_in", "f90x220" /
+&place section = 1429.55879, "DTF1860aP_out", "f150" /
+&place section = 1486.49671, "DTF1360aP_in", "f150" /
+&place section = 1487.85671, "DTF1360aP_out", "f94" /
+&place section = 1499.52119, "DTFm0780fP_in", "f94" /
+&place section = 1500.30119, "DTFm0780fP_out", "f64" /
+&place section = 1505.78257, "DSF7400aP_in", "f64" /
+&place section = 1509.48257, "DSF7400aP_1", "60x40" /
+&place section = 1513.18257, "DSF7400aP_out", "f64" /
+&place section = 1518.66395, "DTFm0780gP_in", "f64" /
+&place section = 1519.44395, "DTFm0780gP_out", "f94" /
+&place section = 1527.90028, "DTF0242fP_in", "f94" /
+&place section = 1528.14228, "DTF0242fP_out", "f110" /
+&place section = 1530.64609, "DTF0242gP_in", "f110" /
+&place section = 1530.88809, "DTF0242gP_out", "f94" /
+&place section = 1531.11999, "DTF1360gP_in", "f94" /
+&place section = 1532.47999, "DTF1360gP_out", "f150" /
+&place section = 1579.16052, "DTF1080aP_in", "f150" /
+&place section = 1580.24052, "DTF1080aP_out", "f94" /
+&place section = 1583.90095, "DTF0503aP_in", "f94" /
+&place section = 1584.40395, "DTF0503aP_out", "60x40" /
+&place section = 1613.01047, "DTFi0572aP_in", "60x40" /
+&place section = 1613.58247, "DTFi0572aP_out", "76x48" /
+&place section = 1615.19713, "DTA0250aP_in", "76x48" /
+&place section = 1615.44713, "DTA0250aP_out", "f80" /
+&place section = 1615.70179, "DTAg0306aP_in", "f80" /
+&place section = 1616.00779, "DTAg0306aP_out", "f90x220_Ar" /
+&place section = 1626.19391, "DTAi1368aP_in", "f90x220_Ar" /
+&place section = 1627.56191, "DTAi1368aP_out", "122x50" /
+&place section = 1629.23289, "DSAabt3440aP_in", "122x50" /
+&place section = 1632.43781, "DSAabt3440aP_out", "f90" /
+&place section = 1632.43781, "DQA2030dP_in", "f90" /
+&place section = 1634.46781, "DQA2030dP_out", "f90x220_Ar" /
 &place section = 1787.64199, "D06H3_in", "f90x220_Ar" /
 &place section = 1787.94199, "D06H3_tip", "D06H3" /
 &place section = 1788.10199, "D06H3_tip", "D06H3" /
@@ -88,24 +123,30 @@
 &place section = 1870.57329, "D06V1_out", "f90x220_Ar" /
 &place section = 1870.57329, "D06V1_out", "D06V1_colL:D06V1_lobeL@END" /
 &place section = 1870.57329, "D06V1_out", "D06V1_colR:D06V1_lobeR@END" /
-&place section = 2165.20276, "QW6ORP", "f90x220_Ar" /
-&place section = 2177.44776, "QW5ORP", "f150" /
-&place section = 2205.72516, "QW2ORP", "f150" /
-&place section = 2212.73663, "QN1OP", "f90x220_Ar" /
-&place section = 2213.19741, "QN1OP", "f90" /
-&place section = 2221.09363, "QN2OP.1", "f90x220_Ar" /
+&place section = 2172.46678, "DTOg1860aP_in", "f90x220_Ar" /
+&place section = 2174.32678, "DTOg1860aP_out", "f150" /
+&place section = 2208.85168, "DTOg1450nP_in", "f150" /
+&place section = 2210.71168, "DTOg1450nP_out", "f90" /
+&place section = 2211.80702, "DQX2220dP_in", "f90" /
+&place section = 2214.12702, "DQX2220dP_out", "f90x220_Ar" /
+&place section = 2227.91602, "DSAia0608nP_out", "f90x220_Ar" /
+&place section = 2227.91602, "DSWb3670nP_in", "f90x220_St" /
+&place section = 2234.22355, "DSWa3670nP_out", "f90x220_St" /
+&place section = 2234.22355, "DSAi0800nP_in", "f90x220_Ar" /
 &place section = 2236.63012, "D05V1_in", "f90x220_Ar" /
 &place section = 2236.63012, "D05V1_in", "D05V1_colL:D05V1_lobeL@START" /
 &place section = 2236.63012, "D05V1_in", "D05V1_colR:D05V1_lobeR@START" /
 &place section = 2236.93012, "D05V1_tip", "D05V1" /
 &place section = 2236.94012, "D05V1_tip", "D05V1" /
-&place section = 2237.24012, "D05V1_out", "f90x220_Ar" /
+&place section = 2237.24012, "D05V1_out", "f90x220_St" /
 &place section = 2237.24012, "D05V1_out", "D05V1_colL:D05V1_lobeL@END" /
 &place section = 2237.24012, "D05V1_out", "D05V1_colR:D05V1_lobeR@END" /
-&place section = 2258.04863, "QN5OP", "f90x220_Ar" /
-&place section = 2262.34143, "QN6OP", "f90x220_St" /
-&place section = 2376.54101, "QS1OP.2", "f90x220_St" /
-&place section = 2381.43094, "QSBOP.2", "f90x220_Ar" /
+&place section = 2243.33002, "DSWd3670nP_out", "f90x220_St" /
+&place section = 2243.33002, "DSAib0608nP_in", "f90x220_Ar" /
+&place section = 2261.73883, "DSAci1200nP_out", "f90x220_Ar" /
+&place section = 2261.93882, "DQWg1266dP_in", "f90x220_St" /
+&place section = 2380.32987, "DSWir2390aP_out", "f90x220_St" /
+&place section = 2380.74833, "DQAb1826uP_in", "f90x220_Ar" /
 &place section = 2546.60525, "D03V4_in", "f90x220_Ar" /
 &place section = 2546.60525, "D03V4_in", "D03V4_colL:D03V4_lobeL@START" /
 &place section = 2546.60525, "D03V4_in", "D03V4_colR:D03V4_lobeR@START" /
@@ -138,10 +179,10 @@
 &place section = 2896.20993, "D02H2_out", "f90x220_Ar" /
 &place section = 2896.20993, "D02H2_out", "D02H2_colB:D02H2_lobeB@END" /
 &place section = 2896.20993, "D02H2_out", "D02H2_colT:D02H2_lobeT@END" /
-&place section = 2919.90539, "BLX2RP.2", "f90x220_Ar" /
-&place section = 2922.13568, "BLX2RP.2", "f90" /
-&place section = 2923.44968, "QLB4RP", "f90" /
-&place section = 2924.03340, "QLB4RP", "f90x220_Ar" /
+&place section = 2919.63154, "DBT2778aP_in", "f90x220_Ar" /
+&place section = 2922.40954, "DBT2778aP_out", "f90" /
+&place section = 2922.88154, "DQX1720uP_in", "f90" /
+&place section = 2924.54261, "DQX1720uP_out", "f90x220_Ar" /
 &place section = 2930.16708, "D02V1_in", "f90x220_Ar" /
 &place section = 2930.16708, "D02V1_in", "D02V1_colL:D02V1_lobeL@START" /
 &place section = 2930.16708, "D02V1_in", "D02V1_colR:D02V1_lobeR@START" /
@@ -154,9 +195,8 @@
 &place section = 2947.44001, "D02H3_tip", "D02H3" /
 &place section = 2947.45001, "D02H3_tip", "D02H3" /
 &place section = 2947.75002, "D02H3_out", "f90x220_Ar" /
-&place section = 2979.62662, "BLY3RP.2", "f90x220_Ar" /
-&place section = 2983.89911, "BLY2RP.2", "f90" /
-&place section = 2996.95147, "QLC2RP", "f90" /
+&place section = 2982.32710, "DTTctir1097aP_in", "f90x220_Ar" /
+&place section = 2983.42410, "DTTctir1097aP_out", "f90" /
 &place section = 3000.11975, "D02H4_in", "f90" /
 &place section = 3000.11975, "D02H4_in", "D02H4_colB:D02H4_lobeB@START" /
 &place section = 3000.11975, "D02H4_in", "D02H4_colT:D02H4_lobeT@START" /
@@ -165,8 +205,8 @@
 &place section = 3000.72975, "D02H4_out", "f90" /
 &place section = 3000.72975, "D02H4_out", "D02H4_colB:D02H4_lobeB@END" /
 &place section = 3000.72975, "D02H4_out", "D02H4_colT:D02H4_lobeT@END" /
-&place section = 3002.73288, "QLC1RP", "f80" /
-&place section = 3011.33302, "QKARP", "f80" /
+&place section = 3001.71315, "DTTcg0300aP_in", "f90" /
+&place section = 3001.96575, "DTTcg0300aP_out", "f80" /
 &place section = 3013.72650, "IR right (QCSRP)", "f80" /
 &place section = 3013.77450, "IR right (QCSRP)", "f80" /
 &place section = 3013.82450, "IR right (QCSRP)", "f70_3" /
@@ -246,6 +286,13 @@
   v(1) = 0.03, 0
   v(2) = 0.01, 0.02, 0.02
   v(3) = 0, 0.02
+/
+
+&shape_def   ! auto (racetrack)
+  name = "76x48"
+  v(1) = 0.038, 0
+  v(2) = 0.014, 0.024, 0.024
+  v(3) = 0, 0.024
 /
 
 &shape_def
@@ -483,6 +530,12 @@
   name = "f10_88"
   v(1) = 0.00544, 0
   v(2) = 0, 0.00544, 0.00544
+/
+
+&shape_def   ! auto (circle)
+  name = "f110"
+  v(1) = 0.055, 0
+  v(2) = 0, 0.055, 0.055
 /
 
 &shape_def   ! auto (circle)
@@ -810,6 +863,16 @@
 /
 
 &shape_def
+  name = "f90x220"
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
   name = "f90x220H24"
   v(1) = 0.11, 0
   v(2) = 0.11, 0.0078
@@ -836,6 +899,61 @@
 
 &shape_def
   name = "f90x220_St"
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
+  name = "f90x220_St_x+104.70"
+  r0 = 0.1047, 0
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
+  name = "f90x220_St_x+111.00"
+  r0 = 0.111, 0
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
+  name = "f90x220_St_x+134.80"
+  r0 = 0.1348, 0
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
+  name = "f90x220_St_x+23.70"
+  r0 = 0.0237, 0
+  v(1) = 0.11, 0
+  v(2) = 0.11, 0.0028
+  v(3) = 0.1058, 0.007, 0.0042
+  v(4) = 0.0565, 0.007
+  v(5) = 0.04168, 0.01697, -0.016
+  v(6) = 0, 0.045, 0.045
+/
+
+&shape_def
+  name = "f90x220_St_x+30.00"
+  r0 = 0.03, 0
   v(1) = 0.11, 0
   v(2) = 0.11, 0.0028
   v(3) = 0.1058, 0.007, 0.0042

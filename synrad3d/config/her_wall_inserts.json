@@ -23,6 +23,10 @@
       "guard": 0.411
     }
   },
+  "duct_cross_section": {
+    "_note": "Duct_Type の断面コードを wall file 用に差し替える（ダクト名: 断面コード）。null は断面を置かず、前後のダクトの断面から補間する。",
+    "XRM(0)1626aE": null
+  },
   "inserts": [
     {
       "name": "IR left (QCSLE)",
