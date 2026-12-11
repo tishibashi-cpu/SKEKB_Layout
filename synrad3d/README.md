@@ -656,6 +656,20 @@ CAD の X 軸と全体座標の x 軸は平行とみなしています（LER の
 最大 +0.8 mm）。このずれは Synrad3D がラティスを追跡するときに入るので、wall には
 入れません。
 
+**垂直方向の向き（確認中）**：ラティスの s は両リングとも Belle II の −z 向きなので、+x を外側
+（Belle II の +x）とすると、右手系ではラティスの +y は Belle II の下向きになります。Xsuite 002 の
+アパーチャ（ジャックさん作成）も、LER のパイプの上下のずれがこの向き（+1.0 / +1.5 mm）で
+入っています。確認が取れるまで、2 種類を作れるようにしています。
+
+```bash
+python step_to_wall.py IR_modified_11_vacuum.stp --ring ler                  # +y = CAD +z（上向き）→ IR_LER_step.json
+python step_to_wall.py IR_modified_11_vacuum.stp --ring ler --y-axis down    # +y = CAD −z（下向き）→ IR_LER_step_ydown.json
+python synrad3d_wall.py sler_1802_60_1.dispog                                # 上向き版を使う
+python synrad3d_wall.py sler_1802_60_1.dispog --ir-variant ydown -o sler_1802_60_1_ydown.wall3d
+```
+
+`--ir-variant NAME` は、差し込み台帳の `sections_file` の名前に `_NAME` を付けたファイルを読みます。
+
 **IP**：CAD の x に垂直な面で 50 mm おきに切り、|x| ≥ 600 mm のパイプ断面の中心を直線で
 当てはめ、2 本の交点を IP とします。このモデルでは CAD の (−0.36, −18552.90, 0) mm で、
 IP チェンバの中心軸と、入射・出射の 4 本のパイプの中心線も 0.05 mm 以内でこの点を

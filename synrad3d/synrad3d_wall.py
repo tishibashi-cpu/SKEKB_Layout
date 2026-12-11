@@ -657,6 +657,9 @@ def _find_config_file(name, base_dir):
     return base_dir / path
 
 
+IR_VARIANT = ""   # --ir-variant で設定。sections_file の名前に _<variant> を付けて読む
+
+
 def _expand_sections_files(inserts, base_dir, elements, notes):
     """
     {"sections_file": ...}（step_to_wall.py の出力）を、IP の上流側・下流側の 2 件の
@@ -670,7 +673,12 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
             out.append(ins)
             continue
         name = ins.get("name", "STEP")
-        path = _find_config_file(ins["sections_file"], base_dir)
+        fname = ins["sections_file"]
+        if IR_VARIANT:                        # --ir-variant ydown → IR_LER_step_ydown.json
+            q = Path(fname)
+            fname = str(q.with_name(f"{q.stem}_{IR_VARIANT}{q.suffix}"))
+            name = f"{name} [{IR_VARIANT}]"
+        path = _find_config_file(fname, base_dir)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
@@ -1314,9 +1322,13 @@ def _main(argv=None):
                    help="頂点規則に違反した形状があっても wall file を書き出す（確認用）")
     p.add_argument("--include-fake", action="store_true",
                    help="--update-collimators: FPM*（実機なしのマーカー）も取り込む")
+    p.add_argument("--ir-variant", default="",
+                   help="STEP の IR 断面ファイルの別版を使う（例: ydown → IR_<RING>_step_ydown.json）")
     p.add_argument("--placement", choices=["duct", "element"], default="duct",
                    help="断面の置き方: duct=ダクト両端（既定）/ element=要素ごとに 1 つ（旧方式）")
     a = p.parse_args(argv)
+    global IR_VARIANT
+    IR_VARIANT = a.ir_variant
 
     if a.check_shapes:
         res = check_library()
