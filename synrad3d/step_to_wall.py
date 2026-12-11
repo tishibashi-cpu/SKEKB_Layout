@@ -567,7 +567,8 @@ def _key(sh):
 
 
 def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02,
-          margin=30.0, log=print, cache=None, use_pipe_axis=False, cad_rotation=0.0):
+          margin=30.0, log=print, cache=None, use_pipe_axis=False, cad_rotation=0.0,
+          y_axis="up"):
     solids = load_solids(step_path)
     log(f"立体 {len(solids)} 個を読み込みました")
     axes = fit_axes(solids)
@@ -600,6 +601,9 @@ def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02
 
     shapes, names, secs, kinds = {}, {}, [], {}
     tag = RINGS[ring]["tag"]
+    if y_axis == "down":                      # wall の +y を CAD の -z（下向き）にする
+        from shapely.affinity import scale
+        kept = [(s, scale(poly, 1.0, -1.0, origin=(0, 0)), r) for s, poly, r in kept]
     for s, poly, _r in kept:
         sh, kind = to_shape(poly, tol)
         k = _key(sh)
@@ -617,7 +621,8 @@ def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02
         "source": Path(step_path).name,
         "ring": ring.upper(),
         "axes": axes,
-        "settings": {"coarse_mm": coarse, "fine_mm": fine, "tol_mm": tol},
+        "settings": {"coarse_mm": coarse, "fine_mm": fine, "tol_mm": tol,
+                     "y_axis": "CAD -z（下向き）" if y_axis == "down" else "CAD +z（上向き）"},
         "sections": secs,
         "shapes": shapes,
     }, {"samples": len(samp), "kept": len(kept), "shapes": len(shapes), "kinds": kinds,
@@ -639,6 +644,10 @@ def main(argv=None):
                    help="基準軌道ではなく、当てはめたパイプ軸に垂直に切る（旧方式）")
     p.add_argument("--cad-rotation", type=float, default=0.0,
                    help="CAD の X 軸と全体座標の x 軸のなす角 [mrad]（既定 0）")
+    p.add_argument("--y-axis", choices=["up", "down"], default="up",
+                   help="wall の +y を CAD の +z（up、既定）か -z（down）にする。down の出力は "
+                        "IR_<RING>_step_ydown.json。ラティスの s が Belle II の -z 向きで +x が外側なら、"
+                        "右手系では +y は下向き（down）になる")
     p.add_argument("--axes-only", action="store_true", help="ビーム軸の当てはめ結果だけ表示")
     a = p.parse_args(argv)
 
@@ -650,8 +659,11 @@ def main(argv=None):
         p.error("--ring を指定してください")
     lo, hi = (a.s_range if a.s_range else (None, None))
     data, st = build(a.step, a.ring, lo, hi, a.coarse, a.fine, a.tol, cache=a.cache,
-                     use_pipe_axis=a.pipe_axis, cad_rotation=a.cad_rotation / 1000)
-    out = Path(a.output) if a.output else _HERE / "config" / "wall_profiles" / f"IR_{a.ring.upper()}_step.json"
+                     use_pipe_axis=a.pipe_axis, cad_rotation=a.cad_rotation / 1000,
+                     y_axis=a.y_axis)
+    suffix = "_ydown" if a.y_axis == "down" else ""
+    out = Path(a.output) if a.output else (_HERE / "config" / "wall_profiles"
+                                           / f"IR_{a.ring.upper()}_step{suffix}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     ax = data["axes"]
