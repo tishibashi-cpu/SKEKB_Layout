@@ -379,6 +379,9 @@ def _ridge_sections(rg: dict):
 def _insert_sections(ins: dict, base_dir: Path):
     """1 件の insert レコード → [(s, shape_id, shape|None, label), ...] と s 範囲。"""
     name = ins.get("name", ins.get("shape", "insert"))
+    if "_secs" in ins:                       # sections_file を展開したもの
+        secs = ins["_secs"]
+        return secs, (secs[0][0], secs[-1][0])
     if "profile" in ins:
         secs = [(s, sid, sh, name) for s, sid, sh in
                 _profile_sections(ins["profile"], base_dir)]
@@ -644,10 +647,69 @@ def apply_offsets(sections, entries, library, auto_cache, elem):
     return sections, notes
 
 
+def _find_config_file(name, base_dir):
+    path = Path(name)
+    if path.is_absolute():
+        return path
+    for d in _CONFIG_DIRS:
+        if (d / path).exists():
+            return d / path
+    return base_dir / path
+
+
+def _expand_sections_files(inserts, base_dir, elements, notes):
+    """
+    {"sections_file": ...}（step_to_wall.py の出力）を、IP の上流側・下流側の 2 件の
+    差し込みに展開する。ファイルの s は IP からの距離 [m]（負 = 上流）で、
+    負の s は周長 C を足して s = C + s に置く。C は dispog から取る
+    （"circumference" で上書き可）。
+    """
+    out = []
+    for ins in inserts:
+        if "sections_file" not in ins or ins.get("disabled"):
+            out.append(ins)
+            continue
+        name = ins.get("name", "STEP")
+        path = _find_config_file(ins["sections_file"], base_dir)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            notes.append(f"{name}: 読み込み失敗 ({e})")
+            continue
+        circ = ins.get("circumference")
+        if circ is None and elements:
+            circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+        if circ is None:
+            notes.append(f"{name}: 周長が分からないので IP の上流側を置けません")
+        shapes = data.get("shapes", {})
+        down, up = [], []
+        for rec in data.get("sections", []):
+            sid = rec["shape"]
+            sh = dict(shapes[sid])
+            kind = sh.pop("_kind", "")
+            sh["_auto"] = f"STEP {kind}".strip()
+            s = float(rec["s"])
+            if s >= 0:
+                down.append((s, sid, sh, name))
+                if s == 0 and circ is not None:          # IP の断面は周回の終わりにも置く
+                    up.append((float(circ), sid, sh, name))
+            elif circ is not None:
+                up.append((float(circ) + s, sid, sh, name))
+        base = {k: v for k, v in ins.items() if k != "sections_file"}
+        if up:
+            out.append(dict(base, name=f"{name} 上流", _secs=sorted(up, key=lambda r: r[0])))
+        if down:
+            out.append(dict(base, name=f"{name} 下流", _secs=sorted(down, key=lambda r: r[0])))
+        notes.append(f"{name}: {data.get('source', path.name)} から "
+                     f"{len(up) + len(down)} 断面（形状 {len(shapes)} 種）")
+    return out
+
+
 def apply_inserts(sections, inserts, library, auto_cache, placeholders, base_dir,
                   elements=None):
     """自動生成の断面列に insert を適用して返す。offset はほかの差し込みの後に適用する。"""
     notes = []
+    inserts = _expand_sections_files(inserts, base_dir, elements, notes)
     offsets = [i for i in inserts if "offset" in i and not i.get("disabled")]
     for ins in inserts:
         if ins.get("disabled") or "offset" in ins:

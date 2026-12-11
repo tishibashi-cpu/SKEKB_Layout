@@ -29,6 +29,13 @@
   },
   "inserts": [
     {
+      "name": "IR (STEP)",
+      "sections_file": "wall_profiles/IR_HER_step.json",
+      "replace": true,
+      "guard": 0.0,
+      "_note": "step_to_wall.py で IR_modified_11_vacuum.stp（真空領域の 3D モデル）から作った IR の断面列。QCS のプロファイルとリッジを置き換える。s は IP からの距離で、負（上流）は周長を足して置く。"
+    },
+    {
       "name": "IR left (QCSLE)",
       "profile": {
         "file": "wall_profiles/QCSLE.csv",
@@ -42,7 +49,9 @@
         "size_scale": 1.0
       },
       "replace": true,
-      "guard": 0.0
+      "guard": 0.0,
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
       "name": "IR right (QCSRE)",
@@ -58,25 +67,29 @@
         "size_scale": 1.0
       },
       "replace": true,
-      "guard": 0.0
+      "guard": 0.0,
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
-      "name": "IR left ridge",
+      "name": "IR right ridge",
       "ridge": {
-        "s_start": 0.231,
-        "s_end": 0.461,
+        "s_start": 3015.854,
+        "s_end": 3016.084,
         "pitch_mm": 10.0,
         "shape": "sawtooth",
         "crest_width_mm": 0.0,
         "flank_mm": 0.0,
         "height_mm": 0.467,
-        "base_d_start_mm": 10.94,
-        "base_d_end_mm": 20.97,
+        "base_d_start_mm": 20.97,
+        "base_d_end_mm": 10.94,
         "round_mm": 0.01,
         "start_with": "crest"
       },
       "replace": true,
-      "_note": "LER の IR right ridge を IP（s = 0 ≡ 3016.315 m）について鏡映したもの。s' = 3016.315 - s で、IP に近い側（s = 0.231 m）が細い（φ10.94）。IP 手前の絞りで、上流からの放射光を散乱させて衝突点チェンバに入れないための構造。"
+      "_note": "LER と同じく IP の上流側（s = C - 0.461 .. C - 0.231 m、C = 3016.315 m とした値）。STEP モデルでも HER のリッジは上流側（CAD の -x 側）にある。Belle II の z で見ると LER と鏡像だが、s で見ると両リングとも上流側。IP に近い側が細い（φ10.94）。",
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
       "name": "D01H3",
