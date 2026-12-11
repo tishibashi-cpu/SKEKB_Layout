@@ -33,7 +33,8 @@
  "settings": {
   "coarse_mm": 5.0,
   "fine_mm": 0.25,
-  "tol_mm": 0.02
+  "tol_mm": 0.02,
+  "y_axis": "CAD +z（上向き）"
  },
  "sections": [
   {
