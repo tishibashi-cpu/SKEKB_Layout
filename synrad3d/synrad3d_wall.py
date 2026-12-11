@@ -13,9 +13,14 @@ Bmad/Synrad3D の wall file は Fortran namelist 形式で、縦位置 s ごと�
       ...
     /
 
-本ツールは既存パイプラインの 2 つの情報だけで wall file を半自動生成する:
+本ツールは既存パイプラインの情報だけで wall file を半自動生成する:
   * 各要素の縦位置 s        … dispog（skekb_layout.parse_dispog）
-  * 各要素の断面コード      … Duct_Type の Cross Section（config/*_ducttype.json）
+  * ダクトの並びと長さ      … Component（config/*_component.json）
+  * 各ダクトの断面コード    … Duct_Type の Cross Section（config/*_ducttype.json）
+
+断面は各ダクトの入口・出口（フランジ位置）に置く（→ duct_layout）。フランジ位置は
+磁石ダクトを磁石中心に合わせ、その間のダクトを長さどおり並べてベローズで余りを
+吸収させて求める。--placement element で旧方式（要素の入口に 1 つ）にもできる。
 
 断面コード → 形状 の対応:
   * レーストラック "WxH" … 自動。半幅 W/2・半高 H/2、両端は半径 H/2 の半円。
@@ -25,7 +30,7 @@ Bmad/Synrad3D の wall file は Fortran namelist 形式で、縦位置 s ごと�
   * 円 "fNNN" / "fNN_MM" / "fNN.M" / "fNNN-n" … 自動。直径 NNN.MM[mm] の円。
       "_" と "." はどちらも小数点（旧ファイルは f15_98 と f9.6 が混在）。
       末尾の "-n" は同径パイプの枝番（f20-1 / f20-2）であってテーパーではない。
-  * テーパー "A^B" / "A-B"（A,B が断面コードのとき）… A,B を要素の前後に分けて配置
+  * テーパー "A^B" / "A-B"（A,B が断面コードのとき）… A,B をダクトの入口・出口に配置
   * それ以外（アンテチェンバ系 f90x220_Ar など）… config/wall_shapes.json でユーザ定義
 
 Synrad3D は隣接断面間を r(θ) で線形補間するため、同一断面が続く区間は両端だけ置けば良い
@@ -374,6 +379,9 @@ def _ridge_sections(rg: dict):
 def _insert_sections(ins: dict, base_dir: Path):
     """1 件の insert レコード → [(s, shape_id, shape|None, label), ...] と s 範囲。"""
     name = ins.get("name", ins.get("shape", "insert"))
+    if "_secs" in ins:                       # sections_file を展開したもの
+        secs = ins["_secs"]
+        return secs, (secs[0][0], secs[-1][0])
     if "profile" in ins:
         secs = [(s, sid, sh, name) for s, sid, sh in
                 _profile_sections(ins["profile"], base_dir)]
@@ -639,10 +647,96 @@ def apply_offsets(sections, entries, library, auto_cache, elem):
     return sections, notes
 
 
+def _find_config_file(name, base_dir):
+    path = Path(name)
+    if path.is_absolute():
+        return path
+    for d in _CONFIG_DIRS:
+        if (d / path).exists():
+            return d / path
+    return base_dir / path
+
+
+IR_VARIANT = ""   # --ir-variant で設定。sections_file の名前に _<variant> を付けて読む
+
+
+def _expand_sections_files(inserts, base_dir, elements, notes):
+    """
+    {"sections_file": ...}（step_to_wall.py の出力）を、IP の上流側・下流側の 2 件の
+    差し込みに展開する。ファイルの s は IP からの距離 [m]（負 = 上流）で、
+    負の s は周長 C を足して s = C + s に置く。C は dispog から取る
+    （"circumference" で上書き可）。
+    """
+    out = []
+    for ins in inserts:
+        if "sections_file" not in ins or ins.get("disabled"):
+            out.append(ins)
+            continue
+        name = ins.get("name", "STEP")
+        fname = ins["sections_file"]
+        if IR_VARIANT:                        # --ir-variant ydown → IR_LER_step_ydown.json
+            q = Path(fname)
+            fname = str(q.with_name(f"{q.stem}_{IR_VARIANT}{q.suffix}"))
+            name = f"{name} [{IR_VARIANT}]"
+        path = _find_config_file(fname, base_dir)
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            notes.append(f"{name}: 読み込み失敗 ({e})")
+            continue
+        circ = ins.get("circumference")
+        if circ is None and elements:
+            circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+        if circ is None:
+            notes.append(f"{name}: 周長が分からないので IP の上流側を置けません")
+        shapes = data.get("shapes", {})
+        down, up = [], []
+        for rec in data.get("sections", []):
+            sid = rec["shape"]
+            sh = dict(shapes[sid])
+            kind = sh.pop("_kind", "")
+            sh["_auto"] = f"STEP {kind}".strip()
+            s = float(rec["s"])
+            if s >= 0:
+                down.append((s, sid, sh, name))
+                if s == 0 and circ is not None:          # IP の断面は周回の終わりにも置く
+                    up.append((float(circ), sid, sh, name))
+            elif circ is not None:
+                up.append((float(circ) + s, sid, sh, name))
+        # 端の断面をソレノイド区間の端（patch の位置）まで延ばす。patch の外側の座標系
+        # （リングの基準軌道）と内側（IP を通る直線）は数 mm ずれているので、STEP の端と
+        # 外側の断面を直接つなぐと、patch の手前でパイプが斜めに寄る形になる
+        ext = ins.get("extend_to") or {}
+        epos = {}
+        for e in (elements or []):
+            epos.setdefault(e.name.lstrip("-"), float(e.s))
+        for side, lst, pick, ds in (("upstream", up, min, +1e-5), ("downstream", down, max, -1e-5)):
+            ename = ext.get(side)
+            if not ename or not lst:
+                continue
+            if ename not in epos:
+                notes.append(f"{name}: extend_to の要素 {ename} が dispog にありません")
+                continue
+            end = pick(lst, key=lambda r: r[0])
+            s_new = epos[ename] + ds
+            if (side == "upstream" and s_new < end[0]) or (side == "downstream" and s_new > end[0]):
+                lst.append((s_new, end[1], end[2], name))
+                notes.append(f"{name}: {side} 端の断面 {end[1]} を {ename}（s={epos[ename]:.4f}）まで延長")
+        base = {k: v for k, v in ins.items() if k not in ("sections_file", "extend_to")}
+        if up:
+            out.append(dict(base, name=f"{name} 上流", _secs=sorted(up, key=lambda r: r[0])))
+        if down:
+            out.append(dict(base, name=f"{name} 下流", _secs=sorted(down, key=lambda r: r[0])))
+        notes.append(f"{name}: {data.get('source', path.name)} から "
+                     f"{len(up) + len(down)} 断面（形状 {len(shapes)} 種）")
+    return out
+
+
 def apply_inserts(sections, inserts, library, auto_cache, placeholders, base_dir,
                   elements=None):
     """自動生成の断面列に insert を適用して返す。offset はほかの差し込みの後に適用する。"""
     notes = []
+    inserts = _expand_sections_files(inserts, base_dir, elements, notes)
     offsets = [i for i in inserts if "offset" in i and not i.get("disabled")]
     for ins in inserts:
         if ins.get("disabled") or "offset" in ins:
@@ -689,13 +783,187 @@ def apply_inserts(sections, inserts, library, auto_cache, placeholders, base_dir
 
 
 # --------------------------------------------------------------------------
+# ダクト両端への断面配置（Component の並びと長さからフランジ位置を求める）
+# --------------------------------------------------------------------------
+#
+# 要素ごとに断面を 1 つ置くと、断面が変わる場所で Synrad3D が要素間の数 m を直線で
+# 補間してしまい、実機にない長い「斜めのつなぎ」になる。実機の断面変化はテーパー
+# ダクトの中かフランジの段なので、各ダクトの入口・出口（フランジ位置）に断面を置く。
+#
+# フランジ位置は次のように決める（Duct_Table にダクト単体の s は無いため）:
+#   1. 磁石に入っているダクト（Component の Mag Name が dispog にあるもの）を
+#      「磁石中心にダクト中心を合わせて」置く。これをアンカーとする。
+#   2. アンカーとアンカーの間にある磁石外のダクト（直線部・テーパー・GV など）は、
+#      Component の順にダクト長どおり並べ、余りをつなぎ目（ベローズ）に等分する。
+#      自然長 200 mm 前後のベローズが伸び縮みして吸収する、という実機の考え方と同じ。
+#   3. 余りが負（ダクトが入りきらない）のときはベローズ 0 とし、ダクト長を比例で
+#      縮める。磁石ダクト同士が直接重なるときは中点をフランジとする。
+# テーパーコード（A-B）は入口に A、出口に B を置く。Duct_Type の表記が s の向きと
+# 逆のダクトもあるので、前後のダクトの断面とつながる向きに自動で反転する。
+# ベローズ（つなぎ目、約 0.2 m）の区間は前後の断面を直線補間する。
 
+_RE_LEN4 = re.compile(r"(\d{4})")
+
+
+def _duct_length_mm(row, duct):
+    try:
+        v = float(row.get("Duct length") or 0)
+    except (TypeError, ValueError):
+        v = 0.0
+    if v > 0:
+        return v
+    m = _RE_LEN4.search(duct or "")          # 長さ欄が空 → 名前の 4 桁（DSA1187aP → 1187）
+    return float(m.group(1)) if m else 0.0
+
+
+def duct_layout(elements, component):
+    """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。"""
+    pos = {}
+    for e in elements:
+        pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
+    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+
+    rows = []
+    for r in component:
+        duct = str(r.get("Duct Name", "") or "").strip()
+        if duct.startswith("("):              # (DIPaP) は他行の参照。実体ではない
+            continue
+        mag = str(r.get("Mag Name", "") or "").strip()
+        rows.append({"duct": duct, "mag": mag,
+                     "L": _duct_length_mm(r, duct) / 1000.0})
+    anchors = [i for i, r in enumerate(rows) if r["duct"] and r["mag"] in pos]
+    if not anchors:
+        raise ValueError("Component の磁石が dispog に 1 つもありません")
+    for i in anchors:
+        s, l = pos[rows[i]["mag"]]
+        c = s + l / 2.0
+        rows[i]["s_in"], rows[i]["s_out"] = c - rows[i]["L"] / 2, c + rows[i]["L"] / 2
+
+    n = len(rows)
+    joints, squeezed, overlaps = [], [], []
+    for k, a in enumerate(anchors):
+        b = anchors[(k + 1) % len(anchors)]
+        wrap = b <= a
+        free = list(range(a + 1, n)) + list(range(0, b)) if wrap else list(range(a + 1, b))
+        end_a = rows[a]["s_out"]
+        start_b = rows[b]["s_in"] + (circ if wrap else 0.0)
+        gap = start_b - end_a
+        lf = sum(rows[i]["L"] for i in free)
+        j = (gap - lf) / (len(free) + 1)
+        scale = 1.0
+        if not free and gap < 0:
+            mid = (end_a + start_b) / 2
+            rows[a]["s_out"] = mid
+            rows[b]["s_in"] = mid - (circ if wrap else 0.0)
+            overlaps.append((rows[a]["mag"], rows[b]["mag"], -gap))
+            continue
+        if j < 0:
+            squeezed.append((rows[a]["mag"], rows[b]["mag"], j))
+            j, scale = 0.0, (max(gap, 0.0) / lf if lf > 0 else 0.0)
+        joints.append(j)
+        s = end_a
+        for i in free:
+            s += j
+            rows[i]["s_in"] = s
+            s += rows[i]["L"] * scale
+            rows[i]["s_out"] = s
+    for r in rows:                            # 周回をまたいだ分を 0..C に戻す
+        for key in ("s_in", "s_out"):
+            if r.get(key) is not None and r[key] >= circ:
+                r[key] -= circ
+    js = sorted(joints)
+    stats = {"rows": n, "anchors": len(anchors), "circ": circ,
+             "joint_median": js[len(js) // 2] if js else 0.0,
+             "squeezed": squeezed, "overlaps": overlaps}
+    return rows, stats
+
+
+def _orient_tapers(items):
+    """items: [(row, parts)]。前後の断面とつながる向きに 2 断面テーパーを反転する。"""
+    flipped = []
+    for _ in range(2):                        # 隣もテーパーの場合に備えて 2 周
+        for k, (row, parts) in enumerate(items):
+            if len(parts) != 2 or parts[0] == parts[1]:
+                continue
+            prev = items[k - 1][1][-1] if k > 0 else None
+            nxt = items[k + 1][1][0] if k + 1 < len(items) else None
+            fwd = (prev == parts[0]) + (nxt == parts[1])
+            rev = (prev == parts[1]) + (nxt == parts[0])
+            if rev > fwd:
+                items[k] = (row, parts[::-1])
+                if row["duct"] not in flipped:
+                    flipped.append(row["duct"])
+    return items, flipped
+
+
+def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
+                      overrides=None):
+    """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
+
+    overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
+    差し替える（null は「断面を置かない＝前後のダクトから補間」）。
+    """
+    overrides = overrides or {}
+    rows, st = duct_layout(elements, component)
+    items, overridden = [], []
+    for r in rows:
+        if not r["duct"] or r.get("s_in") is None:
+            continue                          # GV・ストッパ行は断面なし（前後を補間）
+        name = r["duct"]
+        if name in overrides:
+            code = overrides[name] or ""
+            overridden.append(f"{name}→{code or '補間'}")
+        else:
+            code = _cross_section(name, ducttype) or _cross_section(
+                re.sub(r"\(.*\)$", "", name), ducttype)
+        if not code or code == "-":
+            continue
+        items.append((r, _split_taper(code, library)))
+    items, flipped = _orient_tapers(items)
+
+    out = []
+    for r, parts in items:
+        s0, s1 = r["s_in"], r["s_out"]
+        if s1 < s0:                           # 周回の継ぎ目をまたぐダクト
+            s1 += st["circ"]
+        n = len(parts)
+        sids = [_resolve_shape(p, library, auto_cache, placeholders) for p in parts]
+        if n == 1:
+            pts = [(s0, sids[0], f"{r['duct']}_in"), (s1, sids[0], f"{r['duct']}_out")]
+        else:
+            pts = [(s0 + (s1 - s0) * i / (n - 1), sid,
+                    r["duct"] + ("_in" if i == 0 else "_out" if i == n - 1 else f"_{i}"))
+                   for i, sid in enumerate(sids)]
+        for s, sid, lab in pts:
+            out.append((s - st["circ"] if s >= st["circ"] else s, sid, lab))
+    out.sort(key=lambda t: t[0])
+
+    notes = [f"ダクト両端配置: Component {st['rows']} 行、アンカー（磁石ダクト）"
+             f"{st['anchors']} 本、つなぎ目の中央値 {st['joint_median'] * 1000:.0f} mm"]
+    if st["squeezed"]:
+        notes.append(f"ダクトが入りきらず縮めた区間 {len(st['squeezed'])} か所: " + ", ".join(
+            f"{a}–{b}" for a, b, _ in st["squeezed"][:8]) + (" …" if len(st["squeezed"]) > 8 else ""))
+    if st["overlaps"]:
+        notes.append(f"磁石ダクト同士が重なり中点で接続 {len(st['overlaps'])} か所"
+                     f"（最大 {max(o[2] for o in st['overlaps']) * 1000:.0f} mm）")
+    if flipped:
+        notes.append("前後とつながるようにテーパーの向きを反転: " + ", ".join(flipped))
+    if overridden:
+        notes.append("duct_cross_section で差し替え: " + ", ".join(overridden))
+    return out, notes
+
+
+# --------------------------------------------------------------------------
 # 断面列の構築
 # --------------------------------------------------------------------------
 
 
-def build_sections(dispog_path: str, ring: str):
-    """(s, shape_id) の列と、使用した shape_def 辞書、未定義コード集合を返す。"""
+def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
+    """(s, shape_id) の列と、使用した shape_def 辞書、未定義コード集合を返す。
+
+    placement="duct"（既定）: Component のダクト両端（フランジ位置）に断面を置く。
+    placement="element"     : 旧方式。要素の入口 s に断面を 1 つ置く。
+    """
     elements = sk.parse_dispog(dispog_path)
     _d = _load(f"{ring.lower()}_ducts.json", None)
     if _d is not None:
@@ -709,8 +977,19 @@ def build_sections(dispog_path: str, ring: str):
     auto_cache: dict = {}
     placeholders: set = set()
     raw: list[tuple[float, str, str]] = []  # (s, shape_id, &place のラベル)
+    layout_notes: list[str] = []
 
-    for el in sorted(elements, key=lambda e: e.s):
+    component = _load(f"{ring.lower()}_component.json", None) if placement == "duct" else None
+    if placement == "duct" and component is None:
+        layout_notes.append(f"{ring.lower()}_component.json が無いので要素ごとの配置に戻しました")
+    ins_cfg = _load(f"{ring.lower()}_wall_inserts.json", {}) or {}
+    if component is not None:
+        overrides = {k: v for k, v in (ins_cfg.get("duct_cross_section") or {}).items()
+                     if not k.startswith("_")}
+        raw, layout_notes = duct_end_sections(elements, component, ducttype, library,
+                                              auto_cache, placeholders, overrides)
+
+    for el in ([] if component is not None else sorted(elements, key=lambda e: e.s)):
         ducts = by_element.get(el.name) or by_element.get(el.name.lstrip("-"))
         if not ducts:
             continue
@@ -748,9 +1027,10 @@ def build_sections(dispog_path: str, ring: str):
         sections.append((s, sid, lab))
 
     # s 指定の差し込み（IR・コリメータなど）
-    inserts = (_load(f"{ring.lower()}_wall_inserts.json", {}) or {}).get("inserts", [])
+    inserts = ins_cfg.get("inserts", [])
     sections, insert_notes = apply_inserts(
         sections, inserts, library, auto_cache, placeholders, _CONFIG, elements)
+    insert_notes = layout_notes + insert_notes
 
     # s を厳密に増加させる（同値は微小量ずらす）
     eps = 1e-6
@@ -941,9 +1221,9 @@ def check_lobe_containment(sections, library, tol=1e-5):
 
 
 def write_wall_file(dispog_path: str, ring: str, out_path: str,
-                    allow_invalid: bool = False) -> dict:
+                    allow_invalid: bool = False, placement: str = "duct") -> dict:
     """Synrad3D wall file を書き出す。戻り値に断面数・未定義コード・検証結果を含む。"""
-    sections, used, placeholders, insert_notes = build_sections(dispog_path, ring)
+    sections, used, placeholders, insert_notes = build_sections(dispog_path, ring, placement)
     library = _load_library()
 
     overlay_at, overlay_names, short_runs = _overlay_runs(sections, library)
@@ -967,7 +1247,7 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
         for sid in sorted(bad):
             lines.append(f"!   {sid}: {bad[sid][0]}")
     if insert_notes:
-        lines.append("! 差し込み（config/<ring>_wall_inserts.json）:")
+        lines.append("! 断面配置と差し込み（config/<ring>_wall_inserts.json）:")
         for n in insert_notes:
             lines.append(f"!   {n}")
     if containment:
@@ -1061,7 +1341,13 @@ def _main(argv=None):
                    help="頂点規則に違反した形状があっても wall file を書き出す（確認用）")
     p.add_argument("--include-fake", action="store_true",
                    help="--update-collimators: FPM*（実機なしのマーカー）も取り込む")
+    p.add_argument("--ir-variant", default="",
+                   help="STEP の IR 断面ファイルの別版を使う（例: ydown → IR_<RING>_step_ydown.json）")
+    p.add_argument("--placement", choices=["duct", "element"], default="duct",
+                   help="断面の置き方: duct=ダクト両端（既定）/ element=要素ごとに 1 つ（旧方式）")
     a = p.parse_args(argv)
+    global IR_VARIANT
+    IR_VARIANT = a.ir_variant
 
     if a.check_shapes:
         res = check_library()
@@ -1101,10 +1387,10 @@ def _main(argv=None):
         return 0
 
     out = a.out or (Path(a.dispog).stem + ".wall3d")
-    info = write_wall_file(a.dispog, ring, out, a.allow_invalid)
+    info = write_wall_file(a.dispog, ring, out, a.allow_invalid, a.placement)
     print(f"  断面配置 {info['sections']} 個 / 形状 {info['shapes']} 種")
     for n in info["inserts"]:
-        print(f"  差し込み: {n}")
+        print(f"  {n}")
     if info["placeholders"]:
         print("  ※ 要定義（仮形状）:", ", ".join(info["placeholders"]))
     for w in info.get("containment", []):
