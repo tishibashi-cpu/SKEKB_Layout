@@ -703,7 +703,26 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
                     up.append((float(circ), sid, sh, name))
             elif circ is not None:
                 up.append((float(circ) + s, sid, sh, name))
-        base = {k: v for k, v in ins.items() if k != "sections_file"}
+        # 端の断面をソレノイド区間の端（patch の位置）まで延ばす。patch の外側の座標系
+        # （リングの基準軌道）と内側（IP を通る直線）は数 mm ずれているので、STEP の端と
+        # 外側の断面を直接つなぐと、patch の手前でパイプが斜めに寄る形になる
+        ext = ins.get("extend_to") or {}
+        epos = {}
+        for e in (elements or []):
+            epos.setdefault(e.name.lstrip("-"), float(e.s))
+        for side, lst, pick, ds in (("upstream", up, min, +1e-5), ("downstream", down, max, -1e-5)):
+            ename = ext.get(side)
+            if not ename or not lst:
+                continue
+            if ename not in epos:
+                notes.append(f"{name}: extend_to の要素 {ename} が dispog にありません")
+                continue
+            end = pick(lst, key=lambda r: r[0])
+            s_new = epos[ename] + ds
+            if (side == "upstream" and s_new < end[0]) or (side == "downstream" and s_new > end[0]):
+                lst.append((s_new, end[1], end[2], name))
+                notes.append(f"{name}: {side} 端の断面 {end[1]} を {ename}（s={epos[ename]:.4f}）まで延長")
+        base = {k: v for k, v in ins.items() if k not in ("sections_file", "extend_to")}
         if up:
             out.append(dict(base, name=f"{name} 上流", _secs=sorted(up, key=lambda r: r[0])))
         if down:

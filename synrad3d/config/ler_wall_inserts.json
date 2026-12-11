@@ -36,7 +36,12 @@
       "sections_file": "wall_profiles/IR_LER_step.json",
       "replace": true,
       "guard": 0.0,
-      "_note": "step_to_wall.py で IR_modified_11_vacuum.stp（真空領域の 3D モデル）から作った IR の断面列。QCS のプロファイルとリッジを置き換える。s は IP からの距離で、負（上流）は周長を足して置く。"
+      "_note": "step_to_wall.py で IR_modified_11_vacuum.stp（真空領域の 3D モデル）から作った IR の断面列。QCS のプロファイルとリッジを置き換える。s は IP からの距離で、負（上流）は周長を足して置く。",
+      "extend_to": {
+        "upstream": "ESRP4000",
+        "downstream": "ESLP4000"
+      },
+      "_extend_note": "STEP の端の断面（φ80）を、ソレノイド区間の端の patch（IP から ±4 m）まで延ばす。patch で基準軌道の座標系が横にずれる（LER 約 3 mm、HER 約 0.6 mm）ので、延ばさないと patch と STEP の端の間でパイプが斜めに寄る。patch の外側では Synrad3D が座標を変換してつなぐ。"
     },
     {
       "name": "IR left (QCSLP)",
