@@ -26,7 +26,23 @@
       "length": 0.16
     }
   },
+  "duct_cross_section": {
+    "_note": "Duct_Type の断面コードを wall file 用に差し替える（ダクト名: 断面コード）。null は断面を置かず、前後のダクトの断面から補間する。",
+    "XRM(0)1026aP": null
+  },
   "inserts": [
+    {
+      "name": "IR (STEP)",
+      "sections_file": "wall_profiles/IR_LER_step.json",
+      "replace": true,
+      "guard": 0.0,
+      "_note": "step_to_wall.py で IR_modified_11_vacuum.stp（真空領域の 3D モデル）から作った IR の断面列。QCS のプロファイルとリッジを置き換える。s は IP からの距離で、負（上流）は周長を足して置く。",
+      "extend_to": {
+        "upstream": "ESRP4000",
+        "downstream": "ESLP4000"
+      },
+      "_extend_note": "STEP の端の断面（φ80）を、ソレノイド区間の端の patch（IP から ±4 m）まで延ばす。patch で基準軌道の座標系が横にずれる（LER 約 3 mm、HER 約 0.6 mm）ので、延ばさないと patch と STEP の端の間でパイプが斜めに寄る。patch の外側では Synrad3D が座標を変換してつなぐ。"
+    },
     {
       "name": "IR left (QCSLP)",
       "profile": {
@@ -41,7 +57,9 @@
         "size_scale": 1.0
       },
       "replace": true,
-      "guard": 0.0
+      "guard": 0.0,
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
       "name": "IR right (QCSRP)",
@@ -57,7 +75,9 @@
         "size_scale": 1.0
       },
       "replace": true,
-      "guard": 0.0
+      "guard": 0.0,
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
       "name": "IR right ridge",
@@ -75,7 +95,9 @@
         "start_with": "crest"
       },
       "replace": true,
-      "_note": "旧 wall file の 47 断面を最小二乗で当てはめたパラメータ（ピッチ 10.0 mm・山から開始・山の高さ 0.468 mm・ベース径 21.02→10.89 mm）。IP 手前の絞りで、上流からの放射光を散乱させて衝突点チェンバに入れないための構造。"
+      "_note": "旧 wall file の 47 断面を最小二乗で当てはめたパラメータ（ピッチ 10.0 mm・山から開始・山の高さ 0.468 mm・ベース径 21.02→10.89 mm）。IP 手前の絞りで、上流からの放射光を散乱させて衝突点チェンバに入れないための構造。",
+      "disabled": true,
+      "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
       "name": "D06H3",
