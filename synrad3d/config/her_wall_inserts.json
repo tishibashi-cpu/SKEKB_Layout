@@ -72,22 +72,22 @@
       "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },
     {
-      "name": "IR right ridge",
+      "name": "IR left ridge",
       "ridge": {
-        "s_start": 3015.854,
-        "s_end": 3016.084,
+        "s_start": 0.231,
+        "s_end": 0.461,
         "pitch_mm": 10.0,
         "shape": "sawtooth",
         "crest_width_mm": 0.0,
         "flank_mm": 0.0,
         "height_mm": 0.467,
-        "base_d_start_mm": 20.97,
-        "base_d_end_mm": 10.94,
+        "base_d_start_mm": 10.94,
+        "base_d_end_mm": 20.97,
         "round_mm": 0.01,
         "start_with": "crest"
       },
       "replace": true,
-      "_note": "LER と同じく IP の上流側（s = C - 0.461 .. C - 0.231 m、C = 3016.315 m とした値）。STEP モデルでも HER のリッジは上流側（CAD の -x 側）にある。Belle II の z で見ると LER と鏡像だが、s で見ると両リングとも上流側。IP に近い側が細い（φ10.94）。",
+      "_note": "HER の実機の上流側。SAD/Bmad の HER は「s の正の向きに進む陽電子」として書かれ、実際の電子は s の負の向きに進むので、上流は s > 0（s = 0.231 .. 0.461 m）。旧ファイル sher_v2 の φ9.6 の絞り（s = 0.19 .. 0.48 m）とも合う。IP に近い側が細い（φ10.94）。",
       "disabled": true,
       "_disabled_note": "IR (STEP) に置き換えたので無効化。STEP を使わない場合は disabled を外し、IR (STEP) に disabled: true を付ける。"
     },

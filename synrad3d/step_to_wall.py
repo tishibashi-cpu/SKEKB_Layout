@@ -7,17 +7,27 @@ CST などで書き出した「真空領域の立体」をビーム軸に垂直�
 synrad3d_wall.py の差し込み台帳から {"sections_file": ...} で読み込む。
 
 座標の対応（SuperKEKB IR のモデル IR_modified_11_vacuum.stp の場合）:
-  CAD x … おおよそビーム方向 s。ただし各リングの軸は x 軸から数十 mrad 傾いている
+  CAD x … SAD / Bmad の全体座標の -x（180° 回転。CAD の X 軸は全体座標の x 軸と平行）
   CAD y … 水平方向 x（+y がリングの外側 = 両リングとも wall file の +x）
   CAD z … 垂直方向 y
-  LER … +x 側で -y 側にあるパイプが上流。LER は CAD の -x 向きに進む
-  HER … -x 側で -y 側にあるパイプが上流。HER は CAD の +x 向きに進む
+  ラティスの s は両リングとも CAD の -x 向きに増える。SAD は粒子を正電荷として
+  扱うので、HER は「s の正の向きに進む陽電子」として書かれており、実際の電子は
+  s の負の向き（CAD の +x 向き）に進む。LER の陽電子は s の正の向き（CAD の -x 向き）。
+  実機の上流は LER が CAD の +x 側（s < 0）、HER が CAD の -x 側（s > 0）。
 
-ビーム軸の求め方:
+基準軌道（wall の座標の軸）:
+  Bmad ラティスでは IP の sad_geo = 1 により、ソレノイド区間（IP ± 4 m）の基準軌道は
+  IP でのビームの向きに伸びる直線になる（区間の端の patch で外側の座標系に戻す）。
+  その向きは全体座標の x 軸に対し LER -33.000 mrad、HER +50.000 mrad
+  （dispog の OChi1）。CAD の X 軸を全体座標の x 軸と平行とみなし、この直線に垂直な
+  面で切る。閉軌道のずれ（LER は ±4 m で約 3 mm）は Synrad3D の追跡で入る。
+
+IP:
   CAD の x に垂直な面で 50 mm おきに切り、|x| >= 600 mm の各パイプ断面の中心を
   直線で当てはめる（傾きが負のパイプが LER、正のパイプが HER）。2 本の直線の
-  交点を IP とする。水平方向は当てはめた軸、垂直方向は CAD z = 0 をビーム面とする
-  （パイプ中心の上下のずれは形状として残す）。
+  交点を IP とする（IP チェンバの中心軸と入射・出射の 4 本のパイプの中心線も
+  0.05 mm 以内でこの点を通る）。垂直方向は CAD z = 0 をビーム面とする。
+  --pipe-axis を付けると、基準軌道の代わりに当てはめたパイプ軸に沿って切る（旧方式）。
 
 断面列の作り方:
   1. 軸に垂直な面で s を粗く（既定 5 mm）切り、ビーム軸を含む連結領域を取る
@@ -64,9 +74,11 @@ sys.path.insert(0, str(_HERE))
 import dxf_to_wall as dw  # noqa: E402  validate / simplify を共用
 
 # リングごとの約束（CAD 上の傾きの符号と進行方向）
+# slope_sign: CAD 上のパイプの傾きの符号、s_dir: ラティスの s が増える CAD x の向き、
+# ref_angle: IP での基準軌道の向き（全体座標の x 軸に対して。dispog の OChi1）
 RINGS = {
-    "ler": {"slope_sign": -1, "travel": -1, "tag": "P"},
-    "her": {"slope_sign": +1, "travel": +1, "tag": "E"},
+    "ler": {"slope_sign": -1, "s_dir": -1, "ref_angle_rad": -0.033, "tag": "P"},
+    "her": {"slope_sign": +1, "s_dir": -1, "ref_angle_rad": +0.050, "tag": "E"},
 }
 N_THETA = 180          # r(θ) 比較の角度点数
 DEFLECTION = 0.01      # 曲線を折れ線にするときの許容差 [mm]
@@ -308,14 +320,19 @@ def fit_axes(solids, x_min_abs=600.0, step=50.0):
 
 
 class RingFrame:
-    """CAD → wall 座標（s: IP から進行方向に [m]、x: CAD +y 側、y: CAD z）。"""
+    """CAD → wall 座標（s: IP からラティスの s の向きに [mm]、x: CAD +y 側、y: CAD z）。"""
 
-    def __init__(self, axes, ring):
+    def __init__(self, axes, ring, use_pipe_axis=False, cad_rotation=0.0):
         cfg = RINGS[ring]
-        ang = axes[ring]["angle_rad"]
+        if use_pipe_axis:
+            ang = axes[ring]["angle_rad"]
+        else:
+            # 基準軌道。CAD は全体座標を 180° + cad_rotation 回したもの（傾きは π で不変）
+            ang = cfg["ref_angle_rad"] - cad_rotation
+        self.angle = ang
         self.ip = np.array(axes["ip_cad_mm"], float)
         d = np.array([math.cos(ang), math.sin(ang), 0.0])
-        self.t = cfg["travel"] * d                         # 進行方向
+        self.t = cfg["s_dir"] * d                          # ラティスの s が増える向き
         self.u = np.array([-math.sin(ang), math.cos(ang), 0.0])  # 水平、CAD +y 側 = 外側
         if self.u[1] < 0:
             self.u = -self.u
@@ -550,11 +567,17 @@ def _key(sh):
 
 
 def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02,
-          margin=30.0, log=print, cache=None):
+          margin=30.0, log=print, cache=None, use_pipe_axis=False, cad_rotation=0.0):
     solids = load_solids(step_path)
     log(f"立体 {len(solids)} 個を読み込みました")
     axes = fit_axes(solids)
-    fr = RingFrame(axes, ring)
+    fr = RingFrame(axes, ring, use_pipe_axis, cad_rotation)
+    pipe = axes[ring]["angle_rad"]
+    axes[ring]["slice_angle_rad"] = fr.angle
+    axes[ring]["slice_axis"] = "pipe" if use_pipe_axis else "reference orbit"
+    log(f"{ring.upper()}: {'パイプ軸' if use_pipe_axis else '基準軌道'}（CAD x に対し "
+        f"{fr.angle * 1e3:+.3f} mrad）に垂直に切ります。パイプ軸は {pipe * 1e3:+.3f} mrad、"
+        f"差 {(pipe - fr.angle) * 1e3:+.3f} mrad")
     # 範囲: 軸上で立体のある範囲（端の margin [mm] を除く）
     if s_lo is None or s_hi is None:
         corners = np.array([c for _, lo, hi in solids for c in (lo, hi)])
@@ -590,7 +613,7 @@ def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02
            if len(sh["v"]) > 1 and dw.validate(sh["v"])}
     big = [n for n, sh in shapes.items() if len(sh["v"]) > dw.MAX_VERTEX]
     return {
-        "_note": "step_to_wall.py で STEP から作った IR の断面列。s は IP からビームの進行方向に測った距離 [m]。",
+        "_note": "step_to_wall.py で STEP から作った IR の断面列。s は IP からラティスの s の向きに測った距離 [m]。断面は基準軌道（IP を通る直線）に垂直で、x, y は基準軌道からの距離。",
         "source": Path(step_path).name,
         "ring": ring.upper(),
         "axes": axes,
@@ -612,6 +635,10 @@ def main(argv=None):
     p.add_argument("--s-range", nargs=2, type=float, metavar=("LO", "HI"),
                    help="切る範囲 [mm]（IP からの距離。既定は立体のある範囲）")
     p.add_argument("--cache", help="切断結果のキャッシュ（pickle）。あれば切断を省く")
+    p.add_argument("--pipe-axis", action="store_true",
+                   help="基準軌道ではなく、当てはめたパイプ軸に垂直に切る（旧方式）")
+    p.add_argument("--cad-rotation", type=float, default=0.0,
+                   help="CAD の X 軸と全体座標の x 軸のなす角 [mrad]（既定 0）")
     p.add_argument("--axes-only", action="store_true", help="ビーム軸の当てはめ結果だけ表示")
     a = p.parse_args(argv)
 
@@ -622,15 +649,17 @@ def main(argv=None):
     if not a.ring:
         p.error("--ring を指定してください")
     lo, hi = (a.s_range if a.s_range else (None, None))
-    data, st = build(a.step, a.ring, lo, hi, a.coarse, a.fine, a.tol, cache=a.cache)
+    data, st = build(a.step, a.ring, lo, hi, a.coarse, a.fine, a.tol, cache=a.cache,
+                     use_pipe_axis=a.pipe_axis, cad_rotation=a.cad_rotation / 1000)
     out = Path(a.output) if a.output else _HERE / "config" / "wall_profiles" / f"IR_{a.ring.upper()}_step.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
     ax = data["axes"]
     print(f"IP（CAD）: ({ax['ip_cad_mm'][0]:.2f}, {ax['ip_cad_mm'][1]:.2f}) mm、"
           f"交差角 {ax['crossing_angle_rad'] * 1e3:.2f} mrad")
-    print(f"{a.ring.upper()} 軸: CAD x に対し {ax[a.ring]['angle_rad'] * 1e3:+.2f} mrad、"
-          f"直線からのずれ最大 {ax[a.ring]['resid_max_mm']:.2f} mm")
+    print(f"{a.ring.upper()} パイプ軸: CAD x に対し {ax[a.ring]['angle_rad'] * 1e3:+.3f} mrad"
+          f"（直線からのずれ最大 {ax[a.ring]['resid_max_mm']:.2f} mm）、切った軸: "
+          f"{ax[a.ring]['slice_axis']} {ax[a.ring]['slice_angle_rad'] * 1e3:+.3f} mrad")
     print(f"断面 {st['samples']} → {st['kept']} 個、shape {st['shapes']} 種 {st['kinds']}")
     print(f"元の断面とのずれ（r(θ)）の最大: {st['worst'][0]:.3f} mm（{st['worst'][1]}）")
     if st["invalid"]:
