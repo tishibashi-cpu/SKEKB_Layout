@@ -1,14 +1,16 @@
 ! Synrad3D wall file (auto-generated) ring=HER
-! sections=619  shapes=523
+! sections=621  shapes=523
 ! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
 !   ダクト両端配置: Component 1103 行、アンカー（磁石ダクト）598 本、つなぎ目の中央値 200 mm
 !   ダクトが入りきらず縮めた区間 33 か所: QLC3LE–QLC4LE, QLY1LE.1–QLY2LE.1, QLY2LE.2–QLY1LE.2, QLB2LE–BLB1LE, QLB3LE–QLB4LE, QLA2LE–QLA3LE, QT2TNE.1–QTATNE.1, QT3TNE.2–QTATNE.2 …
 !   磁石ダクト同士が重なり中点で接続 168 か所（最大 550 mm）
 !   前後とつながるようにテーパーの向きを反転: DTFa1252aE, DTFig1062aE, DTOa0200aE, DTO0300aE
 !   duct_cross_section で差し替え: XRM(0)1626aE→補間
-!   IR (STEP): ir.stp から 483 断面（形状 480 種）
-!   IR (STEP) 上流: s=3012.7339..3016.3147 に 166 断面
-!   IR (STEP) 下流: s=0.0000..3.1792 に 317 断面
+!   IR (STEP): upstream 端の断面 IRE_001 を ESRE4000（s=3012.3147）まで延長
+!   IR (STEP): downstream 端の断面 IRE_480 を ESLE4000（s=4.0000）まで延長
+!   IR (STEP): ir.stp から 485 断面（形状 480 種）
+!   IR (STEP) 上流: s=3012.3147..3016.3147 に 167 断面
+!   IR (STEP) 下流: s=0.0000..4.0000 に 318 断面
 !   D01H3: s=49.5985..49.6085 に 2 断面
 !   D01H4: s=30.8961..30.9061 に 2 断面
 !   D01H5: s=16.8211..16.8311 に 2 断面
@@ -347,6 +349,7 @@
 &place section = 2.35980, "IR (STEP)", "IRE_478" /
 &place section = 2.40980, "IR (STEP)", "IRE_479" /
 &place section = 3.17917, "IR (STEP)", "IRE_480" /
+&place section = 3.99999, "IR (STEP)", "IRE_480" /
 &place section = 13.44745, "DTTig1156aE_in", "f80" /
 &place section = 14.39580, "DTTig1156aE_out", "f80x220_Ar" /
 &place section = 16.52111, "D01H5_in", "f80x220_Ar" /
@@ -499,6 +502,7 @@
 &place section = 2908.91815, "DTTi2680aE_out", "f80x220_Ar" /
 &place section = 3001.47764, "DTTg0926aE_in", "f80x220_Ar" /
 &place section = 3002.40364, "DTTg0926aE_out", "f80" /
+&place section = 3012.31471, "IR (STEP)", "IRE_001" /
 &place section = 3012.73387, "IR (STEP)", "IRE_001" /
 &place section = 3013.81450, "IR (STEP)", "IRE_002" /
 &place section = 3013.86450, "IR (STEP)", "IRE_003" /
