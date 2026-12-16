@@ -790,7 +790,11 @@ def apply_inserts(sections, inserts, library, auto_cache, placeholders, base_dir
 # 補間してしまい、実機にない長い「斜めのつなぎ」になる。実機の断面変化はテーパー
 # ダクトの中かフランジの段なので、各ダクトの入口・出口（フランジ位置）に断面を置く。
 #
-# フランジ位置は次のように決める（Duct_Table にダクト単体の s は無いため）:
+# フランジ位置は、AutoCAD 図面のダクトブロックの位置があればそれを使う（差し込み台帳の
+# plan_profile の duct_positions。plan_<RING>.json の blocks）。名前で Component の行と
+# 対応づけ、図面にあるダクトは図面の両端に置き、それをアンカーにして残りを下の 2. と同じ
+# 方法で並べる。図面が無い・使わない場合は次のように決める
+# （Duct_Table にダクト単体の s は無いため）:
 #   1. 磁石に入っているダクト（Component の Mag Name が dispog にあるもの）を
 #      「磁石中心にダクト中心を合わせて」置く。これをアンカーとする。
 #   2. アンカーとアンカーの間にある磁石外のダクト（直線部・テーパー・GV など）は、
@@ -816,29 +820,84 @@ def _duct_length_mm(row, duct):
     return float(m.group(1)) if m else 0.0
 
 
-def duct_layout(elements, component):
-    """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。"""
-    pos = {}
-    for e in elements:
-        pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
-    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+def _norm_duct(name):
+    name = str(name or "")
+    return (name[:-3] if name.endswith("_Or") else name).lower()
 
-    rows = []
-    for r in component:
-        duct = str(r.get("Duct Name", "") or "").strip()
-        if duct.startswith("("):              # (DIPaP) は他行の参照。実体ではない
+
+def _match_blocks(rows, blocks, len_tol=0.02, max_dl=0.3):
+    """Component の行と AutoCAD 図面のダクトブロック（plan_<RING>.json の "blocks"）を
+    名前で対応づける。同じ名前の行とブロックが同じ数なら s の順に、違えば 1 回目の配置
+    （Component からの推定）に最も近いものと組にする（3 m 以内）。
+    戻り値 {行番号: (s_in, s_out, 方法)}。方法は "ends"（ブロックの両端をそのまま使う。
+    長さの差 ≤ len_tol）か "center"（長さが違うのでブロックの中心に Component の長さで置く。
+    差 ≤ max_dl）。差がそれより大きいものは使わない。"""
+    from collections import defaultdict
+    byname = defaultdict(list)
+    for b in blocks:
+        byname[_norm_duct(b["name"])].append(b)
+    rowsby = defaultdict(list)
+    for i, r in enumerate(rows):
+        if r["duct"] and r.get("s_in") is not None:
+            rowsby[_norm_duct(r["duct"])].append(i)
+    pairs = {}
+    for n, idx in rowsby.items():
+        bl = sorted(byname.get(n, []), key=lambda b: b["s_lo"])
+        if not bl:
             continue
-        mag = str(r.get("Mag Name", "") or "").strip()
-        rows.append({"duct": duct, "mag": mag,
-                     "L": _duct_length_mm(r, duct) / 1000.0})
-    anchors = [i for i, r in enumerate(rows) if r["duct"] and r["mag"] in pos]
-    if not anchors:
-        raise ValueError("Component の磁石が dispog に 1 つもありません")
-    for i in anchors:
-        s, l = pos[rows[i]["mag"]]
-        c = s + l / 2.0
-        rows[i]["s_in"], rows[i]["s_out"] = c - rows[i]["L"] / 2, c + rows[i]["L"] / 2
+        idx = sorted(idx, key=lambda i: rows[i]["s_in"])
+        if len(bl) == len(idx):
+            for i, b in zip(idx, bl):
+                pairs[i] = b
+        else:
+            used = set()
+            for i in idx:
+                c = (rows[i]["s_in"] + rows[i]["s_out"]) / 2
+                cand = [(abs((b["s_lo"] + b["s_hi"]) / 2 - c), k) for k, b in enumerate(bl)
+                        if k not in used]
+                if cand:
+                    d, k = min(cand)
+                    if d < 3.0:
+                        pairs[i] = bl[k]; used.add(k)
+    out = {}
+    for i, b in pairs.items():
+        L, Lb = rows[i]["L"], b["s_hi"] - b["s_lo"]
+        if L <= 0 or abs(Lb - L) <= len_tol:
+            out[i] = (b["s_lo"], b["s_hi"], "ends")
+        elif abs(Lb - L) <= max_dl:
+            c = (b["s_lo"] + b["s_hi"]) / 2
+            out[i] = (c - L / 2, c + L / 2, "center")
+    return out
 
+
+def _monotone_anchors(anchor_pos, weight, circ):
+    """行の順（＝ s の順）に s が増えていくように、矛盾するアンカーを除く
+    （重み付きの最長増加部分列。図面の位置の方を磁石の推定より重く見る）。"""
+    idx = sorted(anchor_pos)
+    if not idx:
+        return {}
+    cs, off, prev = [], 0.0, None
+    for i in idx:
+        c = (anchor_pos[i][0] + anchor_pos[i][1]) / 2 + off
+        if prev is not None and c < prev - circ / 2:
+            off += circ; c += circ
+        cs.append(c); prev = c
+    n = len(idx)
+    best = [weight[i] for i in idx]; back = [-1] * n
+    # 区間ごとに順に見る O(n^2)。n ~ 1000 なので十分
+    for k in range(n):
+        for j in range(max(0, k - 60), k):
+            if cs[j] <= cs[k] + 1e-6 and best[j] + weight[idx[k]] > best[k]:
+                best[k] = best[j] + weight[idx[k]]; back[k] = j
+    k = max(range(n), key=lambda q: best[q])
+    keep = set()
+    while k >= 0:
+        keep.add(idx[k]); k = back[k]
+    return {i: anchor_pos[i] for i in idx if i in keep}
+
+
+def _fill_between(rows, anchors, circ):
+    """アンカーの間の行を Component の順に長さどおり並べ、余りをつなぎ目に等分する。"""
     n = len(rows)
     joints, squeezed, overlaps = [], [], []
     for k, a in enumerate(anchors):
@@ -855,10 +914,11 @@ def duct_layout(elements, component):
             mid = (end_a + start_b) / 2
             rows[a]["s_out"] = mid
             rows[b]["s_in"] = mid - (circ if wrap else 0.0)
-            overlaps.append((rows[a]["mag"], rows[b]["mag"], -gap))
+            overlaps.append((rows[a]["mag"] or rows[a]["duct"], rows[b]["mag"] or rows[b]["duct"],
+                             -gap))
             continue
         if j < 0:
-            squeezed.append((rows[a]["mag"], rows[b]["mag"], j))
+            squeezed.append((rows[a]["mag"] or rows[a]["duct"], rows[b]["mag"] or rows[b]["duct"], j))
             j, scale = 0.0, (max(gap, 0.0) / lf if lf > 0 else 0.0)
         joints.append(j)
         s = end_a
@@ -867,14 +927,67 @@ def duct_layout(elements, component):
             rows[i]["s_in"] = s
             s += rows[i]["L"] * scale
             rows[i]["s_out"] = s
-    for r in rows:                            # 周回をまたいだ分を 0..C に戻す
-        for key in ("s_in", "s_out"):
-            if r.get(key) is not None and r[key] >= circ:
-                r[key] -= circ
+    return joints, squeezed, overlaps
+
+
+def duct_layout(elements, component, blocks=None):
+    """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。
+
+    blocks（plan_<RING>.json の "blocks"、AutoCAD 図面のダクトブロックの s 範囲）を
+    渡すと、図面にあるダクトは図面の位置（両端＝フランジ面）に置き、それをアンカーに
+    して残りのダクトを並べる。"""
+    pos = {}
+    for e in elements:
+        pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
+    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+
+    rows = []
+    for r in component:
+        duct = str(r.get("Duct Name", "") or "").strip()
+        if duct.startswith("("):              # (DIPaP) は他行の参照。実体ではない
+            continue
+        mag = str(r.get("Mag Name", "") or "").strip()
+        rows.append({"duct": duct, "mag": mag,
+                     "L": _duct_length_mm(r, duct) / 1000.0})
+    mag_pos = {}
+    for i, r in enumerate(rows):
+        if r["duct"] and r["mag"] in pos:
+            s, l = pos[r["mag"]]
+            c = s + l / 2.0
+            mag_pos[i] = (c - r["L"] / 2, c + r["L"] / 2)
+    if not mag_pos:
+        raise ValueError("Component の磁石が dispog に 1 つもありません")
+
+    def place(anchor_pos):
+        for r in rows:
+            r.pop("s_in", None); r.pop("s_out", None)
+        for i, (a, b) in anchor_pos.items():
+            rows[i]["s_in"], rows[i]["s_out"] = a, b
+        res = _fill_between(rows, sorted(anchor_pos), circ)
+        for r in rows:                        # 周回をまたいだ分を 0..C に戻す
+            for key in ("s_in", "s_out"):
+                if r.get(key) is not None and r[key] >= circ:
+                    r[key] -= circ
+        return res
+
+    joints, squeezed, overlaps = place(dict(mag_pos))
+    plan = {}
+    if blocks:
+        m = _match_blocks(rows, blocks)
+        plan = {i: (a, b) for i, (a, b, _how) in m.items()}
+        anchor_pos = dict(mag_pos); anchor_pos.update(plan)
+        weight = {i: (3 if i in plan else 1) for i in anchor_pos}
+        anchor_pos = _monotone_anchors(anchor_pos, weight, circ)
+        n_center = sum(1 for i, v in m.items() if v[2] == "center" and i in anchor_pos)
+        n_drop = sum(1 for i in plan if i not in anchor_pos)
+        plan = {i: v for i, v in plan.items() if i in anchor_pos}
+        joints, squeezed, overlaps = place(anchor_pos)
     js = sorted(joints)
-    stats = {"rows": n, "anchors": len(anchors), "circ": circ,
+    stats = {"rows": len(rows), "anchors": len(mag_pos), "circ": circ,
              "joint_median": js[len(js) // 2] if js else 0.0,
-             "squeezed": squeezed, "overlaps": overlaps}
+             "squeezed": squeezed, "overlaps": overlaps,
+             "plan": len(plan), "plan_center": n_center if blocks else 0,
+             "plan_dropped": n_drop if blocks else 0}
     return rows, stats
 
 
@@ -897,14 +1010,14 @@ def _orient_tapers(items):
 
 
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
-                      overrides=None):
+                      overrides=None, blocks=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
 
     overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
     差し替える（null は「断面を置かない＝前後のダクトから補間」）。
     """
     overrides = overrides or {}
-    rows, st = duct_layout(elements, component)
+    rows, st = duct_layout(elements, component, blocks)
     items, overridden = [], []
     for r in rows:
         if not r["duct"] or r.get("s_in") is None:
@@ -940,6 +1053,10 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
 
     notes = [f"ダクト両端配置: Component {st['rows']} 行、アンカー（磁石ダクト）"
              f"{st['anchors']} 本、つなぎ目の中央値 {st['joint_median'] * 1000:.0f} mm"]
+    if blocks:
+        notes.append(f"ダクトの位置を AutoCAD 図面から: {st['plan']} 本"
+                     f"（長さが違い中心で合わせた {st['plan_center']} 本、順序が矛盾して使わなかった "
+                     f"{st['plan_dropped']} 本）。残りは Component からの推定")
     if st["squeezed"]:
         notes.append(f"ダクトが入りきらず縮めた区間 {len(st['squeezed'])} か所: " + ", ".join(
             f"{a}–{b}" for a, b, _ in st["squeezed"][:8]) + (" …" if len(st["squeezed"]) > 8 else ""))
@@ -1017,8 +1134,17 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
     if component is not None:
         overrides = {k: v for k, v in (ins_cfg.get("duct_cross_section") or {}).items()
                      if not k.startswith("_")}
+        blocks = None
+        pp_cfg = ins_cfg.get("plan_profile") or {}
+        if pp_cfg.get("duct_positions") and not pp_cfg.get("disabled"):
+            try:
+                pdata = json.loads(_find_config_file(pp_cfg["file"], _CONFIG)
+                                   .read_text(encoding="utf-8"))
+                blocks = pdata.get("blocks") or None
+            except (OSError, ValueError, KeyError):
+                blocks = None
         raw, layout_notes = duct_end_sections(elements, component, ducttype, library,
-                                              auto_cache, placeholders, overrides)
+                                              auto_cache, placeholders, overrides, blocks)
 
     for el in ([] if component is not None else sorted(elements, key=lambda e: e.s)):
         ducts = by_element.get(el.name) or by_element.get(el.name.lstrip("-"))
