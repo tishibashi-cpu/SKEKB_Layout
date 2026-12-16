@@ -30,6 +30,19 @@
     "_note": "Duct_Type の断面コードを wall file 用に差し替える（ダクト名: 断面コード）。null は断面を置かず、前後のダクトの断面から補間する。",
     "XRM(0)1026aP": null
   },
+  "plan_profile": {
+    "_note": "AutoCAD 平面図から plan_to_wall.py で取り出した水平方向の内壁（SR マスク・テーパー）。今の wall より狭いところだけ縦の線で切り取る（テーパー区間は図面に合わせて広げることもある）。差し込み台帳の区間（IR・コリメータ・シケイン、guard 含む）には使わない。README 7 章",
+    "file": "wall_profiles/plan_LER.json",
+    "min_clip_mm": 3.0,
+    "hysteresis_mm": 0.3,
+    "min_frac": 0.4,
+    "taper_widen": true,
+    "require_gradual": true,
+    "beam_direction": 1,
+    "exclude": [
+      {"block": "PMD*", "_note": "コリメータ本体のダクト。コリメータは差し込み台帳で扱うので図面からは取らない"}
+    ]
+  },
   "inserts": [
     {
       "name": "IR (STEP)",
