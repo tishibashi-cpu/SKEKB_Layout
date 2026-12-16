@@ -17,7 +17,7 @@ plan_<RING>.json は s ごとに「軌道から ±x 方向に最初に当たる�
       直線補間している区間に限り、CAD の線が w より外側でも、両端の断面の広い方
       を超えない範囲なら採用する（テーパーの始まり・終わりの位置を図面に合わせる）。
       断面はその側の半分を x 方向に伸ばした形。
-* 両端とも段の区間は使わない（require_gradual、既定 true）: 実機の構造はインピーダンス・
+* 両端とも段の区間は使わない（require_gradual、既定 true。広げる向きも同じ）: 実機の構造はインピーダンス・
       熱負荷の観点から s 方向に徐々に変える。区間の両端とも今の wall から gradual_mm
       （既定 1 mm）以上いきなり狭まっている線は、ダクトの上に描かれた部品などとみなす。
       SR マスクは上流側がなめらか（フランジ側だけが段）なので残る。不採用の区間も
@@ -41,6 +41,12 @@ plan_<RING>.json は s ごとに「軌道から ±x 方向に最初に当たる�
       以下の区間は 1 つの構造として段の判定をする（テーパーで絞って平らな区間を経て
       テーパーで戻る構造など）。構造の途中の線は使わず、最初の区間（絞るテーパー）の
       最も狭い点と最後の区間（広げるテーパー）の最も狭い点を直線で結ぶ。
+* テーパーの端: テーパー区間で、図面の線がその区間の端の幅（広げるなら広い側、狭める
+      なら狭い側）に達した状態で始まる／終わるときは、区間の始まり／終わりまでその幅を
+      保つ（今の wall の途中の幅へ戻って V 字やスパイクになるのを防ぐ）。
+* 段の構造の例外（step_blocks）: アボート窓（LER DSAabt*、HER DSFabt*）のように実際に
+      段になっている構造のブロックは、両端とも段でも使う。今の wall より広い線も
+      （テーパー区間でなくても、step_max_mm まで）使う。
 * つなぎ目: フランジ・ガスケットのところは線が無い（立った線は使わないため）ので、
       bridge_m（既定 0.1 m）以下の欠けで両側の値の差が bridge_mm（既定 2 mm）以下なら
       両側の値で埋める（テーパーとテーパーのつなぎ目で今の wall に戻るのを防ぐ）。
@@ -91,6 +97,8 @@ DEFAULTS = {
     "label_tol_mm": 2.0,
     "mask_chain_m": 5.0,
     "labels_only_masks": True,
+    "step_blocks": [],
+    "step_max_mm": 150.0,
     "label_default_side": "+",
     "mask_gap_mm": 55.0,
     "mask_len_mm": 170.0,
@@ -403,11 +411,21 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
     for side, key, ext in (("+", "plus", ext_p), ("-", "minus", ext_m)):
         w = (1 - t) * ext[j] + t * ext[j + 1]
         W = np.maximum(ext[j], ext[j + 1])
+        Wmin = np.minimum(ext[j], ext[j + 1])
         c, src, names = _grid_profile(data.get(key, []), s, exclude)
         c = _bridge(c, h, P["bridge_m"], P["bridge_mm"])
-        ok = np.isfinite(c) & np.isfinite(w) & ~blocked & (c >= P["min_frac"] * w)
+        # step_blocks（アボート部のチェンバ）の線は、今の wall より広くても、
+        # min_frac より狭くても使う（アボート窓は今の wall の 4 割より細く、反対側は
+        # Duct_Table の断面より広がっている。広げるのは step_max_mm まで）
+        stepblk = np.zeros(len(s), bool)
+        if P["step_blocks"]:
+            hit = np.array([any(fnmatch.fnmatch(b, pat) for pat in P["step_blocks"])
+                            for b, _l in names] + [False])
+            stepblk = hit[np.where(src >= 0, src, len(names))]
+        ok = np.isfinite(c) & np.isfinite(w) & ~blocked & ((c >= P["min_frac"] * w) | stepblk)
         nar = ok & (w - c >= P["hysteresis_mm"])
-        wid = ok & taper & (c - w >= P["hysteresis_mm"]) & (c <= W + 0.5) & bool(P["taper_widen"])
+        wid = ok & (c - w >= P["hysteresis_mm"]) & bool(P["taper_widen"]) & (
+            (taper & (c <= W + 0.5)) | (stepblk & (c <= P["step_max_mm"])))
         strong_n = ok & (w - c >= P["min_clip_mm"])
         strong_w = wid & (c - w >= P["min_clip_mm"])
         act = np.zeros(len(s), bool)
@@ -578,12 +596,41 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 # 実機の構造は s 方向に徐々に変わる。両端とも今の wall からいきなり狭まって
                 # いる構造（両端とも段）は、ダクトの外側の構造などの線とみなして使わない。
                 # SR マスクは上流側がなめらか（頂点の下流側だけ急峻）なので残る
-                if P["require_gradual"] and kind == "narrow" \
-                        and dev[i0] > P["gradual_mm"] and dev[i1] > P["gradual_mm"]:
-                    rep("rejected_step", i0, i1, k)
+                # 広げる向き（テーパー区間）も同じ。両端とも段の広がりは、図面と今の wall で
+                # テーパーの位置がずれているだけのことが多い（細いスパイクになる）
+                # step_blocks（アボート窓など、実際に段になっている構造）は例外
+                blk_k = names[src[k]][0] if src[k] >= 0 else ""
+                if P["require_gradual"] \
+                        and dev[i0] > P["gradual_mm"] and dev[i1] > P["gradual_mm"] \
+                        and not any(fnmatch.fnmatch(blk_k, pat) for pat in P["step_blocks"]):
+                    rep("rejected_step" if kind == "narrow" else "rejected_step_widen",
+                        i0, i1, k)
                     continue
                 fill_accept(i0, i1, wk)
                 rep(kind, i0, i1, k)
+                # テーパー区間で、図面の線がその区間の端の幅（広げるなら広い側、狭めるなら
+                # 狭い側）に達した状態で始まる／終わるときは、区間の始まり／終わりまでその
+                # 幅を保つ。図面と今の wall でテーパーの位置がずれているところで、途中の幅へ
+                # 戻って V 字や細いスパイクになるのを防ぐ
+                Wend = W if kind == "widen" else Wmin
+                # 区間の端がテーパーの行き先（広い側 / 狭い側の断面）に着いた（2 mm 以内）ときだけ
+                reached = (lambda q: abs(c[q] - W[q]) <= 2.0) if kind == "widen" else \
+                    (lambda q: abs(c[q] - Wmin[q]) <= 2.0)
+                for edge, step in ((i1, 1), (i0, -1)):
+                    if not (taper[edge] and reached(edge)):
+                        continue
+                    e = edge + step
+                    jj = j[edge]
+                    # 図面の線が無い所、同じ幅の線がある所、広げるときはそれより外の線
+                    # （内壁が描かれず外壁だけの所）がある所だけ延ばす
+                    while 0 <= e < len(s) and j[e] == jj and not blocked[e] and not act[e] \
+                            and (not np.isfinite(c[e]) or abs(c[e] - Wend[e]) <= 2.0
+                                 or (kind == "widen" and c[e] > Wend[e])):
+                        e += step
+                    lo_, hi_ = (edge + 1, e) if step > 0 else (e + 1, edge)
+                    if hi_ > lo_:
+                        c[lo_:hi_] = Wend[lo_:hi_]
+                        act[lo_:hi_] = True
         # 図面に線が無く「H##」の記入だけがある SR マスクを、記入から作る
         if P["labels_only_masks"]:
             for lb in labels:
