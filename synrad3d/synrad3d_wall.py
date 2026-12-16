@@ -958,6 +958,37 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
 # --------------------------------------------------------------------------
 
 
+LAST_PLAN_REPORT: list = []   # 直近の build_sections で plan_profile が反映した区間
+
+
+def insert_spans(inserts, elements):
+    """差し込み台帳の各行が占める s 範囲 [(s0, s1, 名前)]（guard を含む）。
+    AutoCAD 平面図の内壁をこの範囲に使わないために使う。"""
+    spans = []
+    for ins in _expand_sections_files(inserts, _CONFIG, elements, []):
+        if ins.get("disabled"):
+            continue
+        name = ins.get("name", ins.get("shape", "?"))
+        if "offset" in ins:
+            et = _element_table(elements)
+            try:
+                ss = [_point_s(p, et) for p in ins["offset"]["points"]]
+            except KeyError:
+                continue
+            g = float(ins.get("guard", 0.3))
+            spans.append((min(ss) - g, max(ss) + g, name))
+            continue
+        try:
+            _secs, span = _insert_sections(ins, _CONFIG)
+        except (OSError, KeyError, ValueError):
+            continue
+        if not span:
+            continue
+        g = float(ins.get("guard", 0.0))
+        spans.append((span[0] - g, span[1] + g, name))
+    return spans
+
+
 def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
     """(s, shape_id) の列と、使用した shape_def 辞書、未定義コード集合を返す。
 
@@ -1026,8 +1057,23 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
             continue
         sections.append((s, sid, lab))
 
-    # s 指定の差し込み（IR・コリメータなど）
+    # AutoCAD 平面図の内壁（SR マスク・テーパー）。差し込み台帳の区間には使わない
     inserts = ins_cfg.get("inserts", [])
+    global LAST_PLAN_REPORT
+    LAST_PLAN_REPORT = []
+    pp = ins_cfg.get("plan_profile")
+    if pp and not pp.get("disabled") and sections:
+        import plan_profile as _pp
+        circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+        sections, new_shapes, pnotes, LAST_PLAN_REPORT = _pp.apply_plan_profile(
+            sections, pp, ring,
+            lambda sid: auto_cache.get(sid) or library.get(sid),
+            _shape_polygon, validate_shape,
+            insert_spans(inserts, elements), _CONFIG_DIRS, circ)
+        auto_cache.update(new_shapes)
+        layout_notes = layout_notes + pnotes
+
+    # s 指定の差し込み（IR・コリメータなど）
     sections, insert_notes = apply_inserts(
         sections, inserts, library, auto_cache, placeholders, _CONFIG, elements)
     insert_notes = layout_notes + insert_notes
@@ -1307,6 +1353,14 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     result["written"] = True
+    if LAST_PLAN_REPORT:
+        import csv
+        rep = out.with_name(out.stem + "_plan.csv")
+        with open(rep, "w", newline="", encoding="utf-8-sig") as f:
+            wr = csv.DictWriter(f, fieldnames=list(LAST_PLAN_REPORT[0].keys()))
+            wr.writeheader()
+            wr.writerows(sorted(LAST_PLAN_REPORT, key=lambda r: (r["s_start"], r["side"])))
+        result["plan_report"] = str(rep)
     return result
 
 
