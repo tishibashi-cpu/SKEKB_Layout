@@ -55,6 +55,7 @@ Synrad3D は隣接断面間を r(θ) で線形補間するため、同一断面�
 """
 
 from __future__ import annotations
+import fnmatch
 import json
 import math
 import re
@@ -683,6 +684,32 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             notes.append(f"{name}: 読み込み失敗 ({e})")
+            continue
+        if ins.get("at_elements"):
+            # 1 台分の相対の断面列（s = 中心からの距離）を、dispog の要素の位置（中心）に置く
+            # （加速空洞など。rf_cavity_to_wall.py の出力）
+            pats = ins["at_elements"]
+            bdir = float(ins.get("beam_direction", 1))
+            shapes = data.get("shapes", {})
+            hits = [e for e in (elements or [])
+                    if any(fnmatch.fnmatch(e.name.lstrip("-"), q) for q in pats)]
+            seen = set()
+            base = {k: v for k, v in ins.items()
+                    if k not in ("sections_file", "at_elements", "beam_direction")}
+            for e in hits:
+                key = (e.name.lstrip("-"), round(float(e.s), 4))
+                if key in seen:
+                    continue
+                seen.add(key)
+                c0 = float(e.s) + 0.5 * float(e.length or 0.0)
+                secs = []
+                for rec in data.get("sections", []):
+                    sh = dict(shapes[rec["shape"]]); sh.pop("_kind", None)
+                    sh["_auto"] = f"STEP {data.get('source', '')}".strip()
+                    secs.append((c0 + bdir * float(rec["s"]), rec["shape"], sh, name))
+                out.append(dict(base, name=f"{name} {key[0]}", _secs=sorted(secs, key=lambda r: r[0])))
+            notes.append(f"{name}: {data.get('source', path.name)} を {len(seen)} 台に配置"
+                         f"（{', '.join(sorted(k[0] for k in seen))}）")
             continue
         circ = ins.get("circumference")
         if circ is None and elements:
