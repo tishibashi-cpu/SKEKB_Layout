@@ -20,6 +20,8 @@ dispog の軌道に沿って「ビーム軸から ±x 方向に最初に当た�
   {ler,her}duct    … ダクトの平面図（HER の多く）
   {ler,her}dim     … SR マスクの三角形がこの画層に描かれている
   JSON の各区間には、線の出どころのブロック名と画層（ordered / duct / dim）が入る。
+  "blocks" には、図面のダクトブロックごとの s 範囲（両端＝フランジ面）が入る
+  （synrad3d_wall がダクトの位置に使う）。
   ブロック内の画層 0 の図形は、挿入したブロック参照の画層として扱う（AutoCAD と同じ）。
 
 除外するもの:
@@ -43,6 +45,7 @@ dispog の軌道に沿って「ビーム軸から ±x 方向に最初に当た�
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import math
 import re
@@ -306,11 +309,14 @@ def extract_segments(dxf_path, rings=("LER", "HER"), suffixes=DEFAULT_LAYERS):
 
 def wall_profile(segs, proj: OrbitProjector, circumference, grid_m=0.002,
                  piece_mm=50.0, max_dist=300.0, min_dist=15.0, max_angle_deg=60.0,
-                 min_len_m=0.1):
+                 min_len_m=0.1, short_ok=None, short_min_m=0.03, dim_idx=-1):
     """各 s 格子点で、+x 側・−x 側それぞれ軌道に最も近い線の x [mm] と、その線を含む
     ブロック参照の番号を返す（無ければ NaN / -1）。
 
-    s 方向の広がりが min_len_m より短い図形（BPM の電極・ボルト・ラベル枠など）は使わない。"""
+    s 方向の広がりが min_len_m より短い図形（BPM の電極・ボルト・ラベル枠など）は使わない。
+    short_ok（挿入番号 → bool の配列）が真のブロックの図形は、短くても使う（アボート窓の
+    斜面など、実際に短い区間で形が変わる所）。ただし short_min_m 未満の図形（フランジの外形・
+    ボルトなど）と、画層番号 dim_idx の図形（寸法線）は除く。"""
     # 長い線は軌道の曲がりに沿うよう細かく割る（50 mm で曲率半径 15 m でもずれ 0.02 mm）
     L = np.hypot(segs[:, 2] - segs[:, 0], segs[:, 3] - segs[:, 1])
     n = np.maximum(1, np.ceil(L / piece_mm)).astype(int)
@@ -340,7 +346,15 @@ def wall_profile(segs, proj: OrbitProjector, circumference, grid_m=0.002,
         np.minimum.at(lo, e, np.minimum(sa[keep], sb[keep]))
         np.maximum.at(hi, e, np.maximum(sa[keep], sb[keep]))
         np.minimum.at(near, e, np.minimum(np.abs(da[keep]), np.abs(db[keep])))
-        good = ((hi - lo) >= min_len_m) & (near > min_dist)
+        long_ = (hi - lo) >= min_len_m
+        if short_ok is not None:
+            ins_e = np.full(ne, -1, np.int64)
+            ins_e[e] = (insn[keep] // 16)
+            lay_e = np.full(ne, -1, np.int64)
+            lay_e[e] = (insn[keep] % 16)
+            long_ |= (ins_e >= 0) & short_ok[np.clip(ins_e, 0, len(short_ok) - 1)] \
+                & ((hi - lo) >= short_min_m) & (lay_e != dim_idx)
+        good = long_ & (near > min_dist)
         # 軌道をまたぐ断片（両端の x の符号が違う）も軌道に近づく
         cross = np.zeros(ne, bool)
         np.logical_or.at(cross, e, np.sign(da[keep]) != np.sign(db[keep]))
@@ -410,8 +424,17 @@ def simplify_runs(s, x, who=None, names=None, layers=(), tol_mm=0.1, jump_mm=1.0
         if not valid[i]:
             i += 1; continue
         j = i
-        while j + 1 < n and valid[j + 1] and abs(x[j + 1] - x[j]) <= jump_mm \
-                and who[j + 1] == who[i]:
+        def cont(j):
+            """j と j+1 がつながるか。差が jump_mm 以下、または急な直線の途中（前後の
+            差と同じ傾き）ならつながる（アボート窓の 45° の斜面など）"""
+            d = x[j + 1] - x[j]
+            if abs(d) <= jump_mm:
+                return True
+            prev = j > i and abs((x[j] - x[j - 1]) - d) <= 0.5
+            nxt = j + 2 < n and valid[j + 2] and who[j + 2] == who[i] \
+                and abs((x[j + 2] - x[j + 1]) - d) <= 0.5
+            return prev or nxt
+        while j + 1 < n and valid[j + 1] and who[j + 1] == who[i] and cont(j):
             j += 1
         if j > i:
             k = _dp(s[i:j + 1], x[i:j + 1], tol_mm) + i
@@ -500,6 +523,8 @@ def _main(argv=None):
     p.add_argument("--max-angle", type=float, default=60.0)
     p.add_argument("--min-len", type=float, default=0.1,
                    help="s 方向の広がりがこれより短い図形を使わない [m]（既定 0.1）")
+    p.add_argument("--short-ok", default="DSAabt*,DSFabt*",
+                   help="--min-len より短くても使うブロック（, 区切り、* ? 可。既定はアボート窓）")
     p.add_argument("--tol", type=float, default=0.1, help="間引きの許容差 [mm]")
     p.add_argument("--save-grid", action="store_true",
                    help="格子のままの x±(s) も plan_<RING>_grid.npz に保存する（確認用）")
@@ -530,19 +555,27 @@ def _main(argv=None):
     for ring, dispog in rings.items():
         S, X, Y = build_orbit(dispog)
         proj = OrbitProjector(S, X, Y)
+        ext = block_extents(segs[ring][0], proj, a.max_dist)
+        pats = [q.strip() for q in a.short_ok.split(",") if q.strip()]
+        short_ok = np.array([any(fnmatch.fnmatch(str(nm), q) for q in pats)
+                             for nm in segs[ring][1]], bool)
         s, xp, xm, wp, wm = wall_profile(segs[ring][0], proj, C, a.grid,
                                          max_dist=a.max_dist, min_dist=a.min_dist,
-                                         max_angle_deg=a.max_angle, min_len_m=a.min_len)
+                                         max_angle_deg=a.max_angle, min_len_m=a.min_len,
+                                         short_ok=short_ok,
+                                         dim_idx=next((i for i, x in enumerate(suffixes)
+                                                       if x == "dim"), -1))
         res = {
             "_source": f"{Path(a.dxf).name} の平面図から plan_to_wall.py で抽出",
             "ring": ring, "dispog": Path(dispog).name, "units": {"s": "m", "x": "mm"},
             "params": {"layers": list(suffixes), "grid_m": a.grid, "max_dist_mm": a.max_dist,
                        "min_dist_mm": a.min_dist, "max_angle_deg": a.max_angle,
-                       "min_len_m": a.min_len,
+                       "min_len_m": a.min_len, "short_ok": pats,
                        "tol_mm": a.tol},
             "labels": project_labels(segs[ring][2], segs[ring][3], segs[ring][1], proj,
-                                     block_extents(segs[ring][0], proj, a.max_dist),
-                                     a.max_dist * 3),
+                                     ext, a.max_dist * 3),
+            "blocks": [{"name": str(segs[ring][1][i]), "s_lo": round(lo, 5), "s_hi": round(hi, 5)}
+                       for i, (lo, hi) in sorted(ext.items(), key=lambda kv: kv[1][0])],
             "plus": simplify_runs(s, xp, wp, segs[ring][1], suffixes, a.tol),
             "minus": simplify_runs(s, xm, wm, segs[ring][1], suffixes, a.tol),
         }
