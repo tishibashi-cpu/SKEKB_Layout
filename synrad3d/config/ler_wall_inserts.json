@@ -302,6 +302,18 @@
       "replace": true,
       "guard": 0.0,
       "_note": "step_duct_to_wall.py で DSFi5802aP.stp（真空領域の 3D モデル）から作ったLER の入射部のパイプ（s = 1601.7775–1607.5795）の断面列。蓄積ビームチャネルの横に入射ビームチャネルがあり、上流端から 10 mm は壁で分かれ（この区間は蓄積ビームチャネルだけ）、その後は合流する。入射ビームチャネルはリング内側（−x）。--ir-variant ydown で _ydown 版を読む。"
+    },
+    {
+      "name": "ARES (STEP)",
+      "sections_file": "wall_profiles/ARES.json",
+      "at_elements": [
+        "CA?F?P*",
+        "CA?ORP*"
+      ],
+      "beam_direction": 1,
+      "replace": true,
+      "guard": 0.0,
+      "_note": "常伝導空洞 ARES（ARES.stp、z = 0 が空洞中心）。dispog の空洞の要素（長さ 0、位置 = 中心）の位置に置く"
     }
   ],
   "_ridge_fields": {
