@@ -13,6 +13,7 @@ synrad3d/
 ├── plan_to_wall.py                AutoCAD 平面図（DXF）→ 水平方向の内壁プロファイル x±(s)
 ├── plan_profile.py                そのプロファイルを断面列に反映（synrad3d_wall から呼ぶ）
 ├── step_duct_to_wall.py           1 本のパイプの STEP → そのパイプの断面列（入射部など）
+├── rf_cavity_to_wall.py           加速空洞の STEP → 空洞 1 台分の断面列（ARES・SCC）
 ├── config/
 │   ├── wall_shapes.json           断面コード → 断面形状（型番の諸元。重複なし）
 │   ├── {her,ler}_wall_inserts.json  s を指定した断面の差し込み台帳（設置の一覧）
@@ -927,6 +928,43 @@ python step_duct_to_wall.py DSFai4150aE.stp --ring her --s-up 1423.9044
 - 差し込み台帳の範囲になるので、この区間では AutoCAD の平面図（6c 章）は使いません。
 
 ---
+
+## 6e. 加速空洞（`rf_cavity_to_wall.py`）— ARES・SCC
+
+加速空洞の真空領域の 3D モデル（STEP。z がビーム軸、z = 0 が空洞の中心）から、空洞 1 台分の
+断面列を作り、dispog の空洞の要素の位置に全台置きます。
+
+```
+python rf_cavity_to_wall.py ARES.stp     # → config/wall_profiles/ARES.json, ARES_ydown.json
+python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json, SCC_ydown.json
+```
+
+- 断面列の s は空洞中心からの距離 [m]（`"relative": true`）。半径が段で変わる所は 0.5 mm の
+  幅で切り替えます。いまのモデルは軸対称で、z = ±250 mm の端はビームパイプ（半径 75 mm、
+  まわりの f150 と同じ）です。
+  - ARES: |z| < 128 mm が半径 219 mm
+  - SCC: |z| < 92 mm が半径 180 mm
+- 置く位置は差し込み台帳の `"at_elements"`（dispog の要素名、`*` `?` 可）で指定します。
+  空洞の要素は長さ 0 の CAVI で、その s を空洞の中心とします。
+
+  | リング | 空洞 | 要素 | 台数 |
+  |---|---|---|---|
+  | LER | ARES | `CA?F?P*`、`CA?ORP*` | 22 |
+  | HER | ARES | `CA?OLE*` | 8 |
+  | HER | SCC | `CA?N?E*` | 8 |
+
+  dispog には直線部の名前は入っていません。空洞の要素名の 4 文字目（F・N・O）が直線部を
+  表すとみなして（F＝富士、N＝日光、O＝大穂）振り分けています。HER の `CA?N?E*`（日光）が
+  SCC であることは確認済みです（Component の該当ダクト `DSNscc6150aP` の記載とも合う）。
+
+  Component の空洞の行（LER `DARES*`、HER `DARES*`・`DSNscc6150aP`）を推定位置に並べた
+  ときの中心とは 0.05〜0.3 m の差があります。図面に空洞のブロックが無く、Component の
+  行の位置も推定のためで、空洞の中心は dispog の値を使っています。
+
+```jsonc
+{"name": "ARES (STEP)", "sections_file": "wall_profiles/ARES.json",
+ "at_elements": ["CA?F?P*", "CA?ORP*"], "beam_direction": 1, "replace": true, "guard": 0.0}
+```
 
 ## 7. 運用上の注意
 
