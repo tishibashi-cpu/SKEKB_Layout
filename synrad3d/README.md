@@ -949,9 +949,13 @@ python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json, SC
 
   | リング | 空洞 | 要素 | 台数 |
   |---|---|---|---|
-  | LER | ARES | `CA?F?P*`（富士）、`CA?ORP*`（大穂） | 22 |
-  | HER | ARES | `CA?OLE*`（大穂） | 8 |
-  | HER | SCC | `CA?N?E*`（日光） | 8 |
+  | LER | ARES | `CA?F?P*`、`CA?ORP*` | 22 |
+  | HER | ARES | `CA?OLE*` | 8 |
+  | HER | SCC | `CA?N?E*` | 8 |
+
+  dispog には直線部の名前は入っていません。空洞の要素名の 4 文字目（F・N・O）が直線部を
+  表すとみなして（F＝富士、N＝日光、O＝大穂）振り分けています。HER の `CA?N?E*`（日光）が
+  SCC であることは確認済みです（Component の該当ダクト `DSNscc6150aP` の記載とも合う）。
 
   Component の空洞の行（LER `DARES*`、HER `DARES*`・`DSNscc6150aP`）を推定位置に並べた
   ときの中心とは 0.05〜0.3 m の差があります。図面に空洞のブロックが無く、Component の
