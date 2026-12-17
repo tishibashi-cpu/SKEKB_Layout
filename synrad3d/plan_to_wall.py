@@ -21,6 +21,8 @@ dispog の軌道に沿って「ビーム軸から ±x 方向に最初に当た�
   {ler,her}dim     … SR マスクの三角形がこの画層に描かれている
   JSON の各区間には、線の出どころのブロック名と画層（ordered / duct / dim）が入る。
   "blocks" には、図面のダクトブロックごとの s 範囲（両端＝フランジ面）が入る
+  "chamfers" には、短い斜めの線（SR マスクの頂点の下流側の面取りなど）が入る
+  "dim_lines" には、dim 画層（SR マスク）の線がすべて入る（ほかの線に隠れたマスク用）
   （synrad3d_wall がダクトの位置に使う）。
   ブロック内の画層 0 の図形は、挿入したブロック参照の画層として扱う（AutoCAD と同じ）。
 
@@ -446,6 +448,69 @@ def simplify_runs(s, x, who=None, names=None, layers=(), tol_mm=0.1, jump_mm=1.0
     return runs
 
 
+def chamfers(segs, proj, names, suffixes, max_dist=300.0, min_dist=15.0,
+             len_mm=(8.0, 100.0), ang_deg=(20.0, 75.0), layers=("ordered", "dim")):
+    """SR マスクの頂点の下流側などにある、短い斜めの線（面取り）の一覧。
+    wall_profile は 0.1 m より短い線を使わないので、ここで別に拾う。plan_profile が
+    マスクの頂点から内壁へ戻る形に使う。戻り値: [{"block", "s0", "x0", "s1", "x1"}]
+    （s [m]、x [mm]、s0 < s1）。"""
+    if not len(segs):
+        return []
+    lay_ok = np.array([i < len(suffixes) and suffixes[i] in layers for i in range(16)])
+    lay = segs[:, 5].astype(int)
+    m = lay_ok[np.clip(lay, 0, 15)]
+    sg = segs[m]
+    if not len(sg):
+        return []
+    sa, xa, ra = proj.project(sg[:, 0], sg[:, 1])
+    sb, xb, rb = proj.project(sg[:, 2], sg[:, 3])
+    ds = np.abs(sb - sa) * 1000.0
+    dx = np.abs(xb - xa)
+    ang = np.degrees(np.arctan2(dx, ds))
+    ok = (ra < max_dist) & (rb < max_dist) & (np.sign(xa) == np.sign(xb)) \
+        & (np.minimum(np.abs(xa), np.abs(xb)) > min_dist) \
+        & (ds >= len_mm[0]) & (ds <= len_mm[1]) & (ang >= ang_deg[0]) & (ang <= ang_deg[1])
+    out = []
+    for i in np.nonzero(ok)[0]:
+        p0, p1 = (sa[i], xa[i]), (sb[i], xb[i])
+        if p1[0] < p0[0]:
+            p0, p1 = p1, p0
+        out.append({"block": str(names[int(sg[i, 6])]), "s0": round(float(p0[0]), 5),
+                    "x0": round(float(p0[1]), 2), "s1": round(float(p1[0]), 5),
+                    "x1": round(float(p1[1]), 2)})
+    out.sort(key=lambda q: q["s0"])
+    return out
+
+
+def layer_lines(segs, proj, names, suffixes, layer="dim", max_dist=300.0, min_dist=15.0,
+                max_len_m=2.0):
+    """画層 layer（既定 dim = SR マスクの画層）の線をすべて (s, x) にした一覧。
+    「最初に当たる線」はほかの線（外側の構造の箱など）に隠れたマスクを拾えないので、
+    plan_profile が記入（H##）のあるマスクの形をここから探す。
+    戻り値: [{"block", "s0", "x0", "s1", "x1"}]（s [m]、x [mm]、s0 <= s1）。"""
+    if not len(segs) or layer not in suffixes:
+        return []
+    li = list(suffixes).index(layer)
+    sg = segs[segs[:, 5].astype(int) == li]
+    if not len(sg):
+        return []
+    sa, xa, ra = proj.project(sg[:, 0], sg[:, 1])
+    sb, xb, rb = proj.project(sg[:, 2], sg[:, 3])
+    ok = (ra < max_dist) & (rb < max_dist) & (np.sign(xa) == np.sign(xb)) \
+        & (np.minimum(np.abs(xa), np.abs(xb)) > min_dist) & (np.abs(sb - sa) < max_len_m) \
+        & (np.abs(sb - sa) > 1e-4)
+    out = []
+    for i in np.nonzero(ok)[0]:
+        p0, p1 = (sa[i], xa[i]), (sb[i], xb[i])
+        if p1[0] < p0[0]:
+            p0, p1 = p1, p0
+        out.append({"block": str(names[int(sg[i, 6])]), "s0": round(float(p0[0]), 5),
+                    "x0": round(float(p0[1]), 2), "s1": round(float(p1[0]), 5),
+                    "x1": round(float(p1[1]), 2)})
+    out.sort(key=lambda q: q["s0"])
+    return out
+
+
 def block_extents(segs, proj, max_dist):
     """ブロック参照ごとの、軌道近くの図形が占める s の範囲 {挿入番号: (s_lo, s_hi)}。
     ダクトの両端（フランジ面）の位置として使う。"""
@@ -576,6 +641,10 @@ def _main(argv=None):
                                      ext, a.max_dist * 3),
             "blocks": [{"name": str(segs[ring][1][i]), "s_lo": round(lo, 5), "s_hi": round(hi, 5)}
                        for i, (lo, hi) in sorted(ext.items(), key=lambda kv: kv[1][0])],
+            "chamfers": chamfers(segs[ring][0], proj, segs[ring][1], suffixes, a.max_dist,
+                                 a.min_dist),
+            "dim_lines": layer_lines(segs[ring][0], proj, segs[ring][1], suffixes, "dim",
+                                     a.max_dist, a.min_dist),
             "plus": simplify_runs(s, xp, wp, segs[ring][1], suffixes, a.tol),
             "minus": simplify_runs(s, xm, wm, segs[ring][1], suffixes, a.tol),
         }
