@@ -305,6 +305,9 @@ def _label_dist(lb, wall=None):
 def _mask_dims(lb, flange, beam_dir, P):
     """記入を含むブロックの長さ寸法から、フランジ→マスク下流端の距離 g、マスクの長さ L、
     上流端の斜面 t [mm] を探す（例 DQA1992uP: 55, 170, 20）。無ければ既定値。"""
+    if lb.get("gLt"):                       # 差し込み台帳で指定（extra_labels）
+        g, L, t = (list(lb["gLt"]) + [0.0])[:3]
+        return float(g), float(L), float(t), f"指定 {g:g}/{L:g}/{t:g}"
     dims = lb.get("dims") or []
     tol = P["dim_tol_mm"] / 1e3
 
@@ -417,7 +420,14 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
 
     notes, report = [], []
     target = {}
-    labels = data.get("labels", [])
+    labels = list(data.get("labels", []))
+    # 図面に記入の無い（または図面から取らないブロックの）マスクを差し込み台帳で足す
+    for xl in P.get("extra_labels") or []:
+        if isinstance(xl, dict) and "H" in xl and "block_s" in xl:
+            labels.append(dict(xl, manual=True, text=xl.get("text", f"H{xl['H']:g}"),
+                               x=float(xl.get("x", -40.0 if xl.get("side") == "-" else 40.0)),
+                               s=float(xl.get("s", 0.5 * sum(xl["block_s"]))),
+                               block=xl.get("block", "manual")))
     blocks_all = data.get("blocks", [])
     chamfers_all = data.get("chamfers", [])
     dim_all = data.get("dim_lines", [])
@@ -731,8 +741,9 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 lay = lb.get("layer", "").lower()
                 if lay.endswith("_side") or lay == "rf":    # 側面図・RF の記入は使わない
                     continue
-                if any(fnmatch.fnmatch(lb["block"], ex.get("block", "*")) and "x_mm" not in ex
-                       and "layer" not in ex for ex in exclude):
+                if not lb.get("manual") and any(
+                        fnmatch.fnmatch(lb["block"], ex.get("block", "*")) and "x_mm" not in ex
+                        and "layer" not in ex for ex in exclude):
                     continue
                 lside = "+" if lb["x"] >= P["label_side_mm"] else \
                     "-" if lb["x"] <= -P["label_side_mm"] else None
@@ -813,7 +824,7 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 bs = lb["block_s"]
                 bi0, bi1 = int(math.ceil(bs[0] / h)), int(math.floor(bs[1] / h))
                 sgn = 1.0 if side == "+" else -1.0
-                segs_b = [q for q in dim_all if q["block"] == lb["block"]
+                segs_b = [] if (lb.get("manual") and not lb.get("drawn_block")) else [q for q in dim_all if q["block"] == lb.get("drawn_block", lb["block"])
                           and q["x0"] * sgn > 0 and q["x1"] * sgn > 0
                           and q["s1"] >= bs[0] - 0.01 and q["s0"] <= bs[1] + 0.01
                           and (not near_only or (q["s1"] >= lb["s"] - 0.5 and q["s0"] <= lb["s"] + 0.5))]
