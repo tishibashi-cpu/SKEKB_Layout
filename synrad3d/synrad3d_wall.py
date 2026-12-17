@@ -57,6 +57,7 @@ Synrad3D は隣接断面間を r(θ) で線形補間するため、同一断面�
 from __future__ import annotations
 import fnmatch
 import json
+import numpy as np
 import math
 import re
 import sys
@@ -96,10 +97,69 @@ def _load(name, default=None):
     return json.load(open(p, encoding="utf-8"))
 
 
+def _mirror_y(shape):
+    """形状を上下反転した shape_def を返す（y → −y）。上下対称なら同じものを返す。
+
+    頂点は r0 からの相対座標。全周を書いた形状は、反時計回り（θ 増加）を保つために頂点の
+    順を逆にし、円弧の指定（radius_x, radius_y, tilt）を 1 つ隣の頂点へ移す（区間 i−1 → i の
+    円弧は頂点 i が持つため）。tilt は符号を反転する。"""
+    r0 = list(shape.get("r0", [0.0, 0.0]))
+    v = [list(p) for p in shape["v"]]
+    T = 1e-12
+    out = dict(shape)
+    sym = len(v) > 1 and all(p[1] >= -T for p in v)      # 上半分（または 1/4）だけの記述
+    if len(v) == 1 and (len(v[0]) < 3 or abs(v[0][2]) < T):
+        # 頂点 1 個で半径なし = r0 を中心とする上下左右対称の長方形: r0 だけが効く
+        if abs(r0[1]) < T:
+            return shape
+    elif len(v) == 1:                                     # 円・楕円（中心 = r0 + 頂点）
+        p = v[0][:]
+        p[1] = -p[1]
+        if len(p) > 4:
+            p[4] = -p[4]
+        if abs(p[1]) < T and abs(r0[1]) < T and (len(p) <= 4 or abs(p[4]) < T):
+            return shape
+        out["v"] = [p]
+    elif sym:
+        if abs(r0[1]) < T:
+            return shape
+    else:
+        n = len(v)
+        new = []
+        for k in range(n):
+            p = v[n - 1 - k][:2]
+            q = v[(n - k) % n]                              # 元の区間 (n-1-k) → (n-k) の円弧
+            arc = list(q[2:]) if len(q) > 2 else []
+            if len(arc) >= 3:
+                arc[2] = -arc[2]
+            new.append([p[0], -p[1]] + arc)
+        out["v"] = new
+    if abs(r0[1]) >= T:
+        out["r0"] = [r0[0], -r0[1]]
+    out["_mirrored_y"] = True
+    return out
+
+
 def _load_library():
-    """wall_shapes.json を読む。'_' 始まりのキー（注記）は落とす。"""
+    """wall_shapes.json を読む。'_' 始まりのキー（注記）は落とす。
+
+    --ir-variant ydown（ラティスの右手系で +y が下向き）のときは、上下対称でない形状
+    （片側だけに刃がある垂直コリメータなど）を上下反転して返す。ライブラリの形状は
+    CAD の断面図どおり +y が上向きで書いてある前提。"""
     raw = _load("wall_shapes.json", {}) or {}
-    return {k: v for k, v in raw.items() if not k.startswith("_")}
+    lib = {k: v for k, v in raw.items() if not k.startswith("_")}
+    if IR_VARIANT == "ydown":
+        keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
+        for v in lib.values():
+            ov = [o for o in (v.get("overlays") or []) if o in lib]
+            polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
+            for o in ov:
+                mir = polys[o] * [1, -1]
+                if any(len(polys[q]) == len(mir) and
+                       set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
+                    keep.add(o)
+        lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
+    return lib
 
 
 def _cross_section(duct: str, ducttype: dict) -> str:

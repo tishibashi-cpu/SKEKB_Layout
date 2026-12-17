@@ -33,9 +33,10 @@ plan_<RING>.json は s ごとに「軌道から ±x 方向に最初に当たる�
       両端が段でもマスクの図としてそのまま使う（記入が並ぶ長いマスクなど）。
 * 記入だけのマスク（labels_only_masks）: 図面に線が無く「H##」の記入だけがあるマスクは、
       記入を含むブロックの下流端（フランジ面）を基準に、末次さんの図の形を H に比例させて
-      作る。フランジから g 手前に高さ 0.65H の面 → 45° で頂点 H → 長さ L の上流端で 0.65H
-      → 段で内壁へ。g・L は同じブロックの長さ寸法から探し（例 DQA1992uP: 55, 170、続く
-      20 は上流端の斜面）、無ければ 55 / 170 mm。側は記入の位置、決まらなければ
+      作る。フランジから g 手前に高さ 0.65H の面 → 45° で頂点 H → そこから上流へ、長さ L
+      （続く寸法 t があれば L + t）の端の内壁まで 1 本の直線で下りる（上流側に段は付けない）。
+      g・L は同じブロックの長さ寸法から探し（例 DQA1992uP: 55, 170、続く 20 は上流端の
+      斜面）、無ければ 55 / 170 mm。側は記入の位置、決まらなければ
       label_default_side（既定 +x）。側面図・RF の記入と H0 は使わない。
 * まとめる: 0.25 m（cluster_m）以下のすき間で分かれ、両側の値の差が 15 mm（cluster_mm）
       以下の区間は 1 つの構造として段の判定をする（テーパーで絞って平らな区間を経て
@@ -95,6 +96,10 @@ DEFAULTS = {
     "label_ds_m": 0.5,
     "label_side_mm": 20.0,
     "label_tol_mm": 2.0,
+    "label_same_block": True,
+    "mask_max_slope": 15.0 / 170.0,
+    "mask_len_from_rect": True,
+    "hidden_min_span_m": 0.05,
     "mask_chain_m": 5.0,
     "labels_only_masks": True,
     "step_blocks": [],
@@ -278,7 +283,7 @@ def _bridge(c, h, max_len_m, max_diff_mm):
 _RE_DIST = re.compile(r"\(d?(\d+(?:\.\d+)?)\)", re.I)
 
 
-def _label_dist(lb):
+def _label_dist(lb, wall=None):
     """記入の括弧の数字（軌道からマスク表面までの距離 [mm]、末次さんによる）。
     HER の (d47) などの d 付きも同じ意味（HER アーク部の標準断面 104x50 での、軌道から
     マスク表面までの距離。H と足すと半幅 52 mm）。(2Gr) などは冷却水路の系統数で形に
@@ -287,6 +292,13 @@ def _label_dist(lb):
         v = float(m.group(1))
         if v > lb["H"]:
             return v
+    # H が今の内壁の幅以上（H65(45) など。H は広い側の断面から測った高さ）のときは、
+    # H より小さい括弧の数字も頂点の距離として使う
+    if wall is not None and np.isfinite(wall) and lb["H"] >= wall - 1.0:
+        for m in _RE_DIST.finditer(lb.get("text", "")):
+            v = float(m.group(1))
+            if 0 < v < wall:
+                return v
     return None
 
 
@@ -323,17 +335,16 @@ def _mask_dims(lb, flange, beam_dir, P):
 def _mask_template(z, H, g, L, t):
     """記入だけのマスクの高さ [mm]（z: フランジから上流への距離 [mm]）。
     末次さんの図の形を H に比例させたもの: フランジから g 手前に高さ 0.65H の面 → 45° で
-    頂点 H → 長さ L の上流端で 0.65H → 段（寸法 t があれば t の長さの斜面）で内壁へ。"""
+    頂点 H → そこから上流へ、内壁（g + L、寸法 t があれば g + L + t）まで直線で下りる。
+    上流側は内壁から頂点まで 1 本の斜面で、段は付けない。"""
     hb = 0.65 * H
     zc = g + 0.35 * H                      # 45° の面取りの終わり（頂点）
+    ze = g + L + max(t, 0.0)               # 斜面の上流端（内壁）
     out = np.zeros_like(z, dtype=float)
     m = (z >= g) & (z < zc)
     out[m] = hb + (z[m] - g)               # 45°
-    m = (z >= zc) & (z <= g + L)
-    out[m] = H - (H - hb) * (z[m] - zc) / max(g + L - zc, 1e-9)
-    if t > 0:
-        m = (z > g + L) & (z <= g + L + t)
-        out[m] = hb * (1 - (z[m] - g - L) / t)
+    m = (z >= zc) & (z <= ze)
+    out[m] = H * (ze - z[m]) / max(ze - zc, 1e-9)
     return out
 
 
@@ -407,6 +418,21 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
     notes, report = [], []
     target = {}
     labels = data.get("labels", [])
+    blocks_all = data.get("blocks", [])
+    chamfers_all = data.get("chamfers", [])
+    dim_all = data.get("dim_lines", [])
+
+    def block_span(name, s0):
+        """ブロック name のうち s0 を含む（近い）ものの (s_lo, s_hi)。無ければ None。"""
+        best = None
+        for b in blocks_all:
+            if b["name"] != name:
+                continue
+            d = max(b["s_lo"] - s0, s0 - b["s_hi"], 0.0)
+            if d < 0.05 and (best is None or d < best[0]):
+                best = (d, b["s_lo"], b["s_hi"])
+        return best[1:] if best else None
+
     beam_dir = int(P.get("beam_direction", 1 if ring.upper() == "LER" else -1))
     for side, key, ext in (("+", "plus", ext_p), ("-", "minus", ext_m)):
         w = (1 - t) * ext[j] + t * ext[j + 1]
@@ -414,6 +440,7 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
         Wmin = np.minimum(ext[j], ext[j + 1])
         c, src, names = _grid_profile(data.get(key, []), s, exclude)
         c = _bridge(c, h, P["bridge_m"], P["bridge_mm"])
+        c_raw = c.copy()        # 図面の「最初に当たる線」（このあと書き換える前のもの）
         # step_blocks（アボート部のチェンバ）の線は、今の wall より広くても、
         # min_frac より狭くても使う（アボート窓は今の wall の 4 割より細く、反対側は
         # Duct_Table の断面より広がっている。広げるのは step_max_mm まで）
@@ -455,12 +482,16 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
             （無ければ None）。頂点は (NN) があれば軌道からの距離 NN、無ければ wall − H。"""
             cmin = float(np.nanmin(c[i0:i1 + 1]))
             k = i0 + int(np.nanargmin(c[i0:i1 + 1]))
+            blk_run = names[src[k]][0] if src[k] >= 0 else ""
             for lb in labels:
+                # 記入は同じダクトブロックのものだけ（隣のブロックのマスクの記入と取り違えない）
+                if P["label_same_block"] and blk_run and lb.get("block") and lb["block"] != blk_run:
+                    continue
                 if lb["s"] < s[i0] - P["label_ds_m"] or lb["s"] > s[i1] + P["label_ds_m"]:
                     continue
                 if abs(lb["x"]) >= P["label_side_mm"] and (lb["x"] > 0) != (side == "+"):
                     continue
-                d = _label_dist(lb)
+                d = _label_dist(lb, float(w[k]))
                 tip = d if d is not None else float(w[k]) - lb["H"]
                 if abs(tip - cmin) <= P["label_tol_mm"]:
                     return lb, tip
@@ -480,9 +511,15 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 idn = i1 if beam_dir > 0 else i0
             maxn = int(P["mask_chain_m"] / h)
             gapn = int(P["cluster_m"] / h)
+            # マスクのあるダクトブロック: 斜面はその上流端（フランジ）より先へ延ばさない
+            blk_m = names[src[idn]][0] if src[idn] >= 0 else ""
+            span_m = block_span(blk_m, float(s[idn])) if blk_m else None
+            s_up = None if span_m is None else (span_m[0] if beam_dir > 0 else span_m[1])
+            in_blk = (lambda q: True) if s_up is None else \
+                (lambda q: (s[q] - s_up) * beam_dir >= -1e-9)
             d_list, c_list = [], []
             prev_mean, cur, last, j = None, [], idn, idn
-            while 0 <= j < len(s) and abs(j - idn) <= maxn and not blocked[j]:
+            while 0 <= j < len(s) and abs(j - idn) <= maxn and not blocked[j] and in_blk(j):
                 ok_pt = np.isfinite(c[j]) and c[j] < w[j] - P["hysteresis_mm"] \
                     and c[j] >= tip - 1.0
                 if ok_pt:
@@ -511,6 +548,10 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
             L = (wd - tip) / kslope if kslope > 1e-6 else np.inf
             if not np.isfinite(L) or extent < 0.5 or L > 2 * extent:
                 L = abs((i0 if beam_dir > 0 else i1) - idn) * h   # 階段が無い: 長方形の長さ
+            if s_up is not None:
+                # 斜面がブロックの上流端を越えるなら、上流端（フランジの境目）から頂点まで
+                # 直線で結ぶ。上流端より上流（ベローズ・隣のダクト）は今の wall のまま
+                L = min(L, abs(float(s[idn]) - s_up))
             # 頂点の値は区間の下流端まで保つ（頂点の位置は長方形の下流端）
             iend = i1 if beam_dir > 0 else i0
             if iend != idn:
@@ -524,7 +565,49 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
             vals = np.minimum(vals, w[idx])
             c[idx] = vals
             act[idx] = True
-            return int(min(idx.min(), iend)), int(max(idx.max(), iend))
+            lo_i, hi_i = int(min(idx.min(), iend)), int(max(idx.max(), iend))
+            # 頂点の下流側: 図面に頂点から内壁へ戻る斜めの線（面取り）があれば、それに沿って
+            # 戻す（無ければ今までどおり段）
+            sgn = 1.0 if side == "+" else -1.0
+            best = None
+            for q in chamfers_all:
+                if blk_m and q["block"] != blk_m:
+                    continue
+                for (sa_, xa_), (sb_, xb_) in (((q["s0"], q["x0"]), (q["s1"], q["x1"])),
+                                               ((q["s1"], q["x1"]), (q["s0"], q["x0"]))):
+                    if xa_ * sgn <= 0 or xb_ * sgn <= 0:
+                        continue
+                    if not (min(s[i0], s[iend]) - 0.015 <= sa_ <= max(s[i1], s[iend]) + 0.015) \
+                            or abs(abs(xa_) - tip) > 3.0:
+                        continue
+                    if (sb_ - sa_) * beam_dir <= 0 or abs(xb_) <= tip + 1.0:
+                        continue
+                    dd = abs(sa_ - s[iend])
+                    if best is None or dd < best[0]:
+                        best = (dd, sa_, abs(xa_), sb_, abs(xb_))
+            if best is not None:
+                _d, sa_, xa_, sb_, xb_ = best
+                k_a = int(round((sa_ - s[0]) / h)); k_b = int(round((sb_ - s[0]) / h))
+                dstep = 1 if k_b > k_a else -1
+                # 頂点は面取りの始まりまで。そこから面取りに沿って内壁へ戻す（頂点を
+                # 長方形の下流端まで延ばした分は、面取りの区間で上書きする）
+                q0 = min(iend, k_a) if dstep > 0 else max(iend, k_a)
+                for q in range(q0, k_b + dstep, dstep):
+                    if not (0 <= q < len(s)) or blocked[q]:
+                        break
+                    if (q - k_a) * dstep <= 0:
+                        val = tip
+                    else:
+                        val = xa_ + (xb_ - xa_) * (s[q] - sa_) / (sb_ - sa_)
+                    c[q] = min(val, w[q])
+                    act[q] = True
+                    lo_i, hi_i = min(lo_i, q), max(hi_i, q)
+                # 面取りより下流に残った、延ばした頂点の値はもとの wall に戻す
+                q = k_b + dstep
+                while 0 <= q < len(s) and act[q] and abs(c[q] - tip) < 0.01 and (q - iend) * dstep <= 0:
+                    act[q] = False; c[q] = w[q]
+                    q += dstep
+            return lo_i, hi_i
 
         for kind, weak, strong in (("narrow", nar, strong_n), ("widen", wid, strong_w)):
             cand = [(i0, i1) for i0, i1 in _runs(weak)
@@ -545,12 +628,21 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                         # （ウィグラー部の、記入が並ぶ長いマスクなど）
                         kk = i0 + int(np.argmax(np.nan_to_num(dev[i0:i1 + 1])))
                         lay_ = names[src[kk]][1] if src[kk] >= 0 else ""
-                        if both_step and lay_ == "dim" and any(
-                                s[i0] - 0.05 <= lb["s"] <= s[i1] + 0.05 and lb.get("H", 0) > 0
+                        lbs_ = [lb for lb in labels
+                                if s[i0] - 0.05 <= lb["s"] <= s[i1] + 0.05 and lb.get("H", 0) > 0
                                 and (abs(lb["x"]) < P["label_side_mm"]
-                                     or (lb["x"] > 0) == (side == "+"))
-                                for lb in labels):
+                                     or (lb["x"] > 0) == (side == "+"))]
+                        if both_step and lay_ == "dim" and lbs_:
                             fill_accept(i0, i1, weak)
+                            # 線の形はそのまま、頂点の深さを記入の値に合わせる
+                            dd_ = w[i0:i1 + 1] - c[i0:i1 + 1]
+                            dep_ = float(np.nanmax(dd_))
+                            lb0 = lbs_[0]
+                            d0 = _label_dist(lb0, float(w[i0 + int(np.nanargmax(dd_))]))
+                            He0 = (float(w[i0 + int(np.nanargmax(dd_))]) - d0) if d0 is not None \
+                                else float(lb0["H"])
+                            if dep_ > 0 and He0 > 0 and abs(dep_ - He0) > 0.5:
+                                c[i0:i1 + 1] = w[i0:i1 + 1] - np.clip(dd_, 0, None) * He0 / dep_
                             used_mask[i0:i1 + 1] = True
                             rep("mask_drawn", i0, i1, kk)
                             continue
@@ -643,7 +735,20 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                        and "layer" not in ex for ex in exclude):
                     continue
                 lside = "+" if lb["x"] >= P["label_side_mm"] else \
-                    "-" if lb["x"] <= -P["label_side_mm"] else P["label_default_side"]
+                    "-" if lb["x"] <= -P["label_side_mm"] else None
+                near_only = False
+                if lside is None:
+                    # 軌道の近くに書かれた記入は、同じブロックで記入の近く（±0.5 m）に dim 画層の
+                    # マスクの線（内外方向に 0.3 H 以上変わる線）がある側とする（HER アボート部
+                    # DSFabt3202aE の H10 など）。決まらなければ label_default_side
+                    sides_ = {("+" if q["x0"] > 0 else "-") for q in dim_all
+                              if q["block"] == lb["block"] and q["x0"] * q["x1"] > 0
+                              and abs(abs(q["x0"]) - abs(q["x1"])) >= 0.3 * lb["H"]
+                              and q["s1"] >= lb["s"] - 0.5 and q["s0"] <= lb["s"] + 0.5}
+                    if len(sides_) == 1:
+                        lside = sides_.pop(); near_only = True
+                    else:
+                        lside = P["label_default_side"]
                 if lside != side:
                     continue
                 flange = lb["block_s"][1] if beam_dir > 0 else lb["block_s"][0]
@@ -654,18 +759,140 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 i0, i1 = int(math.ceil(lo_s / h)), int(math.floor(hi_s / h))
                 if i1 <= i0 or blocked[i0:i1 + 1].any():
                     continue
-                d = _label_dist(lb)
-                Hn = lb["H"]
                 ww = w[i0:i1 + 1]
+                d = _label_dist(lb, float(np.nanmedian(ww)))
+                Hn = lb["H"]
                 He = (float(np.nanmedian(ww)) - d) if d is not None else Hn
                 if not np.isfinite(He) or He <= 0:
                     continue
+                # 寸法が無く、頂点の上流側に同じブロックの平らな線（マスクの底面の長方形。
+                # 内壁から 0.5 H 以上内側、0.1 m 以上）が続いていれば、その長さをマスクの
+                # 長さとみなし、頂点からその上流端まで直線の斜面にする（HER ウィグラーの H27 など）
+                if src_ == "既定" and P["mask_len_from_rect"]:
+                    zc_ = g_ + 0.35 * He
+                    k = int(round((flange - beam_dir * zc_ / 1e3) / h))
+                    run = None
+                    for k0 in range(k - beam_dir * int(0.06 / h), k + beam_dir * int(0.06 / h) + 1, beam_dir):
+                        if not (0 <= k0 < len(s)) or src[k0] < 0 or names[src[k0]][0] != lb["block"]:
+                            continue
+                        if not (np.isfinite(c_raw[k0]) and w[k0] - c_raw[k0] >= 0.5 * He):
+                            continue
+                        x0 = c_raw[k0]; kk = k0
+                        while (0 <= kk - beam_dir < len(s) and np.isfinite(c_raw[kk - beam_dir])
+                               and abs(c_raw[kk - beam_dir] - x0) <= 1.5 and src[kk - beam_dir] >= 0
+                               and names[src[kk - beam_dir]][0] == lb["block"]):
+                            kk -= beam_dir
+                        run = (k0, kk); break
+                    if run is not None and abs(run[1] - run[0]) * h >= 0.1:
+                        ze_r = abs(flange - s[run[1]]) * 1e3
+                        if ze_r > g_ + 0.35 * He + 50:
+                            L_ = ze_r - g_ - t_
+                            z_end = g_ + L_ + t_
+                            a_s = flange - beam_dir * z_end / 1e3
+                            lo_s, hi_s = min(flange, a_s), max(flange, a_s)
+                            i0, i1 = int(math.ceil(lo_s / h)), int(math.floor(hi_s / h))
+                            if i1 <= i0 or blocked[i0:i1 + 1].any():
+                                continue
+                            src_ = f"底面の線、L {L_:.0f}"
+                if src_ == "既定" and He / max(L_, 1e-9) > P["mask_max_slope"]:
+                    # 寸法の無い高いマスク: 上流側の斜面を標準のマスク（H15 / 170 mm）より
+                    # 急にしない（熱負荷を抑えるため、高いマスクほど長くなだらかにしてある）
+                    L_ = He / P["mask_max_slope"]
+                    z_end = g_ + L_ + t_
+                    a_s = flange - beam_dir * z_end / 1e3
+                    lo_s, hi_s = min(flange, a_s), max(flange, a_s)
+                    i0, i1 = int(math.ceil(lo_s / h)), int(math.floor(hi_s / h))
+                    if i1 <= i0 or blocked[i0:i1 + 1].any():
+                        continue
+                    src_ = f"既定、斜面 {He:g}/{L_:.0f}"
                 # すでに図面の線（またはほかの記入）で入っているマスクは作らない
                 done = act[i0:i1 + 1] & (np.nan_to_num(w[i0:i1 + 1] - c[i0:i1 + 1]) >= 0.5 * He)
-                if done.any():
+                # 図面にマスクの線（dim 画層）があるのに、手前の線（外側の構造の箱など）に
+                # 隠れていて拾えなかった場合は、その線の形をそのまま使う
+                hid = None
+                bs = lb["block_s"]
+                bi0, bi1 = int(math.ceil(bs[0] / h)), int(math.floor(bs[1] / h))
+                sgn = 1.0 if side == "+" else -1.0
+                segs_b = [q for q in dim_all if q["block"] == lb["block"]
+                          and q["x0"] * sgn > 0 and q["x1"] * sgn > 0
+                          and q["s1"] >= bs[0] - 0.01 and q["s0"] <= bs[1] + 0.01
+                          and (not near_only or (q["s1"] >= lb["s"] - 0.5 and q["s0"] <= lb["s"] + 0.5))]
+                if segs_b and bi1 > bi0 and not blocked[bi0:bi1 + 1].any():
+                    sg_ = s[bi0:bi1 + 1]
+                    env = np.full(len(sg_), np.inf)
+                    for q in segs_b:
+                        mm_ = (sg_ >= q["s0"] - 1e-9) & (sg_ <= q["s1"] + 1e-9)
+                        if mm_.any():
+                            xv = np.abs(q["x0"]) + (np.abs(q["x1"]) - np.abs(q["x0"])) * \
+                                (sg_[mm_] - q["s0"]) / max(q["s1"] - q["s0"], 1e-9)
+                            env[mm_] = np.minimum(env[mm_], xv)
+                    # 内壁は、図面の線ですでに決めた所はその値（アボート部で広げた壁など）
+                    # （広げた所だけ。狭めた所＝ほかのマスクなどは基準にしない）
+                    wb = np.where(act[bi0:bi1 + 1] & np.isfinite(c[bi0:bi1 + 1]),
+                                  np.maximum(c[bi0:bi1 + 1], w[bi0:bi1 + 1]), w[bi0:bi1 + 1])
+                    inside = np.isfinite(env) & (env < wb - P["hysteresis_mm"])
+                    if inside.any():
+                        tip_e = float(np.min(env[inside]))
+                        k_e = int(np.argmin(np.where(inside, env, np.inf)))
+                        span_e = (np.nonzero(inside)[0].max() - np.nonzero(inside)[0].min()) * h
+                        # 面取りだけ（短い斜めの線だけ）ではマスクの形にならないので、0.1 m 以上
+                        # 続くものに限る
+                        dep_e = float(wb[k_e]) - tip_e
+                        if 0.3 * He <= dep_e <= 3.0 * He and span_e >= (P["hidden_min_span_m"] if near_only else 0.1):
+                            # 線の形はそのまま、頂点の深さを記入の値に合わせる
+                            ii_ = np.arange(bi0, bi1 + 1)[inside]
+                            hid = (ii_, wb[inside] - (wb[inside] - env[inside]) * He / dep_e)
+                if hid is not None:
+                    # 隠れた線のマスクは、その範囲がすでに入っているときだけやめる
+                    idx_ = hid[0]
+                    if (act[idx_] & (np.nan_to_num(w[idx_] - c[idx_]) >= 0.5 * He)).any():
+                        continue
+                elif done.any():
+                    continue
+                if hid is not None:
+                    idx, tmpl = hid
+                    c[idx] = np.where(act[idx] & np.isfinite(c[idx]), np.minimum(c[idx], tmpl), tmpl)
+                    act[idx] = True
+                    k = idx[int(np.argmin(tmpl))]
+                    report.append({"ring": ring, "side": side, "kind": "mask_drawn_hidden",
+                                   "s_start": round(float(s[idx.min()]), 4),
+                                   "s_end": round(float(s[idx.max()]), 4),
+                                   "length_m": round(float((idx.max() - idx.min()) * h), 3),
+                                   "x_cad_mm": round(float(c[k]), 2), "x_wall_mm": round(float(w[k]), 2),
+                                   "delta_mm": round(float(c[k] - w[k]), 2),
+                                   "block": lb["block"], "layer": f"{lb['text']} dim"})
                     continue
                 z = np.abs(s[i0:i1 + 1] - flange) * 1e3       # フランジから上流への距離 [mm]
                 hgt = _mask_template(z, He, g_, L_, t_)
+                # 頂点の下流側に図面の面取り（短い斜めの線）があれば、0.65H の面と 45° の
+                # 代わりにそれを使う（頂点の位置もそこ）。深さは記入の値に合わせる
+                ch = None
+                for q in chamfers_all:
+                    if q["block"] != lb["block"] or q["x0"] * sgn <= 0 or q["x1"] * sgn <= 0:
+                        continue
+                    for (sd, xd), (sw_, xw_) in (((q["s0"], q["x0"]), (q["s1"], q["x1"])),
+                                                 ((q["s1"], q["x1"]), (q["s0"], q["x0"]))):
+                        zd = (flange - sd) * beam_dir * 1e3      # 深い端（頂点）のフランジからの距離
+                        zw = (flange - sw_) * beam_dir * 1e3     # 浅い端
+                        if not (0 <= zw < zd <= g_ + 0.5 * L_):
+                            continue
+                        kd = int(round(sd / h))
+                        if not (0 <= kd < len(s)) or not np.isfinite(w[kd]):
+                            continue
+                        dep = float(w[kd]) - abs(xd)
+                        if dep < 0.5 * He or abs(abs(xw_) - float(w[kd])) > 2.0:
+                            continue
+                        if ch is None or zd < ch[0]:
+                            ch = (zd, zw)
+                if ch is not None:
+                    zd, zw = ch
+                    ze = g_ + L_ + t_
+                    hgt = np.zeros_like(z)
+                    m1 = (z >= zw) & (z < zd)
+                    hgt[m1] = He * (z[m1] - zw) / max(zd - zw, 1e-9)
+                    m2 = (z >= zd) & (z <= ze)
+                    hgt[m2] = He * (ze - z[m2]) / max(ze - zd, 1e-9)
+                    src_ += "、面取り"
                 m = hgt > 0
                 if not m.any():
                     continue
