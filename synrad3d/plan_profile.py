@@ -222,7 +222,14 @@ def poly_to_shape(P, tol_m=3e-5, max_vertices=99):
             # 0..π の範囲（θ=0 の点から θ=π の点まで）
             ipi = int(np.argmin(np.abs(np.arctan2(Q[:, 1], Q[:, 0]) - math.pi)))
             Q = Q[: ipi + 1]
-            Q[0, 1] = 0.0; Q[-1, 1] = 0.0
+            Q[0, 1] = 0.0
+            # θ = π の点（−x 側の軸上の点）は間引きで落ちることがある（縦にまっすぐ切った
+            # 縁の途中の点だから）。そのとき最後の点の y を 0 にすると、縁の角が軸上へ
+            # 動いて縁が V 字になる。角は残し、軸上の点を足す
+            if abs(Q[-1, 1]) > 1e-9:
+                Q = np.vstack([Q, [-rpi, 0.0]])
+            else:
+                Q[-1, 1] = 0.0
         if len(Q) <= max_vertices:
             break
         tol *= 2
