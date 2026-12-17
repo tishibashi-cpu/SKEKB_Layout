@@ -97,6 +97,7 @@ skekb_layout/
     └── legacy/                    旧分割形式のファイル退避（参照用。実行には使われない）
 
 synrad3d/                 Synrad3D wall 生成まわり一式（→ synrad3d/README.md）
+sr_heat/                  synrad3d の結果から SR の熱負荷と部品の温度を見積もる（→ sr_heat/README.md）
 ```
 
 ★印のファイルだけ理解すれば運用できます。`config/` は xlsm から
