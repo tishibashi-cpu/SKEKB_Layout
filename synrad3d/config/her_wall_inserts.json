@@ -27,6 +27,34 @@
     "_note": "Duct_Type の断面コードを wall file 用に差し替える（ダクト名: 断面コード）。null は断面を置かず、前後のダクトの断面から補間する。",
     "XRM(0)1626aE": null
   },
+  "plan_profile": {
+    "_note": "AutoCAD 平面図から plan_to_wall.py で取り出した水平方向の内壁（SR マスク・テーパー）。今の wall より狭いところだけ縦の線で切り取る（テーパー区間は図面に合わせて広げることもある）。差し込み台帳の区間（IR・コリメータ・シケイン、guard 含む）には使わない。README 7 章",
+    "file": "wall_profiles/plan_HER.json",
+    "duct_positions": true,
+    "_duct_positions_note": "ダクトの位置（フランジ面）を、Component からの推定ではなく AutoCAD 図面のブロックの位置に合わせる（plan_<RING>.json の blocks）。図面に無いダクトは前後のダクトの間に推定で並べる",
+    "min_clip_mm": 3.0,
+    "hysteresis_mm": 0.3,
+    "min_frac": 0.4,
+    "taper_widen": true,
+    "require_gradual": true,
+    "step_blocks": [
+      "DSAabt*",
+      "DSFabt*"
+    ],
+    "_step_blocks_note": "アボート窓（ビームアボート時にビームが通るチタンの窓）のダクト。窓は段になっているので、両端とも段でも図面の線を使う",
+    "beam_direction": -1,
+    "exclude": [
+      {
+        "block": "PMD*",
+        "_note": "コリメータ本体のダクト。コリメータは差し込み台帳で扱うので図面からは取らない"
+      },
+      {
+        "block": "DSFabt*",
+        "layer": "dim",
+        "_note": "アボート部の寸法線は壁ではない"
+      }
+    ]
+  },
   "inserts": [
     {
       "name": "IR (STEP)",
@@ -235,6 +263,35 @@
       "s_center": 395.960142,
       "length": 0.04,
       "guard": 0.411
+    },
+    {
+      "name": "DSFai4150aE (STEP)",
+      "sections_file": "wall_profiles/DSFai4150aE.json",
+      "replace": true,
+      "guard": 0.0,
+      "_note": "step_duct_to_wall.py で DSFai4150aE.stp（真空領域の 3D モデル）から作ったHER の入射部のパイプ（s = 1419.7544–1423.9044）の断面列。蓄積ビームチャネルの横に入射ビームチャネルがあり、上流端から 10 mm は壁で分かれ（この区間は蓄積ビームチャネルだけ）、その後は合流する。入射ビームチャネルはリング内側（−x）。--ir-variant ydown で _ydown 版を読む。"
+    },
+    {
+      "name": "ARES (STEP)",
+      "sections_file": "wall_profiles/ARES.json",
+      "at_elements": [
+        "CA?OLE*"
+      ],
+      "beam_direction": -1,
+      "replace": true,
+      "guard": 0.0,
+      "_note": "常伝導空洞 ARES（ARES.stp、z = 0 が空洞中心）。dispog の空洞の要素（長さ 0、位置 = 中心）の位置に置く"
+    },
+    {
+      "name": "SCC (STEP)",
+      "sections_file": "wall_profiles/SCC.json",
+      "at_elements": [
+        "CA?N?E*"
+      ],
+      "beam_direction": -1,
+      "replace": true,
+      "guard": 0.0,
+      "_note": "超伝導空洞 SCC（SCC.stp、z = 0 が空洞中心）。dispog の空洞の要素の位置に置く"
     }
   ],
   "_ridge_fields": {

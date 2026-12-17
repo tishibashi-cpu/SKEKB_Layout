@@ -30,6 +30,48 @@
     "_note": "Duct_Type の断面コードを wall file 用に差し替える（ダクト名: 断面コード）。null は断面を置かず、前後のダクトの断面から補間する。",
     "XRM(0)1026aP": null
   },
+  "plan_profile": {
+    "_note": "AutoCAD 平面図から plan_to_wall.py で取り出した水平方向の内壁（SR マスク・テーパー）。今の wall より狭いところだけ縦の線で切り取る（テーパー区間は図面に合わせて広げることもある）。差し込み台帳の区間（IR・コリメータ・シケイン、guard 含む）には使わない。README 7 章",
+    "file": "wall_profiles/plan_LER.json",
+    "duct_positions": true,
+    "_duct_positions_note": "ダクトの位置（フランジ面）を、Component からの推定ではなく AutoCAD 図面のブロックの位置に合わせる（plan_<RING>.json の blocks）。図面に無いダクトは前後のダクトの間に推定で並べる",
+    "min_clip_mm": 3.0,
+    "hysteresis_mm": 0.3,
+    "min_frac": 0.4,
+    "taper_widen": true,
+    "require_gradual": true,
+    "step_blocks": [
+      "DSAabt*",
+      "DSFabt*"
+    ],
+    "_step_blocks_note": "アボート窓（ビームアボート時にビームが通るチタンの窓）のダクト。窓は段になっているので、両端とも段でも図面の線を使う",
+    "beam_direction": 1,
+    "exclude": [
+      {
+        "block": "PMD*",
+        "_note": "コリメータ本体のダクト。コリメータは差し込み台帳で扱うので図面からは取らない"
+      },
+      {
+        "block": "DSAabt*",
+        "layer": "dim",
+        "_note": "アボート部の寸法線は壁ではない"
+      }
+    ],
+    "extra_labels": [
+      {
+        "_note": "BLB3RP の下流: BLB3RP のダクト → ベローズ 200 mm → 500 mm のパイプ → 200 mm のパイプ → D02V1。500 mm のパイプのリング内側（SR の当たる側）の下流端の SR マスク（図面の dim 画層、H10、斜面 約 370 mm）。コリメータのブロック PMD02V1_1500aP は図面から取らないので、この範囲（block_s）の dim 画層の線だけをここで使う",
+        "block": "PMD02V1_1500aP 500 mm pipe",
+        "block_s": [
+          2929.3741,
+          2929.8741
+        ],
+        "side": "-",
+        "H": 10.0,
+        "drawn_block": "PMD02V1_1500aP_Or"
+      }
+    ],
+    "_extra_labels_note": "図面から取れないマスクを記入（H##）として足す: block_s = そのパイプの上流・下流のフランジの s、side = \"+\" / \"-\"、H = 高さ [mm]。drawn_block を書くと、そのブロックの dim 画層の線（block_s の範囲）の形を使い、頂点を H に合わせる。無ければ記入だけのマスクと同じテンプレートで、gLt = フランジ→マスク下流端・マスクの長さ・上流端の斜面 [mm]（アーク部の標準は 55/170/20）"
+  },
   "inserts": [
     {
       "name": "IR (STEP)",
@@ -267,6 +309,25 @@
         ]
       },
       "_note": "LER シケイン（BP2NRP.1〜BP2NRP.2）。断面形状は変えずにパイプ中心を水平にずらす。dx は基準軌道（シケイン部では直線）から見たフランジ中心の位置。フランジの s は Duct_Table（LER_Duct_Table 247〜253 行）のパイプ長から決めた: 磁石付きパイプ（DBW）は磁石中心に置き、その間のパイプ（DSW）はすき間の中央に置く。このときベローズの実効長は約 199 mm（自然長 200 mm）。閉軌道はここで最大 129.773 mm 外側へバンプする（dispog の OGx）。"
+    },
+    {
+      "name": "DSFi5802aP (STEP)",
+      "sections_file": "wall_profiles/DSFi5802aP.json",
+      "replace": true,
+      "guard": 0.0,
+      "_note": "step_duct_to_wall.py で DSFi5802aP.stp（真空領域の 3D モデル）から作ったLER の入射部のパイプ（s = 1601.7775–1607.5795）の断面列。蓄積ビームチャネルの横に入射ビームチャネルがあり、上流端から 10 mm は壁で分かれ（この区間は蓄積ビームチャネルだけ）、その後は合流する。入射ビームチャネルはリング内側（−x）。--ir-variant ydown で _ydown 版を読む。"
+    },
+    {
+      "name": "ARES (STEP)",
+      "sections_file": "wall_profiles/ARES.json",
+      "at_elements": [
+        "CA?F?P*",
+        "CA?ORP*"
+      ],
+      "beam_direction": 1,
+      "replace": true,
+      "guard": 0.0,
+      "_note": "常伝導空洞 ARES（ARES.stp、z = 0 が空洞中心）。dispog の空洞の要素（長さ 0、位置 = 中心）の位置に置く"
     }
   ],
   "_ridge_fields": {

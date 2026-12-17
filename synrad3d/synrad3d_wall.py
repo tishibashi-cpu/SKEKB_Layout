@@ -55,7 +55,9 @@ Synrad3D は隣接断面間を r(θ) で線形補間するため、同一断面�
 """
 
 from __future__ import annotations
+import fnmatch
 import json
+import numpy as np
 import math
 import re
 import sys
@@ -95,10 +97,176 @@ def _load(name, default=None):
     return json.load(open(p, encoding="utf-8"))
 
 
+def _mirror_y(shape):
+    """形状を上下反転した shape_def を返す（y → −y）。上下対称なら同じものを返す。
+
+    頂点は r0 からの相対座標。全周を書いた形状は、反時計回り（θ 増加）を保つために頂点の
+    順を逆にし、円弧の指定（radius_x, radius_y, tilt）を 1 つ隣の頂点へ移す（区間 i−1 → i の
+    円弧は頂点 i が持つため）。tilt は符号を反転する。"""
+    r0 = list(shape.get("r0", [0.0, 0.0]))
+    v = [list(p) for p in shape["v"]]
+    T = 1e-12
+    out = dict(shape)
+    sym = len(v) > 1 and all(p[1] >= -T for p in v)      # 上半分（または 1/4）だけの記述
+    if len(v) == 1 and (len(v[0]) < 3 or abs(v[0][2]) < T):
+        # 頂点 1 個で半径なし = r0 を中心とする上下左右対称の長方形: r0 だけが効く
+        if abs(r0[1]) < T:
+            return shape
+    elif len(v) == 1:                                     # 円・楕円（中心 = r0 + 頂点）
+        p = v[0][:]
+        p[1] = -p[1]
+        if len(p) > 4:
+            p[4] = -p[4]
+        if abs(p[1]) < T and abs(r0[1]) < T and (len(p) <= 4 or abs(p[4]) < T):
+            return shape
+        out["v"] = [p]
+    elif sym:
+        if abs(r0[1]) < T:
+            return shape
+    else:
+        n = len(v)
+        new = []
+        for k in range(n):
+            p = v[n - 1 - k][:2]
+            q = v[(n - k) % n]                              # 元の区間 (n-1-k) → (n-k) の円弧
+            arc = list(q[2:]) if len(q) > 2 else []
+            if len(arc) >= 3:
+                arc[2] = -arc[2]
+            new.append([p[0], -p[1]] + arc)
+        out["v"] = new
+    if abs(r0[1]) >= T:
+        out["r0"] = [r0[0], -r0[1]]
+    out["_mirrored_y"] = True
+    return out
+
+
+def _mirror_x(shape):
+    """形状を左右反転した shape_def を返す（x → −x）。アンテチェンバのウィングを −x 側へ
+    移すのに使う。頂点の順を逆にして反時計回りを保ち、円弧の指定を 1 つ隣の頂点へ移す
+    （_mirror_y と同じ考え方）。上半分だけの記述（+x から −x へ）もこの並べ替えで
+    +x から −x への上半分になる。"""
+    r0 = list(shape.get("r0", [0.0, 0.0]))
+    v = [list(p) for p in shape["v"]]
+    out = dict(shape)
+    if len(v) == 1:
+        p = v[0][:]
+        if len(p) > 4:
+            p[4] = -p[4]
+        out["v"] = [p]
+    else:
+        n = len(v)
+        new = []
+        for k in range(n):
+            p = v[n - 1 - k][:2]
+            q = v[(n - k) % n]
+            arc = list(q[2:]) if len(q) > 2 else []
+            if len(arc) >= 3:
+                arc[2] = -arc[2]
+            new.append([-p[0], p[1]] + arc)
+        out["v"] = new
+    out["r0"] = [-r0[0], r0[1]]
+    out["_mirrored_x"] = True
+    return out
+
+
+def antechamber_sides(elements, ring, plan_data, ducttype, params=None):
+    """アンテチェンバ（_Ar 断面のウィング、110 mm の側）を −x 側に置くダクトの集合を返す。
+
+    ライブラリの _Ar 断面はウィングが +x（リングの外側）にある。アーク部ではそれで正しいが、
+    IR 両側の局所色収差補正部などで逆向き（曲げ角が負）の偏向電磁石の下流では、放射光は
+    −x（リングの内側）に出るので、アンテチェンバも −x 側にある。
+    1. AutoCAD 図面で、そのダクトのブロックの dim 画層（SR マスク）の線が 100 mm 以上の
+       壁に付いていれば、その側（多い方）。
+    2. 無ければ、上流でいちばん近い強い水平偏向電磁石（|角度| > bend_min_rad、BV* を除く）の
+       曲げ角の符号（負なら −x）。"""
+    P = {"bend_min_rad": 5.5e-3, "wall_min_mm": 100.0, "slope_min_mm": 4.0}
+    P.update(params or {})
+    bdir = 1 if ring.upper() == "LER" else -1
+    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+    bends = [(e.s + (e.length or 0.0) if bdir > 0 else e.s, float(e.value))
+             for e in elements if e.name.upper().startswith("B") and not e.name.upper().startswith("BV")
+             and abs(float(e.value or 0.0)) > P["bend_min_rad"]]
+    ev: dict = {}
+    for q in (plan_data or {}).get("dim_lines", []):
+        if q["x0"] * q["x1"] <= 0 or abs(abs(q["x0"]) - abs(q["x1"])) < P["slope_min_mm"]:
+            continue
+        if max(abs(q["x0"]), abs(q["x1"])) < P["wall_min_mm"]:
+            continue
+        b = q["block"][:-3] if q["block"].endswith("_Or") else q["block"]
+        c = ev.setdefault(b, [0, 0])
+        c[0 if q["x0"] > 0 else 1] += 1
+    def phys(sm):
+        if not bends:
+            return 0
+        d = [((sm - sb) % circ) if bdir > 0 else ((sb - sm) % circ) for sb, _a in bends]
+        return 1 if bends[int(np.argmin(d))][1] > 0 else -1
+
+    minus, why = set(), {}
+    for b in (plan_data or {}).get("blocks", []):
+        name = b["name"][:-3] if b["name"].endswith("_Or") else b["name"]
+        code = _cross_section(name, ducttype) or _cross_section(re.sub(r"\(.*\)$", "", name), ducttype)
+        if not code or "_Ar" not in code:
+            continue
+        if name in ev and ev[name][0] != ev[name][1]:
+            side = -1 if ev[name][1] > ev[name][0] else 1
+            src = "図面"
+        elif bends:
+            side = phys(0.5 * (b["s_lo"] + b["s_hi"]))
+            src = "偏向"
+        else:
+            continue
+        why[name] = (src, side)
+        if side < 0:
+            minus.add(name)
+    return minus, why, phys
+
+
+class _WingSide:
+    """ダクトごとのアンテチェンバの側。図面のブロックで決めたもの（decided）はそれに、
+    図面にブロックの無いダクト（短いつなぎ管など）は上流の偏向電磁石の向きに従う。"""
+
+    def __init__(self, minus_set, decided, phys):
+        self.minus_set, self.decided, self.phys = minus_set, decided, phys
+
+    def add(self, k):
+        self.minus_set.add(k); self.decided.add(k)
+
+    def discard(self, k):
+        self.minus_set.discard(k); self.decided.add(k)
+
+    def __contains__(self, k):
+        return k in self.minus_set
+
+    def minus(self, name, s0, s1, parts, circ):
+        if name in self.decided:
+            return name in self.minus_set
+        if not any("_Ar" in p for p in parts):
+            return False
+        if s1 < s0:
+            s1 += circ
+        return self.phys(0.5 * (s0 + s1) % circ) < 0
+
+
 def _load_library():
-    """wall_shapes.json を読む。'_' 始まりのキー（注記）は落とす。"""
+    """wall_shapes.json を読む。'_' 始まりのキー（注記）は落とす。
+
+    --ir-variant ydown（ラティスの右手系で +y が下向き）のときは、上下対称でない形状
+    （片側だけに刃がある垂直コリメータなど）を上下反転して返す。ライブラリの形状は
+    CAD の断面図どおり +y が上向きで書いてある前提。"""
     raw = _load("wall_shapes.json", {}) or {}
-    return {k: v for k, v in raw.items() if not k.startswith("_")}
+    lib = {k: v for k, v in raw.items() if not k.startswith("_")}
+    if IR_VARIANT == "ydown":
+        keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
+        for v in lib.values():
+            ov = [o for o in (v.get("overlays") or []) if o in lib]
+            polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
+            for o in ov:
+                mir = polys[o] * [1, -1]
+                if any(len(polys[q]) == len(mir) and
+                       set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
+                    keep.add(o)
+        lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
+    return lib
 
 
 def _cross_section(duct: str, ducttype: dict) -> str:
@@ -684,6 +852,32 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
         except (OSError, ValueError) as e:
             notes.append(f"{name}: 読み込み失敗 ({e})")
             continue
+        if ins.get("at_elements"):
+            # 1 台分の相対の断面列（s = 中心からの距離）を、dispog の要素の位置（中心）に置く
+            # （加速空洞など。rf_cavity_to_wall.py の出力）
+            pats = ins["at_elements"]
+            bdir = float(ins.get("beam_direction", 1))
+            shapes = data.get("shapes", {})
+            hits = [e for e in (elements or [])
+                    if any(fnmatch.fnmatch(e.name.lstrip("-"), q) for q in pats)]
+            seen = set()
+            base = {k: v for k, v in ins.items()
+                    if k not in ("sections_file", "at_elements", "beam_direction")}
+            for e in hits:
+                key = (e.name.lstrip("-"), round(float(e.s), 4))
+                if key in seen:
+                    continue
+                seen.add(key)
+                c0 = float(e.s) + 0.5 * float(e.length or 0.0)
+                secs = []
+                for rec in data.get("sections", []):
+                    sh = dict(shapes[rec["shape"]]); sh.pop("_kind", None)
+                    sh["_auto"] = f"STEP {data.get('source', '')}".strip()
+                    secs.append((c0 + bdir * float(rec["s"]), rec["shape"], sh, name))
+                out.append(dict(base, name=f"{name} {key[0]}", _secs=sorted(secs, key=lambda r: r[0])))
+            notes.append(f"{name}: {data.get('source', path.name)} を {len(seen)} 台に配置"
+                         f"（{', '.join(sorted(k[0] for k in seen))}）")
+            continue
         circ = ins.get("circumference")
         if circ is None and elements:
             circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
@@ -790,7 +984,11 @@ def apply_inserts(sections, inserts, library, auto_cache, placeholders, base_dir
 # 補間してしまい、実機にない長い「斜めのつなぎ」になる。実機の断面変化はテーパー
 # ダクトの中かフランジの段なので、各ダクトの入口・出口（フランジ位置）に断面を置く。
 #
-# フランジ位置は次のように決める（Duct_Table にダクト単体の s は無いため）:
+# フランジ位置は、AutoCAD 図面のダクトブロックの位置があればそれを使う（差し込み台帳の
+# plan_profile の duct_positions。plan_<RING>.json の blocks）。名前で Component の行と
+# 対応づけ、図面にあるダクトは図面の両端に置き、それをアンカーにして残りを下の 2. と同じ
+# 方法で並べる。図面が無い・使わない場合は次のように決める
+# （Duct_Table にダクト単体の s は無いため）:
 #   1. 磁石に入っているダクト（Component の Mag Name が dispog にあるもの）を
 #      「磁石中心にダクト中心を合わせて」置く。これをアンカーとする。
 #   2. アンカーとアンカーの間にある磁石外のダクト（直線部・テーパー・GV など）は、
@@ -816,29 +1014,84 @@ def _duct_length_mm(row, duct):
     return float(m.group(1)) if m else 0.0
 
 
-def duct_layout(elements, component):
-    """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。"""
-    pos = {}
-    for e in elements:
-        pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
-    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+def _norm_duct(name):
+    name = str(name or "")
+    return (name[:-3] if name.endswith("_Or") else name).lower()
 
-    rows = []
-    for r in component:
-        duct = str(r.get("Duct Name", "") or "").strip()
-        if duct.startswith("("):              # (DIPaP) は他行の参照。実体ではない
+
+def _match_blocks(rows, blocks, len_tol=0.02, max_dl=0.3):
+    """Component の行と AutoCAD 図面のダクトブロック（plan_<RING>.json の "blocks"）を
+    名前で対応づける。同じ名前の行とブロックが同じ数なら s の順に、違えば 1 回目の配置
+    （Component からの推定）に最も近いものと組にする（3 m 以内）。
+    戻り値 {行番号: (s_in, s_out, 方法)}。方法は "ends"（ブロックの両端をそのまま使う。
+    長さの差 ≤ len_tol）か "center"（長さが違うのでブロックの中心に Component の長さで置く。
+    差 ≤ max_dl）。差がそれより大きいものは使わない。"""
+    from collections import defaultdict
+    byname = defaultdict(list)
+    for b in blocks:
+        byname[_norm_duct(b["name"])].append(b)
+    rowsby = defaultdict(list)
+    for i, r in enumerate(rows):
+        if r["duct"] and r.get("s_in") is not None:
+            rowsby[_norm_duct(r["duct"])].append(i)
+    pairs = {}
+    for n, idx in rowsby.items():
+        bl = sorted(byname.get(n, []), key=lambda b: b["s_lo"])
+        if not bl:
             continue
-        mag = str(r.get("Mag Name", "") or "").strip()
-        rows.append({"duct": duct, "mag": mag,
-                     "L": _duct_length_mm(r, duct) / 1000.0})
-    anchors = [i for i, r in enumerate(rows) if r["duct"] and r["mag"] in pos]
-    if not anchors:
-        raise ValueError("Component の磁石が dispog に 1 つもありません")
-    for i in anchors:
-        s, l = pos[rows[i]["mag"]]
-        c = s + l / 2.0
-        rows[i]["s_in"], rows[i]["s_out"] = c - rows[i]["L"] / 2, c + rows[i]["L"] / 2
+        idx = sorted(idx, key=lambda i: rows[i]["s_in"])
+        if len(bl) == len(idx):
+            for i, b in zip(idx, bl):
+                pairs[i] = b
+        else:
+            used = set()
+            for i in idx:
+                c = (rows[i]["s_in"] + rows[i]["s_out"]) / 2
+                cand = [(abs((b["s_lo"] + b["s_hi"]) / 2 - c), k) for k, b in enumerate(bl)
+                        if k not in used]
+                if cand:
+                    d, k = min(cand)
+                    if d < 3.0:
+                        pairs[i] = bl[k]; used.add(k)
+    out = {}
+    for i, b in pairs.items():
+        L, Lb = rows[i]["L"], b["s_hi"] - b["s_lo"]
+        if L <= 0 or abs(Lb - L) <= len_tol:
+            out[i] = (b["s_lo"], b["s_hi"], "ends")
+        elif abs(Lb - L) <= max_dl:
+            c = (b["s_lo"] + b["s_hi"]) / 2
+            out[i] = (c - L / 2, c + L / 2, "center")
+    return out
 
+
+def _monotone_anchors(anchor_pos, weight, circ):
+    """行の順（＝ s の順）に s が増えていくように、矛盾するアンカーを除く
+    （重み付きの最長増加部分列。図面の位置の方を磁石の推定より重く見る）。"""
+    idx = sorted(anchor_pos)
+    if not idx:
+        return {}
+    cs, off, prev = [], 0.0, None
+    for i in idx:
+        c = (anchor_pos[i][0] + anchor_pos[i][1]) / 2 + off
+        if prev is not None and c < prev - circ / 2:
+            off += circ; c += circ
+        cs.append(c); prev = c
+    n = len(idx)
+    best = [weight[i] for i in idx]; back = [-1] * n
+    # 区間ごとに順に見る O(n^2)。n ~ 1000 なので十分
+    for k in range(n):
+        for j in range(max(0, k - 60), k):
+            if cs[j] <= cs[k] + 1e-6 and best[j] + weight[idx[k]] > best[k]:
+                best[k] = best[j] + weight[idx[k]]; back[k] = j
+    k = max(range(n), key=lambda q: best[q])
+    keep = set()
+    while k >= 0:
+        keep.add(idx[k]); k = back[k]
+    return {i: anchor_pos[i] for i in idx if i in keep}
+
+
+def _fill_between(rows, anchors, circ):
+    """アンカーの間の行を Component の順に長さどおり並べ、余りをつなぎ目に等分する。"""
     n = len(rows)
     joints, squeezed, overlaps = [], [], []
     for k, a in enumerate(anchors):
@@ -855,10 +1108,11 @@ def duct_layout(elements, component):
             mid = (end_a + start_b) / 2
             rows[a]["s_out"] = mid
             rows[b]["s_in"] = mid - (circ if wrap else 0.0)
-            overlaps.append((rows[a]["mag"], rows[b]["mag"], -gap))
+            overlaps.append((rows[a]["mag"] or rows[a]["duct"], rows[b]["mag"] or rows[b]["duct"],
+                             -gap))
             continue
         if j < 0:
-            squeezed.append((rows[a]["mag"], rows[b]["mag"], j))
+            squeezed.append((rows[a]["mag"] or rows[a]["duct"], rows[b]["mag"] or rows[b]["duct"], j))
             j, scale = 0.0, (max(gap, 0.0) / lf if lf > 0 else 0.0)
         joints.append(j)
         s = end_a
@@ -867,14 +1121,67 @@ def duct_layout(elements, component):
             rows[i]["s_in"] = s
             s += rows[i]["L"] * scale
             rows[i]["s_out"] = s
-    for r in rows:                            # 周回をまたいだ分を 0..C に戻す
-        for key in ("s_in", "s_out"):
-            if r.get(key) is not None and r[key] >= circ:
-                r[key] -= circ
+    return joints, squeezed, overlaps
+
+
+def duct_layout(elements, component, blocks=None):
+    """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。
+
+    blocks（plan_<RING>.json の "blocks"、AutoCAD 図面のダクトブロックの s 範囲）を
+    渡すと、図面にあるダクトは図面の位置（両端＝フランジ面）に置き、それをアンカーに
+    して残りのダクトを並べる。"""
+    pos = {}
+    for e in elements:
+        pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
+    circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+
+    rows = []
+    for r in component:
+        duct = str(r.get("Duct Name", "") or "").strip()
+        if duct.startswith("("):              # (DIPaP) は他行の参照。実体ではない
+            continue
+        mag = str(r.get("Mag Name", "") or "").strip()
+        rows.append({"duct": duct, "mag": mag,
+                     "L": _duct_length_mm(r, duct) / 1000.0})
+    mag_pos = {}
+    for i, r in enumerate(rows):
+        if r["duct"] and r["mag"] in pos:
+            s, l = pos[r["mag"]]
+            c = s + l / 2.0
+            mag_pos[i] = (c - r["L"] / 2, c + r["L"] / 2)
+    if not mag_pos:
+        raise ValueError("Component の磁石が dispog に 1 つもありません")
+
+    def place(anchor_pos):
+        for r in rows:
+            r.pop("s_in", None); r.pop("s_out", None)
+        for i, (a, b) in anchor_pos.items():
+            rows[i]["s_in"], rows[i]["s_out"] = a, b
+        res = _fill_between(rows, sorted(anchor_pos), circ)
+        for r in rows:                        # 周回をまたいだ分を 0..C に戻す
+            for key in ("s_in", "s_out"):
+                if r.get(key) is not None and r[key] >= circ:
+                    r[key] -= circ
+        return res
+
+    joints, squeezed, overlaps = place(dict(mag_pos))
+    plan = {}
+    if blocks:
+        m = _match_blocks(rows, blocks)
+        plan = {i: (a, b) for i, (a, b, _how) in m.items()}
+        anchor_pos = dict(mag_pos); anchor_pos.update(plan)
+        weight = {i: (3 if i in plan else 1) for i in anchor_pos}
+        anchor_pos = _monotone_anchors(anchor_pos, weight, circ)
+        n_center = sum(1 for i, v in m.items() if v[2] == "center" and i in anchor_pos)
+        n_drop = sum(1 for i in plan if i not in anchor_pos)
+        plan = {i: v for i, v in plan.items() if i in anchor_pos}
+        joints, squeezed, overlaps = place(anchor_pos)
     js = sorted(joints)
-    stats = {"rows": n, "anchors": len(anchors), "circ": circ,
+    stats = {"rows": len(rows), "anchors": len(mag_pos), "circ": circ,
              "joint_median": js[len(js) // 2] if js else 0.0,
-             "squeezed": squeezed, "overlaps": overlaps}
+             "squeezed": squeezed, "overlaps": overlaps,
+             "plan": len(plan), "plan_center": n_center if blocks else 0,
+             "plan_dropped": n_drop if blocks else 0}
     return rows, stats
 
 
@@ -897,14 +1204,14 @@ def _orient_tapers(items):
 
 
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
-                      overrides=None):
+                      overrides=None, blocks=None, wing_minus=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
 
     overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
     差し替える（null は「断面を置かない＝前後のダクトから補間」）。
     """
     overrides = overrides or {}
-    rows, st = duct_layout(elements, component)
+    rows, st = duct_layout(elements, component, blocks)
     items, overridden = [], []
     for r in rows:
         if not r["duct"] or r.get("s_in") is None:
@@ -922,12 +1229,22 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
     items, flipped = _orient_tapers(items)
 
     out = []
+    wing_flipped: list = []
     for r, parts in items:
         s0, s1 = r["s_in"], r["s_out"]
         if s1 < s0:                           # 周回の継ぎ目をまたぐダクト
             s1 += st["circ"]
         n = len(parts)
         sids = [_resolve_shape(p, library, auto_cache, placeholders) for p in parts]
+        if wing_minus and wing_minus.minus(r["duct"], r["s_in"], r["s_out"], parts, st["circ"]):
+            # アンテチェンバを −x 側へ（左右反転した形状）
+            for i, (p, sid) in enumerate(zip(parts, sids)):
+                if "_Ar" in p and sid in auto_cache and not auto_cache[sid].get("_placeholder"):
+                    mid = sid + "_mx"
+                    if mid not in auto_cache:
+                        auto_cache[mid] = _mirror_x(auto_cache[sid])
+                    sids[i] = mid
+            wing_flipped.append(r["duct"])
         if n == 1:
             pts = [(s0, sids[0], f"{r['duct']}_in"), (s1, sids[0], f"{r['duct']}_out")]
         else:
@@ -940,6 +1257,10 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
 
     notes = [f"ダクト両端配置: Component {st['rows']} 行、アンカー（磁石ダクト）"
              f"{st['anchors']} 本、つなぎ目の中央値 {st['joint_median'] * 1000:.0f} mm"]
+    if blocks:
+        notes.append(f"ダクトの位置を AutoCAD 図面から: {st['plan']} 本"
+                     f"（長さが違い中心で合わせた {st['plan_center']} 本、順序が矛盾して使わなかった "
+                     f"{st['plan_dropped']} 本）。残りは Component からの推定")
     if st["squeezed"]:
         notes.append(f"ダクトが入りきらず縮めた区間 {len(st['squeezed'])} か所: " + ", ".join(
             f"{a}–{b}" for a, b, _ in st["squeezed"][:8]) + (" …" if len(st["squeezed"]) > 8 else ""))
@@ -950,12 +1271,46 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
         notes.append("前後とつながるようにテーパーの向きを反転: " + ", ".join(flipped))
     if overridden:
         notes.append("duct_cross_section で差し替え: " + ", ".join(overridden))
+    if wing_flipped:
+        notes.append(f"アンテチェンバを −x 側（リング内側）に置いたダクト {len(wing_flipped)} 本: "
+                     + ", ".join(wing_flipped[:6]) + (" …" if len(wing_flipped) > 6 else ""))
     return out, notes
 
 
 # --------------------------------------------------------------------------
 # 断面列の構築
 # --------------------------------------------------------------------------
+
+
+LAST_PLAN_REPORT: list = []   # 直近の build_sections で plan_profile が反映した区間
+
+
+def insert_spans(inserts, elements):
+    """差し込み台帳の各行が占める s 範囲 [(s0, s1, 名前)]（guard を含む）。
+    AutoCAD 平面図の内壁をこの範囲に使わないために使う。"""
+    spans = []
+    for ins in _expand_sections_files(inserts, _CONFIG, elements, []):
+        if ins.get("disabled"):
+            continue
+        name = ins.get("name", ins.get("shape", "?"))
+        if "offset" in ins:
+            et = _element_table(elements)
+            try:
+                ss = [_point_s(p, et) for p in ins["offset"]["points"]]
+            except KeyError:
+                continue
+            g = float(ins.get("guard", 0.3))
+            spans.append((min(ss) - g, max(ss) + g, name))
+            continue
+        try:
+            _secs, span = _insert_sections(ins, _CONFIG)
+        except (OSError, KeyError, ValueError):
+            continue
+        if not span:
+            continue
+        g = float(ins.get("guard", 0.0))
+        spans.append((span[0] - g, span[1] + g, name))
+    return spans
 
 
 def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
@@ -986,8 +1341,36 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
     if component is not None:
         overrides = {k: v for k, v in (ins_cfg.get("duct_cross_section") or {}).items()
                      if not k.startswith("_")}
+        blocks = None
+        pdata = None
+        pp_cfg = ins_cfg.get("plan_profile") or {}
+        if not pp_cfg.get("disabled") and pp_cfg.get("file"):
+            try:
+                pdata = json.loads(_find_config_file(pp_cfg["file"], _CONFIG)
+                                   .read_text(encoding="utf-8"))
+            except (OSError, ValueError, KeyError):
+                pdata = None
+        if pp_cfg.get("duct_positions") and pdata:
+            blocks = pdata.get("blocks") or None
+        wing_minus = None
+        wing_spans = []
+        ac_cfg = ins_cfg.get("antechamber_side") or {}
+        if pdata and not ac_cfg.get("disabled"):
+            wing_minus, _why, _phys = antechamber_sides(elements, ring, pdata, ducttype, ac_cfg)
+            wing_minus = _WingSide(wing_minus, set(_why), _phys)
+            for k, v in (ac_cfg.get("force") or {}).items():     # 手で指定（"+" / "-"）
+                (wing_minus.add if v == "-" else wing_minus.discard)(k)
         raw, layout_notes = duct_end_sections(elements, component, ducttype, library,
-                                              auto_cache, placeholders, overrides)
+                                              auto_cache, placeholders, overrides, blocks,
+                                              wing_minus)
+        # 左右反転したダクトの s 範囲（差し込みの断面をそろえるため）
+        _ins = {}
+        for s_, sid_, lab_ in raw:
+            if sid_.endswith("_mx"):
+                d_ = re.sub(r"_(in|out|\d+)$", "", lab_)
+                a_, b_ = _ins.get(d_, (s_, s_))
+                _ins[d_] = (min(a_, s_), max(b_, s_))
+        wing_spans = list(_ins.values())
 
     for el in ([] if component is not None else sorted(elements, key=lambda e: e.s)):
         ducts = by_element.get(el.name) or by_element.get(el.name.lstrip("-"))
@@ -1026,10 +1409,42 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
             continue
         sections.append((s, sid, lab))
 
-    # s 指定の差し込み（IR・コリメータなど）
+    # AutoCAD 平面図の内壁（SR マスク・テーパー）。差し込み台帳の区間には使わない
     inserts = ins_cfg.get("inserts", [])
+    global LAST_PLAN_REPORT
+    LAST_PLAN_REPORT = []
+    pp = ins_cfg.get("plan_profile")
+    if pp and not pp.get("disabled") and sections:
+        import plan_profile as _pp
+        circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
+        sections, new_shapes, pnotes, LAST_PLAN_REPORT = _pp.apply_plan_profile(
+            sections, pp, ring,
+            lambda sid: auto_cache.get(sid) or library.get(sid),
+            _shape_polygon, validate_shape,
+            insert_spans(inserts, elements), _CONFIG_DIRS, circ)
+        auto_cache.update(new_shapes)
+        layout_notes = layout_notes + pnotes
+
+    # s 指定の差し込み（IR・コリメータなど）
     sections, insert_notes = apply_inserts(
         sections, inserts, library, auto_cache, placeholders, _CONFIG, elements)
+    # 差し込み（コリメータの前後など）が置いた _Ar 断面も、アンテチェンバを −x 側に
+    # 置いたダクトの範囲（±20 mm）ではそろえて左右反転する
+    if component is not None and wing_spans:
+        n_fix = 0
+        for i, (s_, sid, lab) in enumerate(sections):
+            if "_Ar" not in sid or sid.endswith("_mx") or sid.startswith("PL_"):
+                continue
+            if any(a - 0.02 <= s_ <= b + 0.02 for a, b in wing_spans):
+                shp = auto_cache.get(sid) or library.get(sid)
+                if shp is None or shp.get("_placeholder"):
+                    continue
+                mid = sid + "_mx"
+                auto_cache.setdefault(mid, _mirror_x(shp))
+                sections[i] = (s_, mid, lab)
+                n_fix += 1
+        if n_fix:
+            insert_notes.append(f"差し込みの _Ar 断面も左右反転: {n_fix} 個")
     insert_notes = layout_notes + insert_notes
 
     # s を厳密に増加させる（同値は微小量ずらす）
@@ -1307,6 +1722,14 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     result["written"] = True
+    if LAST_PLAN_REPORT:
+        import csv
+        rep = out.with_name(out.stem + "_plan.csv")
+        with open(rep, "w", newline="", encoding="utf-8-sig") as f:
+            wr = csv.DictWriter(f, fieldnames=list(LAST_PLAN_REPORT[0].keys()))
+            wr.writeheader()
+            wr.writerows(sorted(LAST_PLAN_REPORT, key=lambda r: (r["s_start"], r["side"])))
+        result["plan_report"] = str(rep)
     return result
 
 
