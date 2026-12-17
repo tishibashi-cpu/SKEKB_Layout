@@ -99,6 +99,7 @@ DEFAULTS = {
     "label_same_block": True,
     "mask_max_slope": 15.0 / 170.0,
     "mask_len_from_rect": True,
+    "hidden_min_span_m": 0.05,
     "mask_chain_m": 5.0,
     "labels_only_masks": True,
     "step_blocks": [],
@@ -282,7 +283,7 @@ def _bridge(c, h, max_len_m, max_diff_mm):
 _RE_DIST = re.compile(r"\(d?(\d+(?:\.\d+)?)\)", re.I)
 
 
-def _label_dist(lb):
+def _label_dist(lb, wall=None):
     """記入の括弧の数字（軌道からマスク表面までの距離 [mm]、末次さんによる）。
     HER の (d47) などの d 付きも同じ意味（HER アーク部の標準断面 104x50 での、軌道から
     マスク表面までの距離。H と足すと半幅 52 mm）。(2Gr) などは冷却水路の系統数で形に
@@ -291,6 +292,13 @@ def _label_dist(lb):
         v = float(m.group(1))
         if v > lb["H"]:
             return v
+    # H が今の内壁の幅以上（H65(45) など。H は広い側の断面から測った高さ）のときは、
+    # H より小さい括弧の数字も頂点の距離として使う
+    if wall is not None and np.isfinite(wall) and lb["H"] >= wall - 1.0:
+        for m in _RE_DIST.finditer(lb.get("text", "")):
+            v = float(m.group(1))
+            if 0 < v < wall:
+                return v
     return None
 
 
@@ -483,7 +491,7 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                     continue
                 if abs(lb["x"]) >= P["label_side_mm"] and (lb["x"] > 0) != (side == "+"):
                     continue
-                d = _label_dist(lb)
+                d = _label_dist(lb, float(w[k]))
                 tip = d if d is not None else float(w[k]) - lb["H"]
                 if abs(tip - cmin) <= P["label_tol_mm"]:
                     return lb, tip
@@ -630,7 +638,7 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                             dd_ = w[i0:i1 + 1] - c[i0:i1 + 1]
                             dep_ = float(np.nanmax(dd_))
                             lb0 = lbs_[0]
-                            d0 = _label_dist(lb0)
+                            d0 = _label_dist(lb0, float(w[i0 + int(np.nanargmax(dd_))]))
                             He0 = (float(w[i0 + int(np.nanargmax(dd_))]) - d0) if d0 is not None \
                                 else float(lb0["H"])
                             if dep_ > 0 and He0 > 0 and abs(dep_ - He0) > 0.5:
@@ -727,7 +735,20 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                        and "layer" not in ex for ex in exclude):
                     continue
                 lside = "+" if lb["x"] >= P["label_side_mm"] else \
-                    "-" if lb["x"] <= -P["label_side_mm"] else P["label_default_side"]
+                    "-" if lb["x"] <= -P["label_side_mm"] else None
+                near_only = False
+                if lside is None:
+                    # 軌道の近くに書かれた記入は、同じブロックで記入の近く（±0.5 m）に dim 画層の
+                    # マスクの線（内外方向に 0.3 H 以上変わる線）がある側とする（HER アボート部
+                    # DSFabt3202aE の H10 など）。決まらなければ label_default_side
+                    sides_ = {("+" if q["x0"] > 0 else "-") for q in dim_all
+                              if q["block"] == lb["block"] and q["x0"] * q["x1"] > 0
+                              and abs(abs(q["x0"]) - abs(q["x1"])) >= 0.3 * lb["H"]
+                              and q["s1"] >= lb["s"] - 0.5 and q["s0"] <= lb["s"] + 0.5}
+                    if len(sides_) == 1:
+                        lside = sides_.pop(); near_only = True
+                    else:
+                        lside = P["label_default_side"]
                 if lside != side:
                     continue
                 flange = lb["block_s"][1] if beam_dir > 0 else lb["block_s"][0]
@@ -738,9 +759,9 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 i0, i1 = int(math.ceil(lo_s / h)), int(math.floor(hi_s / h))
                 if i1 <= i0 or blocked[i0:i1 + 1].any():
                     continue
-                d = _label_dist(lb)
-                Hn = lb["H"]
                 ww = w[i0:i1 + 1]
+                d = _label_dist(lb, float(np.nanmedian(ww)))
+                Hn = lb["H"]
                 He = (float(np.nanmedian(ww)) - d) if d is not None else Hn
                 if not np.isfinite(He) or He <= 0:
                     continue
@@ -786,8 +807,6 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                     src_ = f"既定、斜面 {He:g}/{L_:.0f}"
                 # すでに図面の線（またはほかの記入）で入っているマスクは作らない
                 done = act[i0:i1 + 1] & (np.nan_to_num(w[i0:i1 + 1] - c[i0:i1 + 1]) >= 0.5 * He)
-                if done.any():
-                    continue
                 # 図面にマスクの線（dim 画層）があるのに、手前の線（外側の構造の箱など）に
                 # 隠れていて拾えなかった場合は、その線の形をそのまま使う
                 hid = None
@@ -796,7 +815,8 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                 sgn = 1.0 if side == "+" else -1.0
                 segs_b = [q for q in dim_all if q["block"] == lb["block"]
                           and q["x0"] * sgn > 0 and q["x1"] * sgn > 0
-                          and q["s1"] >= bs[0] - 0.01 and q["s0"] <= bs[1] + 0.01]
+                          and q["s1"] >= bs[0] - 0.01 and q["s0"] <= bs[1] + 0.01
+                          and (not near_only or (q["s1"] >= lb["s"] - 0.5 and q["s0"] <= lb["s"] + 0.5))]
                 if segs_b and bi1 > bi0 and not blocked[bi0:bi1 + 1].any():
                     sg_ = s[bi0:bi1 + 1]
                     env = np.full(len(sg_), np.inf)
@@ -806,7 +826,10 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                             xv = np.abs(q["x0"]) + (np.abs(q["x1"]) - np.abs(q["x0"])) * \
                                 (sg_[mm_] - q["s0"]) / max(q["s1"] - q["s0"], 1e-9)
                             env[mm_] = np.minimum(env[mm_], xv)
-                    wb = w[bi0:bi1 + 1]
+                    # 内壁は、図面の線ですでに決めた所はその値（アボート部で広げた壁など）
+                    # （広げた所だけ。狭めた所＝ほかのマスクなどは基準にしない）
+                    wb = np.where(act[bi0:bi1 + 1] & np.isfinite(c[bi0:bi1 + 1]),
+                                  np.maximum(c[bi0:bi1 + 1], w[bi0:bi1 + 1]), w[bi0:bi1 + 1])
                     inside = np.isfinite(env) & (env < wb - P["hysteresis_mm"])
                     if inside.any():
                         tip_e = float(np.min(env[inside]))
@@ -815,10 +838,17 @@ def apply_plan_profile(sections, cfg, ring, shape_of, shape_polygon, validate,
                         # 面取りだけ（短い斜めの線だけ）ではマスクの形にならないので、0.1 m 以上
                         # 続くものに限る
                         dep_e = float(wb[k_e]) - tip_e
-                        if 0.3 * He <= dep_e <= 3.0 * He and span_e >= 0.1:
+                        if 0.3 * He <= dep_e <= 3.0 * He and span_e >= (P["hidden_min_span_m"] if near_only else 0.1):
                             # 線の形はそのまま、頂点の深さを記入の値に合わせる
                             ii_ = np.arange(bi0, bi1 + 1)[inside]
-                            hid = (ii_, w[ii_] - (wb[inside] - env[inside]) * He / dep_e)
+                            hid = (ii_, wb[inside] - (wb[inside] - env[inside]) * He / dep_e)
+                if hid is not None:
+                    # 隠れた線のマスクは、その範囲がすでに入っているときだけやめる
+                    idx_ = hid[0]
+                    if (act[idx_] & (np.nan_to_num(w[idx_] - c[idx_]) >= 0.5 * He)).any():
+                        continue
+                elif done.any():
+                    continue
                 if hid is not None:
                     idx, tmpl = hid
                     c[idx] = np.where(act[idx] & np.isfinite(c[idx]), np.minimum(c[idx], tmpl), tmpl)
