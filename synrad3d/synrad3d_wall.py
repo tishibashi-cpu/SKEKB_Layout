@@ -1259,15 +1259,50 @@ def _bellows_kind(comp):
     return flange_kind(b), str((comp or {}).get("Bellows-type", "")).strip()
 
 
-def _flange_list(items, circ):
-    """ダクト端ごとのフランジ（ガスケット）の一覧。items: [(row, parts)]（s の順）。
+def _gv_name(text, s_mid):
+    """Component の GV 列 → 名前（D01_L2 など。名前の無い RF 部のものは GV(RF)@s）。"""
+    t = str(text or "").strip()
+    m = re.match(r"(D\d\d_[LH]\d+)", t)
+    if m:
+        return "GV-" + m.group(1)
+    if t.lower().startswith("stopper"):
+        return f"Stopper@{s_mid:.1f}"
+    return f"GV(RF)@{s_mid:.1f}" if "RF" in t else f"GV@{s_mid:.1f}"
 
-    種類は 1. そのダクトに KEKB の記入があればヘリコフレックス、2. なければその端の断面
-    コード（テーパーは両端で別）から。つなぎ目の向かいのダクトの端、Component の行の
-    ベローズの型と食い違えば check に書く。"""
+
+def _gv_code(text):
+    """GV 列の断面（f80、f90x220A、104x50、f150 …）。"""
+    for tok in re.split(r"\s+", re.sub(r"\(.*?\)", " ", str(text or ""))):
+        if flange_kind(tok.rstrip("A")):
+            return tok
+    return ""
+
+
+def _flange_list(units, circ, overrides=None):
+    """ダクト端・ゲートバルブ端ごとのフランジ（ガスケット）の一覧。units: [(row, parts)]
+    （Component の順。ゲートバルブ・ストッパの行は parts = None）。
+
+    種類は 1. そのダクトに KEKB の記入があれば（ゲートバルブは「GV設置日」が KEKB なら）
+    ヘリコフレックス、2. なければその端の断面コード（テーパーは両端で別。ゲートバルブは
+    GV 列の断面）から、3. それでも決まらないゲートバルブは、つなぎ目の向かいの端と同じ。
+    向かいの端、Component の行のベローズの型と食い違えば check に書く。"""
     ends = []
-    for k, (r, parts) in enumerate(items):
+    for k, (r, parts) in enumerate(units):
         comp = r.get("comp")
+        if parts is None:                     # ゲートバルブ・ストッパ（長さは Component）
+            gtxt = (comp or {}).get("GV", "")
+            code = _gv_code(gtxt)
+            kekb = "KEKB" in str((comp or {}).get("GV設置日", "") or "")
+            name = _gv_name(gtxt, 0.5 * (r["s_in"] + r["s_out"]) % circ)
+            for face, s_ in (("in", r["s_in"]), ("out", r["s_out"])):
+                kind = "HF" if kekb else flange_kind(code.rstrip("A")) if code else None
+                ends.append({"s_m": round(s_ % circ, 5), "flange": kind or "?", "face": face,
+                             "duct": name, "end_section": code or str(gtxt).strip(),
+                             "duct_KEKB": "yes" if kekb else "",
+                             "evidence": ("GV設置日 KEKB" if kekb else f"GV の断面 {code}" if kind
+                                          else "GV の断面が書かれていない"),
+                             "_k": k, "_bel": _bellows_kind(comp), "_gv": True})
+            continue
         kekb = _is_kekb(comp)
         for face, code, s_ in (("in", parts[0], r["s_in"]), ("out", parts[-1], r["s_out"])):
             kind = "HF" if kekb else flange_kind(code)
@@ -1276,13 +1311,27 @@ def _flange_list(items, circ):
                          "duct_KEKB": "yes" if kekb else "",
                          "evidence": "KEKB" if kekb else (f"断面 {code}" if kind else "断面から決まらない"),
                          "_k": k, "_bel": _bellows_kind(comp)})
+    # 差し込み台帳の flange_overrides（"<ダクト名 or GV-…>_<in|out>": "MO" / "HF"）で指定した端
+    for e in ends:
+        v = (overrides or {}).get(f"{e['duct']}_{e['face']}")
+        if v in ("MO", "HF"):
+            e["flange"], e["evidence"] = v, "指定（差し込み台帳 flange_overrides）"
+    # 種類の書かれていないゲートバルブは、つなぎ目の向かいの端に合わせる
+    for i, e in enumerate(ends):
+        if e.get("_gv") and e["flange"] == "?":
+            j = i + 1 if e["face"] == "out" else i - 1
+            if 0 <= j < len(ends) and ends[j]["flange"] != "?":
+                e["flange"] = ends[j]["flange"]
+                e["evidence"] = "GV の断面が書かれていない。向かいの端から"
     # つなぎ目の向かい（前のダクトの出口と次のダクトの入口）とベローズで照合
     for i, e in enumerate(ends):
         j = i + 1 if e["face"] == "out" else i - 1
         o = ends[j] if 0 <= j < len(ends) and ends[j]["face"] != e["face"] else None
         e["neighbor"] = f"{o['duct']}_{o['face']}" if o else ""
         e["neighbor_flange"] = o["flange"] if o else ""
-        bk, bname = e["_bel"] if e["face"] == "out" else (ends[i - 1]["_bel"] if i > 0 else (None, ""))
+        # Component の行のベローズの型は、その行の上流側（s の小さい側）のつなぎ目のもの
+        # （下流側と見るより向かいの端とよく合う。LER 1126/1126、HER 1039/1040）
+        bk, bname = e["_bel"] if e["face"] == "in" else (ends[i + 1]["_bel"] if i + 1 < len(ends) else (None, ""))
         e["bellows_type"] = bname
         chk = []
         if o and e["flange"] != "?" and o["flange"] != "?" and o["flange"] != e["flange"]:
@@ -1293,13 +1342,13 @@ def _flange_list(items, circ):
             chk.append("種類不明")
         e["check"] = "; ".join(chk)
     for e in ends:
-        e.pop("_k"); e.pop("_bel")
+        e.pop("_k"); e.pop("_bel"); e.pop("_gv", None)
         e["wall_marker"] = ""
     return ends
 
 
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
-                      overrides=None, blocks=None, wing_minus=None):
+                      overrides=None, blocks=None, wing_minus=None, flange_overrides=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
 
     overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
@@ -1323,7 +1372,15 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
         items.append((r, _split_taper(code, library)))
     items, flipped = _orient_tapers(items)
     global LAST_FLANGES
-    LAST_FLANGES = _flange_list(items, st["circ"])
+    parts_of = {id(r): parts for r, parts in items}
+    units = []
+    for r in rows:
+        if id(r) in parts_of:
+            units.append((r, parts_of[id(r)]))
+        elif (not r["duct"] and r.get("s_in") is not None
+              and str((r.get("comp") or {}).get("GV", "") or "").strip() not in ("", "-")):
+            units.append((r, None))           # ゲートバルブ・ストッパ（両端にフランジ）
+    LAST_FLANGES = _flange_list(units, st["circ"], flange_overrides)
 
     out = []
     wing_flipped: list = []
@@ -1513,7 +1570,9 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
                 (wing_minus.add if v == "-" else wing_minus.discard)(k)
         raw, layout_notes = duct_end_sections(elements, component, ducttype, library,
                                               auto_cache, placeholders, overrides, blocks,
-                                              wing_minus)
+                                              wing_minus,
+                                              {k: v for k, v in (ins_cfg.get("flange_overrides") or {}).items()
+                                               if not k.startswith("_")})
         # 左右反転したダクトの s 範囲（差し込みの断面をそろえるため）
         _ins = {}
         for s_, sid_, lab_ in raw:

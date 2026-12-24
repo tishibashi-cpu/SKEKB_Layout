@@ -1,6 +1,6 @@
 ﻿s_m,flange,face,duct,end_section,duct_KEKB,evidence,neighbor,neighbor_flange,bellows_type,check,wall_marker
-1.92304,MO,out,DIPaP,f80,,断面 f80,DQCSLaP_in,MO,,,なし（前後の形が補間できない）
-2.10326,MO,in,DQCSLaP,f80,,断面 f80,DIPaP_out,MO,,,なし（前後の形が補間できない）
+1.92304,MO,out,DIPaP,f80,,断面 f80,DQCSLaP_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
+2.10326,MO,in,DQCSLaP,f80,,断面 f80,DIPaP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3.33626,MO,out,DQCSLaP,f80,,断面 f80,D-QKALP_in,MO,f80_Cu(180),,同じ形の断面を追加
 3.51649,MO,in,D-QKALP,f80,,断面 f80,DQCSLaP_out,MO,f80_Cu(180),,同じ形の断面を追加
 5.1995,MO,out,D-QKALP,f80,,断面 f80,D-BLC1LP1_in,MO,f80_Cu(180),,同じ形の断面を追加
@@ -13,10 +13,12 @@
 11.32095,MO,in,D-ZDS1LP,f80,,断面 f80,D-QKBLP_out,MO,f80_Cu(180),,同じ形の断面を追加
 13.30595,MO,out,D-ZDS1LP,f80,,断面 f80,D-QLC1LP_in,MO,f80_Cu(180),,同じ形の断面を追加
 13.48535,MO,in,D-QLC1LP,f80,,断面 f80,D-ZDS1LP_out,MO,f80_Cu(180),,同じ形の断面を追加
-15.44335,MO,out,D-QLC1LP,f80,,断面 f80,DTTtig2305aP_in,MO,f80_Cu(180),,同じ形の断面を追加
-15.93859,MO,in,DTTtig2305aP,f80,,断面 f80,D-QLC1LP_out,MO,f80_Cu(180),,名前を付け替え
-18.24359,MO,out,DTTtig2305aP,f90,,断面 f90,DSTts1112aP_in,MO,f80_Cu-GV(200),,名前を付け替え
-18.42359,MO,in,DSTts1112aP,f90,,断面 f90,DTTtig2305aP_out,MO,f80_Cu-GV(200),,同じ形の断面を追加
+15.44335,MO,out,D-QLC1LP,f80,,断面 f80,GV-D01_L1_in,MO,f80_Cu-GV(200),,同じ形の断面を追加
+15.64347,MO,in,GV-D01_L1,f80,,GV の断面 f80,D-QLC1LP_out,MO,f80_Cu-GV(200),,同じ形の断面を追加
+15.73847,MO,out,GV-D01_L1,f80,,GV の断面 f80,DTTtig2305aP_in,MO,f80_Cu-GV(200),,同じ形の断面を追加
+15.93859,MO,in,DTTtig2305aP,f80,,断面 f80,GV-D01_L1_out,MO,f80_Cu-GV(200),,名前を付け替え
+18.24359,MO,out,DTTtig2305aP,f90,,断面 f90,DSTts1112aP_in,MO,f90_Al-Cu(180),,名前を付け替え
+18.42359,MO,in,DSTts1112aP,f90,,断面 f90,DTTtig2305aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 19.53559,MO,out,DSTts1112aP,f90,,断面 f90,DQTtp2015dP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
 19.71517,MO,in,DQTtp2015dP,f90,,断面 f90,DSTts1112aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 21.73017,MO,out,DQTtp2015dP,f90,,断面 f90,DBTc4689aP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
@@ -27,8 +29,8 @@
 29.59478,MO,in,DBTc4689fP,f90,,断面 f90,DQX2634dP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 34.28477,MO,out,DBTc4689fP,f90,,断面 f90,DTTir1190aP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
 34.46437,MO,in,DTTir1190aP,f90,,断面 f90,DBTc4689fP_out,MO,f90_Al-Cu(180),,名前を付け替え
-35.65437,MO,out,DTTir1190aP,f90x220_Ar,,断面 f90x220_Ar,DST2050aP_in,MO,f90_Al-Cu(180),,名前を付け替え
-35.85437,MO,in,DST2050aP,f90x220_Ar,,断面 f90x220_Ar,DTTir1190aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
+35.65437,MO,out,DTTir1190aP,f90x220_Ar,,断面 f90x220_Ar,DST2050aP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
+35.85437,MO,in,DST2050aP,f90x220_Ar,,断面 f90x220_Ar,DTTir1190aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 37.90437,MO,out,DST2050aP,f90x220_Ar,,断面 f90x220_Ar,DBT2740aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 38.10436,MO,in,DBT2740aP,f90x220_Ar,,断面 f90x220_Ar,DST2050aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 40.84478,MO,out,DBT2740aP,f90x220_Ar,,断面 f90x220_Ar,DQT1024uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -47,12 +49,12 @@
 57.85482,MO,in,DSTtir2363aP,f90x220_Ar,,断面 f90x220_Ar,DBTt2740fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 60.21782,MO,out,DSTtir2363aP,f90x220_Ar,,断面 f90x220_Ar,DTTt0878aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 60.41732,MO,in,DTTt0878aP,f90x220_Ar,,断面 f90x220_Ar,DSTtir2363aP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-61.29532,MO,out,DTTt0878aP,f90,,断面 f90,DBTc4689gP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
-61.47539,MO,in,DBTc4689gP,f90,,断面 f90,DTTt0878aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+61.29532,MO,out,DTTt0878aP,f90,,断面 f90,DBTc4689gP_in,MO,f90_Al-Cu(180),,名前を付け替え
+61.47539,MO,in,DBTc4689gP,f90,,断面 f90,DTTt0878aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 66.16539,MO,out,DBTc4689gP,f90,,断面 f90,DQX1941uP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
 66.34472,MO,in,DQX1941uP,f90,,断面 f90,DBTc4689gP_out,MO,f90_Al-Cu(180),,名前を付け替え
-68.28572,MO,out,DQX1941uP,f90x220_Ar,,断面 f90x220_Ar,DBT1421fP_in,MO,f90_Al-Cu(180),,名前を付け替え
-68.48555,MO,in,DBT1421fP,f90x220_Ar,,断面 f90x220_Ar,DQX1941uP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
+68.28572,MO,out,DQX1941uP,f90x220_Ar,,断面 f90x220_Ar,DBT1421fP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
+68.48555,MO,in,DBT1421fP,f90x220_Ar,,断面 f90x220_Ar,DQX1941uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 69.90695,MO,out,DBT1421fP,f90x220_Ar,,断面 f90x220_Ar,DSTi2860aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 70.10721,MO,in,DSTi2860aP,f90x220_Ar,,断面 f90x220_Ar,DBT1421fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 72.96721,MO,out,DSTi2860aP,f90x220_Ar,,断面 f90x220_Ar,DQT1800dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -61,18 +63,22 @@
 75.16708,MO,in,DST2327aP,f90x220_Ar,,断面 f90x220_Ar,DQT1800dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 77.49408,MO,out,DST2327aP,f90x220_Ar,,断面 f90x220_Ar,DST2327fP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 77.69408,MO,in,DST2327fP,f90x220_Ar,,断面 f90x220_Ar,DST2327aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-80.02108,MO,out,DST2327fP,f90x220_Ar,,断面 f90x220_Ar,DSTirg1787aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-80.66208,MO,in,DSTirg1787aP,f90x220_Ar,,断面 f90x220_Ar,DST2327fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-82.44908,MO,out,DSTirg1787aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600bP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-82.64908,MO,in,DSTs0600bP,f90x220_Ar,,断面 f90x220_Ar,DSTirg1787aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-83.24908,MO,out,DSTs0600bP,f90x220_Ar,,断面 f90x220_Ar,DQT1740dP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-83.24908,MO,in,DQT1740dP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600bP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-84.98908,MO,out,DQT1740dP,f90x220_Ar,,断面 f90x220_Ar,DSTi2860fP_in,MO,,,同じ形の断面を追加
-85.18911,MO,in,DSTi2860fP,f90x220_Ar,,断面 f90x220_Ar,DQT1740dP_out,MO,,,同じ形の断面を追加
-88.04911,MO,out,DSTi2860fP,f90x220_Ar,,断面 f90x220_Ar,DSTg2967aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-88.68921,MO,in,DSTg2967aP,f90x220_Ar,,断面 f90x220_Ar,DSTi2860fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-91.65621,MO,out,DSTg2967aP,f90x220_Ar,,断面 f90x220_Ar,DBT1421aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-91.85621,MO,in,DBT1421aP,f90x220_Ar,,断面 f90x220_Ar,DSTg2967aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+80.02108,MO,out,DST2327fP,f90x220_Ar,,断面 f90x220_Ar,Stopper@80.3_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+80.24158,MO,in,Stopper@80.3,f90x220A,,GV の断面 f90x220A,DST2327fP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+80.44158,MO,out,Stopper@80.3,f90x220A,,GV の断面 f90x220A,DSTirg1787aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+80.66208,MO,in,DSTirg1787aP,f90x220_Ar,,断面 f90x220_Ar,Stopper@80.3_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+82.44908,MO,out,DSTirg1787aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600bP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+82.64908,MO,in,DSTs0600bP,f90x220_Ar,,断面 f90x220_Ar,DSTirg1787aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+83.24908,MO,out,DSTs0600bP,f90x220_Ar,,断面 f90x220_Ar,DQT1740dP_in,MO,,,同じ形の断面を追加
+83.24908,MO,in,DQT1740dP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600bP_out,MO,,,同じ形の断面を追加
+84.98908,MO,out,DQT1740dP,f90x220_Ar,,断面 f90x220_Ar,DSTi2860fP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+85.18911,MO,in,DSTi2860fP,f90x220_Ar,,断面 f90x220_Ar,DQT1740dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+88.04911,MO,out,DSTi2860fP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L2_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+88.26916,MO,in,GV-D01_L2,f90x220A,,GV の断面 f90x220A,DSTi2860fP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+88.46916,MO,out,GV-D01_L2,f90x220A,,GV の断面 f90x220A,DSTg2967aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+88.68921,MO,in,DSTg2967aP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L2_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+91.65621,MO,out,DSTg2967aP,f90x220_Ar,,断面 f90x220_Ar,DBT1421aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+91.85621,MO,in,DBT1421aP,f90x220_Ar,,断面 f90x220_Ar,DSTg2967aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 93.27761,MO,out,DBT1421aP,f90x220_Ar,,断面 f90x220_Ar,DQX1650dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 93.47759,MO,in,DQX1650dP,f90x220_Ar,,断面 f90x220_Ar,DBT1421aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 95.12759,MO,out,DQX1650dP,f90x220_Ar,,断面 f90x220_Ar,DBTt2740aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -91,16 +97,16 @@
 112.64741,MO,in,DQT1534dP,f90x220_Ar,,断面 f90x220_Ar,DBT4649gP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 114.18141,MO,out,DQT1534dP,f90x220_Ar,,断面 f90x220_Ar,DSTir1423aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 114.38147,MO,in,DSTir1423aP,f90x220_Ar,,断面 f90x220_Ar,DQT1534dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-115.80447,MO,out,DSTir1423aP,f90x220_Ar,,断面 f90x220_Ar,DBTc2800aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-116.00452,MO,in,DBTc2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTir1423aP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-118.80495,MO,out,DBTc2800aP,f90,,断面 f90,DQXt1598uP_in,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
-118.98472,MO,in,DQXt1598uP,f90,,断面 f90,DBTc2800aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+115.80447,MO,out,DSTir1423aP,f90x220_Ar,,断面 f90x220_Ar,DBTc2800aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+116.00452,MO,in,DBTc2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTir1423aP_out,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+118.80495,MO,out,DBTc2800aP,f90,,断面 f90,DQXt1598uP_in,MO,f90_Al-Cu(180),,名前を付け替え
+118.98472,MO,in,DQXt1598uP,f90,,断面 f90,DBTc2800aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 120.58272,MO,out,DQXt1598uP,f90,,断面 f90,DBTct4489aP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
 120.76214,MO,in,DBTct4489aP,f90,,断面 f90,DQXt1598uP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
 125.25134,MO,out,DBTct4489aP,f90,,断面 f90,DTT1075aP_in,MO,f90_Al-Cu(180),,同じ形の断面を追加
 125.43157,MO,in,DTT1075aP,f90,,断面 f90,DBTct4489aP_out,MO,f90_Al-Cu(180),,名前を付け替え
-126.50657,MO,out,DTT1075aP,f90x220_Ar,,断面 f90x220_Ar,DSTi1879aP_in,MO,f90_Al-Cu(180),,名前を付け替え
-126.70648,MO,in,DSTi1879aP,f90x220_Ar,,断面 f90x220_Ar,DTT1075aP_out,MO,f90_Al-Cu(180),,同じ形の断面を追加
+126.50657,MO,out,DTT1075aP,f90x220_Ar,,断面 f90x220_Ar,DSTi1879aP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
+126.70648,MO,in,DSTi1879aP,f90x220_Ar,,断面 f90x220_Ar,DTT1075aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 128.58548,MO,out,DSTi1879aP,f90x220_Ar,,断面 f90x220_Ar,DQT1534uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 128.78546,MO,in,DQT1534uP,f90x220_Ar,,断面 f90x220_Ar,DSTi1879aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 130.31946,MO,out,DQT1534uP,f90x220_Ar,,断面 f90x220_Ar,DBT4649fP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -119,22 +125,24 @@
 145.54307,MO,in,DBT2740fP,f90x220_Ar,,断面 f90x220_Ar,DQT1041uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 148.28352,MO,out,DBT2740fP,f90x220_Ar,,断面 f90x220_Ar,DSTir3288aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 148.4836,MO,in,DSTir3288aP,f90x220_Ar,,断面 f90x220_Ar,DBT2740fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-151.7716,MO,out,DSTir3288aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-151.97153,MO,in,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DSTir3288aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-152.57153,MO,out,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-152.57153,MO,in,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-154.31353,MO,out,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DST1726aP_in,MO,,,同じ形の断面を追加
-154.51373,MO,in,DST1726aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_out,MO,,,同じ形の断面を追加
+151.7716,MO,out,DSTir3288aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+151.97153,MO,in,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DSTir3288aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+152.57153,MO,out,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_in,MO,,,同じ形の断面を追加
+152.57153,MO,in,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_out,MO,,,同じ形の断面を追加
+154.31353,MO,out,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DST1726aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+154.51373,MO,in,DST1726aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 156.23973,MO,out,DST1726aP,f90x220_Ar,,断面 f90x220_Ar,DSTi2398aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 156.43973,MO,in,DSTi2398aP,f90x220_Ar,,断面 f90x220_Ar,DST1726aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 158.83773,MO,out,DSTi2398aP,f90x220_Ar,,断面 f90x220_Ar,DQT2416uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 159.03796,MO,in,DQT2416uP,f90x220_Ar,,断面 f90x220_Ar,DSTi2398aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 161.45396,MO,out,DQT2416uP,f90x220_Ar,,断面 f90x220_Ar,DQX2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 161.65434,MO,in,DQX2320dP,f90x220_Ar,,断面 f90x220_Ar,DQT2416uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-163.97434,MO,out,DQX2320dP,f90x220_Ar,,断面 f90x220_Ar,DSTig1211aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-164.61441,MO,in,DSTig1211aP,f90x220_Ar,,断面 f90x220_Ar,DQX2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-165.82541,MO,out,DSTig1211aP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-166.02532,MO,in,DBA4711aP,f90x220_Ar,,断面 f90x220_Ar,DSTig1211aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+163.97434,MO,out,DQX2320dP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L4_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+164.19438,MO,in,GV-D01_L4,f90x220A,,GV の断面 f90x220A,DQX2320dP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+164.39437,MO,out,GV-D01_L4,f90x220A,,GV の断面 f90x220A,DSTig1211aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+164.61441,MO,in,DSTig1211aP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L4_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+165.82541,MO,out,DSTig1211aP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+166.02532,MO,in,DBA4711aP,f90x220_Ar,,断面 f90x220_Ar,DSTig1211aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 170.73741,MO,out,DBA4711aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 170.9368,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 172.9288,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -191,10 +199,12 @@
 247.0816,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 249.0736,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 249.27448,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-253.33548,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-253.97487,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-255.96687,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-256.16702,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+253.33548,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L5_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+253.55517,MO,in,GV-D01_L5,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+253.75517,MO,out,GV-D01_L5,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+253.97487,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D01_L5_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+255.96687,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+256.16702,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 260.66802,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 260.86816,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 262.86016,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -355,10 +365,12 @@
 491.36054,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 493.35254,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 493.55342,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-497.61442,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-498.25381,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-500.24581,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-500.44596,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+497.61442,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D11_L1_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+497.83411,MO,in,GV-D11_L1,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+498.03411,MO,out,GV-D11_L1,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+498.25381,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D11_L1_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+500.24581,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+500.44596,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 504.94696,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 505.1471,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 507.1391,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -445,10 +457,12 @@
 624.1051,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 626.0971,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 626.29713,MO,in,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-628.16513,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-628.80576,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-631.12576,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-631.32555,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+628.16513,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,GV-D11_L2_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+628.38545,MO,in,GV-D11_L2,f90x220A,,GV の断面 f90x220A,DSAir1868aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+628.58545,MO,out,GV-D11_L2,f90x220A,,GV の断面 f90x220A,DQAg2320uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+628.80576,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,GV-D11_L2_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+631.12576,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+631.32555,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 634.04955,MO,out,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1826dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 634.24968,MO,in,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 636.07568,MO,out,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2390aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -471,10 +485,10 @@
 653.53624,MO,in,DSA2510aP,f90x220_Ar,,断面 f90x220_Ar,DQA1826dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 656.04624,MO,out,DSA2510aP,f90x220_Ar,,断面 f90x220_Ar,DQA1961dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 656.24637,MO,in,DQA1961dP,f90x220_Ar,,断面 f90x220_Ar,DSA2510aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-658.20737,MO,out,DQA1961dP,f90x220_Ar,,断面 f90x220_Ar,DBW1510uP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
-658.40265,MO,in,DBW1510uP,f90x220_St,,断面 f90x220_St,DQA1961dP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-659.91265,MO,out,DBW1510uP,f90x220_St,,断面 f90x220_St,DSW2377uP_in,MO,f90x220_Al_Cu-Ar(200),,なし（前後の形が補間できない）
-660.11584,MO,in,DSW2377uP,f90x220_St,,断面 f90x220_St,DBW1510uP_out,MO,f90x220_Al_Cu-Ar(200),,なし（前後の形が補間できない）
+658.20737,MO,out,DQA1961dP,f90x220_Ar,,断面 f90x220_Ar,DBW1510uP_in,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+658.40265,MO,in,DBW1510uP,f90x220_St,,断面 f90x220_St,DQA1961dP_out,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+659.91265,MO,out,DBW1510uP,f90x220_St,,断面 f90x220_St,DSW2377uP_in,MO,f90x220_Cu-St(200),,なし（前後の形が補間できない）
+660.11584,MO,in,DSW2377uP,f90x220_St,,断面 f90x220_St,DBW1510uP_out,MO,f90x220_Cu-St(200),,なし（前後の形が補間できない）
 662.49175,MO,out,DSW2377uP,f90x220_St,,断面 f90x220_St,DBW1511uP_in,MO,f90x220_Cu-St(200),,なし（前後の形が補間できない）
 662.6923,MO,in,DBW1511uP,f90x220_St,,断面 f90x220_St,DSW2377uP_out,MO,f90x220_Cu-St(200),,なし（前後の形が補間できない）
 664.20299,MO,out,DBW1511uP,f90x220_St,,断面 f90x220_St,DSW1700aP_in,MO,f90x220_Cu-St(200),,なし（前後の形が補間できない）
@@ -495,16 +509,18 @@
 680.45435,MO,in,DSWir3450aP,f90x220_St,,断面 f90x220_St,DQWi2276dP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 683.90435,MO,out,DSWir3450aP,f90x220_St,,断面 f90x220_St,DSW3450aP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 684.10435,MO,in,DSW3450aP,f90x220_St,,断面 f90x220_St,DSWir3450aP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-687.55435,MO,out,DSW3450aP,f90x220_St,,断面 f90x220_St,DQWigh1486dP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-687.97424,MO,in,DQWigh1486dP,f90x220_St,,断面 f90x220_St,DSW3450aP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-689.46024,MO,out,DQWigh1486dP,f90x220_St,,断面 f90x220_St,DSWh3670bP_in,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
-689.66024,MO,in,DSWh3670bP,f90x220_St,,断面 f90x220_St,DQWigh1486dP_out,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+687.55435,MO,out,DSW3450aP,f90x220_St,,断面 f90x220_St,GV-D11_L3_in,MO,,,同じ形の断面を追加
+687.6643,MO,in,GV-D11_L3,f90x220,,GV の断面 f90x220,DSW3450aP_out,MO,,,同じ形の断面を追加
+687.8643,MO,out,GV-D11_L3,f90x220,,GV の断面 f90x220,DQWigh1486dP_in,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+687.97424,MO,in,DQWigh1486dP,f90x220_St,,断面 f90x220_St,GV-D11_L3_out,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+689.46024,MO,out,DQWigh1486dP,f90x220_St,,断面 f90x220_St,DSWh3670bP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
+689.66024,MO,in,DSWh3670bP,f90x220_St,,断面 f90x220_St,DQWigh1486dP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 693.33024,MO,out,DSWh3670bP,f90x220_St,,断面 f90x220_St,DSWh3670aP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 693.53004,MO,in,DSWh3670aP,f90x220_St,,断面 f90x220_St,DSWh3670bP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 697.20004,MO,out,DSWh3670aP,f90x220_St,,断面 f90x220_St,DQWirhb1486dP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 697.40004,MO,in,DQWirhb1486dP,f90x220_St,,断面 f90x220_St,DSWh3670aP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-698.88604,MO,out,DQWirhb1486dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-699.08604,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWirhb1486dP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
+698.88604,MO,out,DQWirhb1486dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+699.08604,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWirhb1486dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 702.75604,MO,out,DSW3670bP,f90x220_St,,断面 f90x220_St,DSW3670aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 702.95584,MO,in,DSW3670aP,f90x220_St,,断面 f90x220_St,DSW3670bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 706.62584,MO,out,DSW3670aP,f90x220_St,,断面 f90x220_St,DQWi1486dP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -537,10 +553,12 @@
 746.21504,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWi1486dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 749.88504,MO,out,DSW3670bP,f90x220_St,,断面 f90x220_St,DSWv3670fP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 750.08484,MO,in,DSWv3670fP,f90x220_St,,断面 f90x220_St,DSW3670bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-753.75484,MO,out,DSWv3670fP,f90x220_St,,断面 f90x220_St,DQWg1266dP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-754.17484,MO,in,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSWv3670fP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-755.44084,MO,out,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,,,同じ形の断面を追加
-755.64084,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWg1266dP_out,MO,,,同じ形の断面を追加
+753.75484,MO,out,DSWv3670fP,f90x220_St,,断面 f90x220_St,GV-D10_L1_in,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+753.86484,MO,in,GV-D10_L1,f90x220,,GV の断面 f90x220,DSWv3670fP_out,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+754.06484,MO,out,GV-D10_L1,f90x220,,GV の断面 f90x220,DQWg1266dP_in,MO,,,同じ形の断面を追加
+754.17484,MO,in,DQWg1266dP,f90x220_St,,断面 f90x220_St,GV-D10_L1_out,MO,,,同じ形の断面を追加
+755.44084,MO,out,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+755.64084,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWg1266dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 759.31084,MO,out,DSW3670bP,f90x220_St,,断面 f90x220_St,DSW3670fP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 759.51064,MO,in,DSW3670fP,f90x220_St,,断面 f90x220_St,DSW3670bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 763.18064,MO,out,DSW3670fP,f90x220_St,,断面 f90x220_St,DQWi1486dP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -589,10 +607,12 @@
 829.36124,MO,in,DQWi2558dP,f90x220_St,,断面 f90x220_St,DSW3670fP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 831.91924,MO,out,DQWi2558dP,f90x220_St,,断面 f90x220_St,DSW4184aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 832.11795,MO,in,DSW4184aP,f90x220_St,,断面 f90x220_St,DQWi2558dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-836.30195,MO,out,DSW4184aP,f90x220_St,,断面 f90x220_St,DQWig2010uP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-836.72204,MO,in,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW4184aP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-838.73204,MO,out,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW3884bP_in,MO,,,同じ形の断面を追加
-838.93165,MO,in,DSW3884bP,f90x220_St,,断面 f90x220_St,DQWig2010uP_out,MO,,,同じ形の断面を追加
+836.30195,MO,out,DSW4184aP,f90x220_St,,断面 f90x220_St,GV-D10_L2_in,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+836.412,MO,in,GV-D10_L2,f90x220,,GV の断面 f90x220,DSW4184aP_out,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+836.612,MO,out,GV-D10_L2,f90x220,,GV の断面 f90x220,DQWig2010uP_in,MO,,,同じ形の断面を追加
+836.72204,MO,in,DQWig2010uP,f90x220_St,,断面 f90x220_St,GV-D10_L2_out,MO,,,同じ形の断面を追加
+838.73204,MO,out,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW3884bP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+838.93165,MO,in,DSW3884bP,f90x220_St,,断面 f90x220_St,DQWig2010uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 842.81565,MO,out,DSW3884bP,f90x220_St,,断面 f90x220_St,DSWir3884aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 843.01565,MO,in,DSWir3884aP,f90x220_St,,断面 f90x220_St,DSW3884bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 846.89965,MO,out,DSWir3884aP,f90x220_St,,断面 f90x220_St,DSW3884aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -607,8 +627,8 @@
 857.94318,MO,in,DSW2577aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 860.52018,MO,out,DSW2577aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 860.72057,MO,in,DQWi1758uP,f90x220_St,,断面 f90x220_St,DSW2577aP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-862.47857,MO,out,DQWi1758uP,f90x220_St,,断面 f90x220_St,DBW2172aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-862.67918,MO,in,DBW2172aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+862.47857,MO,out,DQWi1758uP,f90x220_St,,断面 f90x220_St,DBW2172aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+862.67918,MO,in,DBW2172aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 864.85145,MO,out,DBW2172aP,f90x220_St,,断面 f90x220_St,DSW1525aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 865.05208,MO,in,DSW1525aP,f90x220_St,,断面 f90x220_St,DBW2172aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 866.57708,MO,out,DSW1525aP,f90x220_St,,断面 f90x220_St,DBW1800aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
@@ -617,16 +637,18 @@
 868.77605,MO,in,DQW1500dP,f90x220_St,,断面 f90x220_St,DBW1800aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 870.27605,MO,out,DQW1500dP,f90x220_St,,断面 f90x220_St,DSWir2390aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 870.47585,MO,in,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQW1500dP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-872.86585,MO,out,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQAb1826uP_in,MO,f90x220_Cu-Ar(200),,名前を付け替え
-873.06599,MO,in,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSWir2390aP_out,MO,f90x220_Cu-Ar(200),,名前を付け替え
-874.89199,MO,out,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-875.09178,MO,in,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1826uP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+872.86585,MO,out,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQAb1826uP_in,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+873.06599,MO,in,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSWir2390aP_out,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+874.89199,MO,out,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+875.09178,MO,in,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1826uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 877.81578,MO,out,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 878.01592,MO,in,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-880.33592,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-880.97645,MO,in,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-882.84445,MO,out,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-883.04384,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+880.33592,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,GV-D10_L3_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+880.55619,MO,in,GV-D10_L3,f90x220A,,GV の断面 f90x220A,DQAs2320dP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+880.75619,MO,out,GV-D10_L3,f90x220A,,GV の断面 f90x220A,DSAirg1868bP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+880.97645,MO,in,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,GV-D10_L3_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+882.84445,MO,out,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+883.04384,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 885.03584,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 885.23712,MO,in,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 887.82512,MO,out,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -711,10 +733,12 @@
 1002.00258,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1003.99458,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1004.19547,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1008.25647,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1008.89586,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1010.88786,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1011.088,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1008.25647,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D10_L4_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1008.47617,MO,in,GV-D10_L4,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1008.67617,MO,out,GV-D10_L4,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1008.89586,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D10_L4_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1010.88786,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1011.088,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1015.589,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1015.78914,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1017.78114,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -875,10 +899,12 @@
 1246.28152,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1248.27353,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1248.47441,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1252.53541,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1253.1748,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1255.1668,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1255.36694,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1252.53541,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D08_L1_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1252.7551,MO,in,GV-D08_L1,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1252.95511,MO,out,GV-D08_L1,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1253.1748,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D08_L1_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1255.1668,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1255.36694,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1259.86795,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1260.06809,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1262.06008,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -965,10 +991,12 @@
 1379.02608,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1381.01808,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1381.21811,MO,in,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1383.08611,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1383.72674,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1386.04674,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1386.24654,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1383.08611,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,GV-D08_L2_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1383.30642,MO,in,GV-D08_L2,f90x220A,,GV の断面 f90x220A,DSAir1868aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1383.50643,MO,out,GV-D08_L2,f90x220A,,GV の断面 f90x220A,DQAg2320uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1383.72674,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,GV-D08_L2_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1386.04674,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1386.24654,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1388.97054,MO,out,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1826dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1389.17067,MO,in,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1390.99667,MO,out,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2390aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -979,18 +1007,18 @@
 1395.81294,MO,in,DSA0930aP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1396.74294,MO,out,DSA0930aP,f90x220_Ar,,断面 f90x220_Ar,DBA2650aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1396.94298,MO,in,DBA2650aP,f90x220_Ar,,断面 f90x220_Ar,DSA0930aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1399.59388,MO,out,DBA2650aP,f90x220_Ar,,断面 f90x220_Ar,DBFc1311aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1399.79386,MO,in,DBFc1311aP,f90x220_Ar,,断面 f90x220_Ar,DBA2650aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1401.10486,MO,out,DBFc1311aP,f90x220_Ar,,断面 f90x220_Ar,DQFcxrm2225dP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1401.30412,MO,in,DQFcxrm2225dP,f90x220_Ar,,断面 f90x220_Ar,DBFc1311aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1403.46553,MO,out,DQFcxrm2225dP,f90x220_Ar,,断面 f90x220_Ar,DSFi2132aP_in,MO,f90x220_Cu-Ar(200),,補間した形の断面を追加
-1404.0783,MO,in,DSFi2132aP,f90x220_Ar,,断面 f90x220_Ar,DQFcxrm2225dP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-1405.86158,MO,out,DSFi2132aP,f90x220_Ar,,断面 f90x220_Ar,DSF2132aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1406.06158,MO,in,DSF2132aP,f90x220_Ar,,断面 f90x220_Ar,DSFi2132aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1408.19358,MO,out,DSF2132aP,f90x220_Ar,,断面 f90x220_Ar,DTF0200aP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
-1408.19358,MO,in,DTF0200aP,f90x220_Ar,,断面 f90x220_Ar,DSF2132aP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-1408.39358,MO,out,DTF0200aP,f90x220H24,,断面 f90x220H24,DQF1955dP_in,MO,,,名前を付け替え
-1408.59358,MO,in,DQF1955dP,f90x220H24,,断面 f90x220H24,DTF0200aP_out,MO,,,同じ形の断面を追加
+1399.59388,MO,out,DBA2650aP,f90x220_Ar,,断面 f90x220_Ar,DBFc1311aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1399.79386,MO,in,DBFc1311aP,f90x220_Ar,,断面 f90x220_Ar,DBA2650aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1401.10486,MO,out,DBFc1311aP,f90x220_Ar,,断面 f90x220_Ar,DQFcxrm2225dP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+1401.30412,MO,in,DQFcxrm2225dP,f90x220_Ar,,断面 f90x220_Ar,DBFc1311aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+1403.46553,MO,out,DQFcxrm2225dP,f90x220_Ar,,断面 f90x220_Ar,DSFi2132aP_in,MO,f90x220_Al_Cu-Ar(200),,補間した形の断面を追加
+1404.0783,MO,in,DSFi2132aP,f90x220_Ar,,断面 f90x220_Ar,DQFcxrm2225dP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1405.86158,MO,out,DSFi2132aP,f90x220_Ar,,断面 f90x220_Ar,DSF2132aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1406.06158,MO,in,DSF2132aP,f90x220_Ar,,断面 f90x220_Ar,DSFi2132aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1408.19358,MO,out,DSF2132aP,f90x220_Ar,,断面 f90x220_Ar,DTF0200aP_in,MO,,,名前を付け替え
+1408.19358,MO,in,DTF0200aP,f90x220_Ar,,断面 f90x220_Ar,DSF2132aP_out,MO,,,名前を付け替え
+1408.39358,MO,out,DTF0200aP,f90x220H24,,断面 f90x220H24,DQF1955dP_in,MO,f90x220_Al-H24(200),,名前を付け替え
+1408.59358,MO,in,DQF1955dP,f90x220H24,,断面 f90x220H24,DTF0200aP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1410.54858,MO,out,DQF1955dP,f90x220H24,,断面 f90x220H24,DSF1686aP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1410.74857,MO,in,DSF1686aP,f90x220H24,,断面 f90x220H24,DQF1955dP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1412.43458,MO,out,DSF1686aP,f90x220H24,,断面 f90x220H24,DSF1686bP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
@@ -1003,52 +1031,64 @@
 1419.52429,MO,in,DSF2820aP,f90x220H24,,断面 f90x220H24,DSFir2820aP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1422.34429,MO,out,DSF2820aP,f90x220H24,,断面 f90x220H24,DQF2000dP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1422.54429,MO,in,DQF2000dP,f90x220H24,,断面 f90x220H24,DSF2820aP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
-1424.54429,MO,out,DQF2000dP,f90x220H24,,断面 f90x220H24,DSF0800aP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
-1424.54429,MO,in,DSF0800aP,f90x220H24,,断面 f90x220H24,DQF2000dP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
-1424.74429,MO,out,DSF0800aP,f90x220H24,,断面 f90x220H24,DSFsrm0800aP_in,MO,,,同じ形の断面を追加
-1424.74429,MO,in,DSFsrm0800aP,f90x220H24,,断面 f90x220H24,DSF0800aP_out,MO,,,同じ形の断面を追加
+1424.54429,MO,out,DQF2000dP,f90x220H24,,断面 f90x220H24,DSF0800aP_in,MO,,,同じ形の断面を追加
+1424.54429,MO,in,DSF0800aP,f90x220H24,,断面 f90x220H24,DQF2000dP_out,MO,,,同じ形の断面を追加
+1424.74429,MO,out,DSF0800aP,f90x220H24,,断面 f90x220H24,DSFsrm0800aP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
+1424.74429,MO,in,DSFsrm0800aP,f90x220H24,,断面 f90x220H24,DSF0800aP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1425.54429,MO,out,DSFsrm0800aP,f90x220H24,,断面 f90x220H24,DSFi1083aP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1425.74401,MO,in,DSFi1083aP,f90x220H24,,断面 f90x220H24,DSFsrm0800aP_out,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1426.82701,MO,out,DSFi1083aP,f90x220H24,,断面 f90x220H24,DTF0200fP_in,MO,f90x220_Al-H24(200),,同じ形の断面を追加
 1427.02701,MO,in,DTF0200fP,f90x220H24,,断面 f90x220H24,DSFi1083aP_out,MO,f90x220_Al-H24(200),,名前を付け替え
-1427.22701,MO,out,DTF0200fP,f90x220,,断面 f90x220,DTF1860aP_in,MO,f90x220_Al-H24(200),,名前を付け替え
-1427.22729,MO,in,DTF1860aP,f90x220,,断面 f90x220,DTF0200fP_out,MO,f90x220_Al-H24(200),,名前を付け替え
-1429.08729,HF,out,DTF1860aP,f150,,断面 f150,DSFhom0280aP_in,HF,,,名前を付け替え
-1429.30013,HF,in,DSFhom0280aP,f150,yes,KEKB,DTF1860aP_out,HF,,,同じ形の断面を追加
+1427.22701,MO,out,DTF0200fP,f90x220,,断面 f90x220,DTF1860aP_in,MO,,,名前を付け替え
+1427.22729,MO,in,DTF1860aP,f90x220,,断面 f90x220,DTF0200fP_out,MO,,,名前を付け替え
+1429.08729,HF,out,DTF1860aP,f150,,断面 f150,DSFhom0280aP_in,HF,f150(200),,名前を付け替え
+1429.30013,HF,in,DSFhom0280aP,f150,yes,KEKB,DTF1860aP_out,HF,f150(200),,同じ形の断面を追加
 1429.56763,HF,out,DSFhom0280aP,f150,yes,KEKB,DSFrfg0800aP_in,HF,f150(200),,同じ形の断面を追加
 1429.76763,HF,in,DSFrfg0800aP,f150,,断面 f150,DSFhom0280aP_out,HF,f150(200),,同じ形の断面を追加
-1430.56763,HF,out,DSFrfg0800aP,f150,,断面 f150,DQKF2326dP_in,HF,f150(200),,補間した形の断面を追加
-1430.97799,HF,in,DQKF2326dP,f150,yes,KEKB,DSFrfg0800aP_out,HF,f150(200),,補間した形の断面を追加
+1430.56763,HF,out,DSFrfg0800aP,f150,,断面 f150,GV-D08_L4_in,HF,f150(200),,補間した形の断面を追加
+1430.71781,HF,in,GV-D08_L4,f150,yes,GV設置日 KEKB,DSFrfg0800aP_out,HF,f150(200),,補間した形の断面を追加
+1430.82781,HF,out,GV-D08_L4,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,補間した形の断面を追加
+1430.97799,HF,in,DQKF2326dP,f150,yes,KEKB,GV-D08_L4_out,HF,f150(200),,補間した形の断面を追加
 1433.30399,HF,out,DQKF2326dP,f150,yes,KEKB,DSK2800cP_in,HF,f150(200),,補間した形の断面を追加
 1433.60433,HF,in,DSK2800cP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,補間した形の断面を追加
 1436.40433,HF,out,DSK2800cP,f150,yes,KEKB,DSK2800fP_in,HF,f150(200),,補間した形の断面を追加
 1436.60433,HF,in,DSK2800fP,f150,yes,KEKB,DSK2800cP_out,HF,f150(200),,補間した形の断面を追加
-1439.40433,HF,out,DSK2800fP,f150,yes,KEKB,DQKF2326dP_in,HF,f150(200),,補間した形の断面を追加
-1439.81469,HF,in,DQKF2326dP,f150,yes,KEKB,DSK2800fP_out,HF,f150(200),,補間した形の断面を追加
+1439.40433,HF,out,DSK2800fP,f150,yes,KEKB,GV(RF)@1439.6_in,HF,f150(200),,補間した形の断面を追加
+1439.55451,HF,in,GV(RF)@1439.6,f150,yes,GV設置日 KEKB,DSK2800fP_out,HF,f150(200),,補間した形の断面を追加
+1439.66451,HF,out,GV(RF)@1439.6,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,補間した形の断面を追加
+1439.81469,HF,in,DQKF2326dP,f150,yes,KEKB,GV(RF)@1439.6_out,HF,f150(200),,補間した形の断面を追加
 1442.14069,HF,out,DQKF2326dP,f150,yes,KEKB,DARES3000dP_in,HF,f150(200),,補間した形の断面を追加
 1442.34087,HF,in,DARES3000dP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,補間した形の断面を追加
 1445.34087,HF,out,DARES3000dP,f150,yes,KEKB,DARES2600dP_in,HF,f150(200),,同じ形の断面を追加
 1445.54104,HF,in,DARES2600dP,f150,yes,KEKB,DARES3000dP_out,HF,f150(200),,同じ形の断面を追加
-1448.14104,HF,out,DARES2600dP,f150,yes,KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
-1448.65139,HF,in,DQKF2326dP,f150,yes,KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1448.14104,HF,out,DARES2600dP,f150,yes,KEKB,GV(RF)@1448.4_in,HF,f150(200),,同じ形の断面を追加
+1448.34121,HF,in,GV(RF)@1448.4,f150,yes,GV設置日 KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1448.45121,HF,out,GV(RF)@1448.4,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
+1448.65139,HF,in,DQKF2326dP,f150,yes,KEKB,GV(RF)@1448.4_out,HF,f150(200),,同じ形の断面を追加
 1450.97739,HF,out,DQKF2326dP,f150,yes,KEKB,DARES3000dP_in,HF,f150(200),,同じ形の断面を追加
 1451.17756,HF,in,DARES3000dP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,同じ形の断面を追加
 1454.17756,HF,out,DARES3000dP,f150,yes,KEKB,DARES2600dP_in,HF,f150(200),,同じ形の断面を追加
 1454.37774,HF,in,DARES2600dP,f150,yes,KEKB,DARES3000dP_out,HF,f150(200),,同じ形の断面を追加
-1456.97774,HF,out,DARES2600dP,f150,yes,KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
-1457.48809,HF,in,DQKF2326dP,f150,yes,KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1456.97774,HF,out,DARES2600dP,f150,yes,KEKB,GV(RF)@1457.2_in,HF,f150(200),,同じ形の断面を追加
+1457.17791,HF,in,GV(RF)@1457.2,f150,yes,GV設置日 KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1457.28791,HF,out,GV(RF)@1457.2,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
+1457.48809,HF,in,DQKF2326dP,f150,yes,KEKB,GV(RF)@1457.2_out,HF,f150(200),,同じ形の断面を追加
 1459.81409,HF,out,DQKF2326dP,f150,yes,KEKB,DSK2800cP_in,HF,f150(200),,同じ形の断面を追加
 1460.11443,HF,in,DSK2800cP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,同じ形の断面を追加
 1462.91443,HF,out,DSK2800cP,f150,yes,KEKB,DSK2800aP_in,HF,f150(200),,同じ形の断面を追加
 1463.11443,HF,in,DSK2800aP,f150,yes,KEKB,DSK2800cP_out,HF,f150(200),,同じ形の断面を追加
-1465.91443,HF,out,DSK2800aP,f150,yes,KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
-1466.32479,HF,in,DQKF2326dP,f150,yes,KEKB,DSK2800aP_out,HF,f150(200),,同じ形の断面を追加
+1465.91443,HF,out,DSK2800aP,f150,yes,KEKB,GV(RF)@1466.1_in,HF,f150(200),,同じ形の断面を追加
+1466.06461,HF,in,GV(RF)@1466.1,f150,yes,GV設置日 KEKB,DSK2800aP_out,HF,f150(200),,同じ形の断面を追加
+1466.17461,HF,out,GV(RF)@1466.1,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
+1466.32479,HF,in,DQKF2326dP,f150,yes,KEKB,GV(RF)@1466.1_out,HF,f150(200),,同じ形の断面を追加
 1468.65079,HF,out,DQKF2326dP,f150,yes,KEKB,DARES3000dP_in,HF,f150(200),,同じ形の断面を追加
 1468.85097,HF,in,DARES3000dP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,同じ形の断面を追加
 1471.85097,HF,out,DARES3000dP,f150,yes,KEKB,DARES2600dP_in,HF,f150(200),,同じ形の断面を追加
 1472.05114,HF,in,DARES2600dP,f150,yes,KEKB,DARES3000dP_out,HF,f150(200),,同じ形の断面を追加
-1474.65114,HF,out,DARES2600dP,f150,yes,KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
-1475.16149,HF,in,DQKF2326dP,f150,yes,KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1474.65114,HF,out,DARES2600dP,f150,yes,KEKB,GV(RF)@1474.9_in,HF,f150(200),,同じ形の断面を追加
+1474.85131,HF,in,GV(RF)@1474.9,f150,yes,GV設置日 KEKB,DARES2600dP_out,HF,f150(200),,同じ形の断面を追加
+1474.96131,HF,out,GV(RF)@1474.9,f150,yes,GV設置日 KEKB,DQKF2326dP_in,HF,f150(200),,同じ形の断面を追加
+1475.16149,HF,in,DQKF2326dP,f150,yes,KEKB,GV(RF)@1474.9_out,HF,f150(200),,同じ形の断面を追加
 1477.48749,HF,out,DQKF2326dP,f150,yes,KEKB,DARES3000dP_in,HF,f150(200),,同じ形の断面を追加
 1477.79106,HF,in,DARES3000dP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,同じ形の断面を追加
 1480.79106,HF,out,DARES3000dP,f150,yes,KEKB,DARES2600dnP_in,HF,f150(200),,同じ形の断面を追加
@@ -1057,16 +1097,18 @@
 1483.99819,HF,in,DQKF2326dP,f150,yes,KEKB,DARES2600dnP_out,HF,f150(200),,補間した形の断面を追加
 1486.32419,HF,out,DQKF2326dP,f150,yes,KEKB,DTF1360aP_in,HF,f150(200),,補間した形の断面を追加
 1486.63709,HF,in,DTF1360aP,f150,yes,KEKB,DQKF2326dP_out,HF,f150(200),,名前を付け替え
-1487.98459,HF,out,DTF1360aP,f94,yes,KEKB,DSFcg0800aP_in,HF,f150(200),,名前を付け替え
-1488.22959,HF,in,DSFcg0800aP,f94,,断面 f94,DTF1360aP_out,HF,f150(200),,同じ形の断面を追加
-1489.02959,HF,out,DSFcg0800aP,f94,,断面 f94,DMF0550gP_in,HF,f94(160),,同じ形の断面を追加
-1489.02959,HF,in,DMF0550gP,f94,,断面 f94,DSFcg0800aP_out,HF,f94(160),,同じ形の断面を追加
-1489.5796,HF,out,DMF0550gP,f94,,断面 f94,DSFci0824aP_in,HF,,,同じ形の断面を追加
-1489.73959,HF,in,DSFci0824aP,f94,,断面 f94,DMF0550gP_out,HF,,,同じ形の断面を追加
-1490.56359,HF,out,DSFci0824aP,f94,,断面 f94,DMF0550fP_in,HF,f94(160),,同じ形の断面を追加
-1490.56359,HF,in,DMF0550fP,f94,,断面 f94,DSFci0824aP_out,HF,f94(160),,同じ形の断面を追加
-1491.1136,HF,out,DMF0550fP,f94,,断面 f94,DQKQV3P1_in,HF,,,同じ形の断面を追加
-1491.28332,HF,in,DQKQV3P1,f94,yes,KEKB,DMF0550fP_out,HF,,,同じ形の断面を追加
+1487.98459,HF,out,DTF1360aP,f94,yes,KEKB,GV-D08_L6_in,HF,,,名前を付け替え
+1488.05209,HF,in,GV-D08_L6,f94,yes,GV設置日 KEKB,DTF1360aP_out,HF,,,同じ形の断面を追加
+1488.16209,HF,out,GV-D08_L6,f94,yes,GV設置日 KEKB,DSFcg0800aP_in,HF,f94(160),,同じ形の断面を追加
+1488.22959,HF,in,DSFcg0800aP,f94,,断面 f94,GV-D08_L6_out,HF,f94(160),,同じ形の断面を追加
+1489.02959,HF,out,DSFcg0800aP,f94,,断面 f94,DMF0550gP_in,HF,,,同じ形の断面を追加
+1489.02959,HF,in,DMF0550gP,f94,,断面 f94,DSFcg0800aP_out,HF,,,同じ形の断面を追加
+1489.5796,HF,out,DMF0550gP,f94,,断面 f94,DSFci0824aP_in,HF,f94(160),,同じ形の断面を追加
+1489.73959,HF,in,DSFci0824aP,f94,,断面 f94,DMF0550gP_out,HF,f94(160),,同じ形の断面を追加
+1490.56359,HF,out,DSFci0824aP,f94,,断面 f94,DMF0550fP_in,HF,,,同じ形の断面を追加
+1490.56359,HF,in,DMF0550fP,f94,,断面 f94,DSFci0824aP_out,HF,,,同じ形の断面を追加
+1491.1136,HF,out,DMF0550fP,f94,,断面 f94,DQKQV3P1_in,HF,f94(160),,同じ形の断面を追加
+1491.28332,HF,in,DQKQV3P1,f94,yes,KEKB,DMF0550fP_out,HF,f94(160),,同じ形の断面を追加
 1492.96832,HF,out,DQKQV3P1,f94,yes,KEKB,DSKQV2P1_in,HF,f94(160),,同じ形の断面を追加
 1493.13832,HF,in,DSKQV2P1,f94,yes,KEKB,DQKQV3P1_out,HF,f94(160),,同じ形の断面を追加
 1495.53044,HF,out,DSKQV2P1,f94,yes,KEKB,DQKQV2P1_in,HF,f94(160),,同じ形の断面を追加
@@ -1075,8 +1117,8 @@
 1498.00244,HF,in,DQKQV1P1,f94,yes,KEKB,DQKQV2P1_out,HF,f94(160),,同じ形の断面を追加
 1499.48744,HF,out,DQKQV1P1,f94,yes,KEKB,DTFm0780fP_in,HF,f94(160),,同じ形の断面を追加
 1499.6474,HF,in,DTFm0780fP,f94,,断面 f94,DQKQV1P1_out,HF,f94(160),,名前を付け替え
-1500.4274,HF,out,DTFm0780fP,f64,,断面 f64,DBKBV2P1_in,HF,f94(160),,名前を付け替え
-1500.4274,HF,in,DBKBV2P1,f64,yes,KEKB,DTFm0780fP_out,HF,f94(160),,名前を付け替え
+1500.4274,HF,out,DTFm0780fP,f64,,断面 f64,DBKBV2P1_in,HF,f64(160),,名前を付け替え
+1500.4274,HF,in,DBKBV2P1,f64,yes,KEKB,DTFm0780fP_out,HF,f64(160),,名前を付け替え
 1502.22743,HF,out,DBKBV2P1,f64,yes,KEKB,DSKBV1P1_in,HF,f64(160),,同じ形の断面を追加
 1502.22743,HF,in,DSKBV1P1,f64,yes,KEKB,DBKBV2P1_out,HF,f64(160),,同じ形の断面を追加
 1503.98252,HF,out,DSKBV1P1,f64,yes,KEKB,DBKBV1P1_in,HF,f64(160),,同じ形の断面を追加
@@ -1091,8 +1133,8 @@
 1516.73764,HF,in,DBKBV2P2,f64,yes,KEKB,DSKBV2P2_out,HF,f64(160),,同じ形の断面を追加
 1518.53769,HF,out,DBKBV2P2,f64,yes,KEKB,DTFm0780gP_in,HF,f64(160),,名前を付け替え
 1518.5377,HF,in,DTFm0780gP,f64,,断面 f64,DBKBV2P2_out,HF,f64(160),,名前を付け替え
-1519.3177,HF,out,DTFm0780gP,f94,,断面 f94,DQKQV1P2_in,HF,f64(160),,名前を付け替え
-1519.4877,HF,in,DQKQV1P2,f94,yes,KEKB,DTFm0780gP_out,HF,f64(160),,同じ形の断面を追加
+1519.3177,HF,out,DTFm0780gP,f94,,断面 f94,DQKQV1P2_in,HF,f94(160),,名前を付け替え
+1519.4877,HF,in,DQKQV1P2,f94,yes,KEKB,DTFm0780gP_out,HF,f94(160),,同じ形の断面を追加
 1520.9727,HF,out,DQKQV1P2,f94,yes,KEKB,DQKQV2P2_in,HF,f94(160),,同じ形の断面を追加
 1521.1427,HF,in,DQKQV2P2,f94,yes,KEKB,DQKQV1P2_out,HF,f94(160),,同じ形の断面を追加
 1523.2747,HF,out,DQKQV2P2,f94,yes,KEKB,DSKQV3P2_in,HF,f94(160),,同じ形の断面を追加
@@ -1101,64 +1143,76 @@
 1526.14682,HF,in,DQKQV3P2,f94,yes,KEKB,DSKQV3P2_out,HF,f94(160),,同じ形の断面を追加
 1527.83182,HF,out,DQKQV3P2,f94,yes,KEKB,DTF0242fP_in,HF,f94(160),,同じ形の断面を追加
 1527.99208,HF,in,DTF0242fP,f94,yes,KEKB,DQKQV3P2_out,HF,f94(160),,名前を付け替え
-1528.23408,HF,out,DTF0242fP,f110,yes,KEKB,DMF0880fP_in,HF,f94(160),,名前を付け替え
-1528.23408,HF,in,DMF0880fP,f110,,断面 f110,DTF0242fP_out,HF,f94(160),,名前を付け替え
+1528.23408,HF,out,DTF0242fP,f110,yes,KEKB,DMF0880fP_in,HF,,,名前を付け替え
+1528.23408,HF,in,DMF0880fP,f110,,断面 f110,DTF0242fP_out,HF,,,名前を付け替え
 1529.11409,HF,out,DMF0880fP,f110,,断面 f110,DSFi0500aP_in,HF,,,同じ形の断面を追加
 1529.11409,HF,in,DSFi0500aP,f110,yes,KEKB,DMF0880fP_out,HF,,,同じ形の断面を追加
 1529.61408,HF,out,DSFi0500aP,f110,yes,KEKB,DMF0880gP_in,HF,,,同じ形の断面を追加
 1529.61408,HF,in,DMF0880gP,f110,,断面 f110,DSFi0500aP_out,HF,,,同じ形の断面を追加
 1530.49408,HF,out,DMF0880gP,f110,,断面 f110,DTF0242gP_in,HF,,,名前を付け替え
 1530.49408,HF,in,DTF0242gP,f110,yes,KEKB,DMF0880gP_out,HF,,,名前を付け替え
-1530.73609,HF,out,DTF0242gP,f94,yes,KEKB,DTF1360gP_in,HF,,,名前を付け替え
-1530.98109,HF,in,DTF1360gP,f94,yes,KEKB,DTF0242gP_out,HF,,,名前を付け替え
-1532.34109,HF,out,DTF1360gP,f150,yes,KEKB,DQKF2326uP_in,HF,,,名前を付け替え
-1532.54095,HF,in,DQKF2326uP,f150,yes,KEKB,DTF1360gP_out,HF,,,補間した形の断面を追加
+1530.73609,HF,out,DTF0242gP,f94,yes,KEKB,GV-D07_L1_in,HF,f94(160),,名前を付け替え
+1530.80359,HF,in,GV-D07_L1,f94,yes,GV設置日 KEKB,DTF0242gP_out,HF,f94(160),,同じ形の断面を追加
+1530.91359,HF,out,GV-D07_L1,f94,yes,GV設置日 KEKB,DTF1360gP_in,HF,,,同じ形の断面を追加
+1530.98109,HF,in,DTF1360gP,f94,yes,KEKB,GV-D07_L1_out,HF,,,名前を付け替え
+1532.34109,HF,out,DTF1360gP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,名前を付け替え
+1532.54095,HF,in,DQKF2326uP,f150,yes,KEKB,DTF1360gP_out,HF,f150(200),,補間した形の断面を追加
 1534.86695,HF,out,DQKF2326uP,f150,yes,KEKB,DARES2600cnP_in,HF,f150(200),,補間した形の断面を追加
 1535.17052,HF,in,DARES2600cnP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,補間した形の断面を追加
 1537.77052,HF,out,DARES2600cnP,f150,yes,KEKB,DARES3000cP_in,HF,f150(200),,同じ形の断面を追加
 1538.07408,HF,in,DARES3000cP,f150,yes,KEKB,DARES2600cnP_out,HF,f150(200),,同じ形の断面を追加
 1541.07408,HF,out,DARES3000cP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,同じ形の断面を追加
 1541.37765,HF,in,DQKF2326uP,f150,yes,KEKB,DARES3000cP_out,HF,f150(200),,同じ形の断面を追加
-1543.70365,HF,out,DQKF2326uP,f150,yes,KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
-1544.214,HF,in,DARES2600aP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1543.70365,HF,out,DQKF2326uP,f150,yes,KEKB,GV(RF)@1544.0_in,HF,f150(200),,同じ形の断面を追加
+1543.90382,HF,in,GV(RF)@1544.0,f150,yes,GV設置日 KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1544.01382,HF,out,GV(RF)@1544.0,f150,yes,GV設置日 KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
+1544.214,HF,in,DARES2600aP,f150,yes,KEKB,GV(RF)@1544.0_out,HF,f150(200),,同じ形の断面を追加
 1546.814,HF,out,DARES2600aP,f150,yes,KEKB,DARES3000aP_in,HF,f150(200),,同じ形の断面を追加
 1547.01417,HF,in,DARES3000aP,f150,yes,KEKB,DARES2600aP_out,HF,f150(200),,同じ形の断面を追加
 1550.01417,HF,out,DARES3000aP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,同じ形の断面を追加
 1550.21435,HF,in,DQKF2326uP,f150,yes,KEKB,DARES3000aP_out,HF,f150(200),,同じ形の断面を追加
-1552.54035,HF,out,DQKF2326uP,f150,yes,KEKB,DSK2800dP_in,HF,f150(200),,同じ形の断面を追加
-1553.05069,HF,in,DSK2800dP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1552.54035,HF,out,DQKF2326uP,f150,yes,KEKB,GV(RF)@1552.8_in,HF,f150(200),,同じ形の断面を追加
+1552.74052,HF,in,GV(RF)@1552.8,f150,yes,GV設置日 KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1552.85052,HF,out,GV(RF)@1552.8,f150,yes,GV設置日 KEKB,DSK2800dP_in,HF,f150(200),,同じ形の断面を追加
+1553.05069,HF,in,DSK2800dP,f150,yes,KEKB,GV(RF)@1552.8_out,HF,f150(200),,同じ形の断面を追加
 1555.85069,HF,out,DSK2800dP,f150,yes,KEKB,DSK2800bP_in,HF,f150(200),,同じ形の断面を追加
 1556.05069,HF,in,DSK2800bP,f150,yes,KEKB,DSK2800dP_out,HF,f150(200),,同じ形の断面を追加
 1558.85069,HF,out,DSK2800bP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,同じ形の断面を追加
 1559.05105,HF,in,DQKF2326uP,f150,yes,KEKB,DSK2800bP_out,HF,f150(200),,同じ形の断面を追加
-1561.37705,HF,out,DQKF2326uP,f150,yes,KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
-1561.8874,HF,in,DARES2600aP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1561.37705,HF,out,DQKF2326uP,f150,yes,KEKB,GV(RF)@1561.6_in,HF,f150(200),,同じ形の断面を追加
+1561.57722,HF,in,GV(RF)@1561.6,f150,yes,GV設置日 KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1561.68722,HF,out,GV(RF)@1561.6,f150,yes,GV設置日 KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
+1561.8874,HF,in,DARES2600aP,f150,yes,KEKB,GV(RF)@1561.6_out,HF,f150(200),,同じ形の断面を追加
 1564.4874,HF,out,DARES2600aP,f150,yes,KEKB,DARES3000aP_in,HF,f150(200),,同じ形の断面を追加
 1564.68757,HF,in,DARES3000aP,f150,yes,KEKB,DARES2600aP_out,HF,f150(200),,同じ形の断面を追加
 1567.68757,HF,out,DARES3000aP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,同じ形の断面を追加
 1567.88775,HF,in,DQKF2326uP,f150,yes,KEKB,DARES3000aP_out,HF,f150(200),,同じ形の断面を追加
-1570.21375,HF,out,DQKF2326uP,f150,yes,KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
-1570.7241,HF,in,DARES2600aP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1570.21375,HF,out,DQKF2326uP,f150,yes,KEKB,GV(RF)@1570.5_in,HF,f150(200),,同じ形の断面を追加
+1570.41392,HF,in,GV(RF)@1570.5,f150,yes,GV設置日 KEKB,DQKF2326uP_out,HF,f150(200),,同じ形の断面を追加
+1570.52392,HF,out,GV(RF)@1570.5,f150,yes,GV設置日 KEKB,DARES2600aP_in,HF,f150(200),,同じ形の断面を追加
+1570.7241,HF,in,DARES2600aP,f150,yes,KEKB,GV(RF)@1570.5_out,HF,f150(200),,同じ形の断面を追加
 1573.3241,HF,out,DARES2600aP,f150,yes,KEKB,DARES3000aP_in,HF,f150(200),,同じ形の断面を追加
 1573.52427,HF,in,DARES3000aP,f150,yes,KEKB,DARES2600aP_out,HF,f150(200),,同じ形の断面を追加
 1576.52427,HF,out,DARES3000aP,f150,yes,KEKB,DQKF2326uP_in,HF,f150(200),,補間した形の断面を追加
 1576.72445,HF,in,DQKF2326uP,f150,yes,KEKB,DARES3000aP_out,HF,f150(200),,補間した形の断面を追加
 1579.05045,HF,out,DQKF2326uP,f150,yes,KEKB,DTF1080aP_in,HF,f150(200),,補間した形の断面を追加
 1579.25536,HF,in,DTF1080aP,f150,yes,KEKB,DQKF2326uP_out,HF,f150(200),,名前を付け替え
-1580.33536,HF,out,DTF1080aP,f94,yes,KEKB,DSFig0764aP_in,HF,f150(200),,名前を付け替え
-1580.85517,HF,in,DSFig0764aP,f94,,断面 f94,DTF1080aP_out,HF,f150(200),,同じ形の断面を追加
+1580.33536,HF,out,DTF1080aP,f94,yes,KEKB,GV-D07_L3_in,HF,,,名前を付け替え
+1580.54026,HF,in,GV-D07_L3,f94,,GV の断面 f94,DTF1080aP_out,HF,,,同じ形の断面を追加
+1580.65026,HF,out,GV-D07_L3,f94,,GV の断面 f94,DSFig0764aP_in,HF,f94(160),,同じ形の断面を追加
+1580.85517,HF,in,DSFig0764aP,f94,,断面 f94,GV-D07_L3_out,HF,f94(160),,同じ形の断面を追加
 1581.61917,HF,out,DSFig0764aP,f94,,断面 f94,DSF0563gP_in,HF,f94(160),,同じ形の断面を追加
 1581.77916,HF,in,DSF0563gP,f94,yes,KEKB,DSFig0764aP_out,HF,f94(160),,同じ形の断面を追加
-1582.34217,HF,out,DSF0563gP,f94,yes,KEKB,DMF1000aP_in,HF,f94(160),,同じ形の断面を追加
-1582.34217,HF,in,DMF1000aP,f94,yes,KEKB,DSF0563gP_out,HF,f94(160),,同じ形の断面を追加
+1582.34217,HF,out,DSF0563gP,f94,yes,KEKB,DMF1000aP_in,HF,,,同じ形の断面を追加
+1582.34217,HF,in,DMF1000aP,f94,yes,KEKB,DSF0563gP_out,HF,,,同じ形の断面を追加
 1583.34217,HF,out,DMF1000aP,f94,yes,KEKB,DSF0563fP_in,HF,,,同じ形の断面を追加
 1583.34217,HF,in,DSF0563fP,f94,yes,KEKB,DMF1000aP_out,HF,,,同じ形の断面を追加
-1583.90517,HF,out,DSF0563fP,f94,yes,KEKB,DTF0503aP_in,HF,,,同じ形の断面を追加
-1584.06534,HF,in,DTF0503aP,f94,,断面 f94,DSF0563fP_out,HF,,,名前を付け替え
-1584.56829,HF,out,DTF0503aP,60x40,,断面 60x40,DSF0634aP_in,HF,f94(160),,名前を付け替え
-1584.56829,HF,in,DSF0634aP,60x40,,断面 60x40,DTF0503aP_out,HF,f94(160),,名前を付け替え
-1585.20224,HF,out,DSF0634aP,60x40,,断面 60x40,DPF1268aP_in,HF,,,補間した形の断面を追加
-1585.3607,HF,in,DPF1268aP,60x40,,断面 60x40,DSF0634aP_out,HF,,,補間した形の断面を追加
+1583.90517,HF,out,DSF0563fP,f94,yes,KEKB,DTF0503aP_in,HF,f94(160),,同じ形の断面を追加
+1584.06534,HF,in,DTF0503aP,f94,,断面 f94,DSF0563fP_out,HF,f94(160),,名前を付け替え
+1584.56829,HF,out,DTF0503aP,60x40,,断面 60x40,DSF0634aP_in,HF,,,名前を付け替え
+1584.56829,HF,in,DSF0634aP,60x40,,断面 60x40,DTF0503aP_out,HF,,,名前を付け替え
+1585.20224,HF,out,DSF0634aP,60x40,,断面 60x40,DPF1268aP_in,HF,60x40(158.6),,補間した形の断面を追加
+1585.3607,HF,in,DPF1268aP,60x40,,断面 60x40,DSF0634aP_out,HF,60x40(158.6),,補間した形の断面を追加
 1586.62871,HF,out,DPF1268aP,60x40,,断面 60x40,DQF1548uP_in,HF,60x40(158.6),,補間した形の断面を追加
 1586.78731,HF,in,DQF1548uP,60x40,,断面 60x40,DPF1268aP_out,HF,60x40(158.6),,補間した形の断面を追加
 1588.33531,HF,out,DQF1548uP,60x40,,断面 60x40,DKF1620aP_in,HF,60x40(158.6),,補間した形の断面を追加
@@ -1173,8 +1227,8 @@
 1594.1005,HF,in,DSFir3907aP,60x40,,断面 60x40,DQF1740uP_out,HF,60x40(158.6),,補間した形の断面を追加
 1598.0075,HF,out,DSFir3907aP,60x40,,断面 60x40,DSF1177aP_in,HF,60x40(158.6),,補間した形の断面を追加
 1598.16639,HF,in,DSF1177aP,60x40,,断面 60x40,DSFir3907aP_out,HF,60x40(158.6),,補間した形の断面を追加
-1599.34484,HF,in,DSF1184aP,60x40,,断面 60x40,DSF1177aP_out,HF,60x40(158.6),,補間した形の断面を追加
-1599.34614,HF,out,DSF1177aP,60x40,,断面 60x40,DSF1184aP_in,HF,60x40(158.6),,補間した形の断面を追加
+1599.34484,HF,in,DSF1184aP,60x40,,断面 60x40,DSF1177aP_out,HF,,,補間した形の断面を追加
+1599.34614,HF,out,DSF1177aP,60x40,,断面 60x40,DSF1184aP_in,HF,,,補間した形の断面を追加
 1600.4608,HF,out,DSF1184aP,60x40,,断面 60x40,DQF1100dP_in,HF,,,補間した形の断面を追加
 1600.4608,HF,in,DQF1100dP,60x40,,断面 60x40,DSF1184aP_out,HF,,,補間した形の断面を追加
 1601.69607,HF,out,DQF1100dP,60x40,,断面 60x40,DSFa0150aP_in,HF,,,補間した形の断面を追加
@@ -1183,50 +1237,54 @@
 1601.77948,HF,in,DSFsbpm0150aP,60x40,,断面 60x40,DSFa0150aP_out,HF,,,同じ形の断面を追加
 1601.90347,HF,out,DSFsbpm0150aP,60x40,,断面 60x40,DSFi5802aP_in,HF,,,同じ形の断面を追加
 1601.90347,HF,in,DSFi5802aP,60x40,,断面 60x40,DSFsbpm0150aP_out,HF,,,同じ形の断面を追加
-1607.45347,HF,out,DSFi5802aP,60x40,,断面 60x40,DSFi0700aP_in,HF,,,補間した形の断面を追加
-1607.73807,HF,in,DSFi0700aP,60x40,,断面 60x40,DSFi5802aP_out,HF,,,補間した形の断面を追加
-1608.43807,HF,out,DSFi0700aP,60x40,,断面 60x40,DSF0634bP_in,HF,60x40(158.6),,補間した形の断面を追加
-1608.43807,HF,in,DSF0634bP,60x40,,断面 60x40,DSFi0700aP_out,HF,60x40(158.6),,補間した形の断面を追加
-1609.07207,HF,out,DSF0634bP,60x40,,断面 60x40,DKF1230aP_in,HF,,,補間した形の断面を追加
-1609.23068,HF,in,DKF1230aP,60x40,,断面 60x40,DSF0634bP_out,HF,,,補間した形の断面を追加
+1607.45347,HF,out,DSFi5802aP,60x40,,断面 60x40,DSFi0700aP_in,HF,60x40(158.6),,補間した形の断面を追加
+1607.73807,HF,in,DSFi0700aP,60x40,,断面 60x40,DSFi5802aP_out,HF,60x40(158.6),,補間した形の断面を追加
+1608.43807,HF,out,DSFi0700aP,60x40,,断面 60x40,DSF0634bP_in,HF,,,補間した形の断面を追加
+1608.43807,HF,in,DSF0634bP,60x40,,断面 60x40,DSFi0700aP_out,HF,,,補間した形の断面を追加
+1609.07207,HF,out,DSF0634bP,60x40,,断面 60x40,DKF1230aP_in,HF,60x40(158.6),,補間した形の断面を追加
+1609.23068,HF,in,DKF1230aP,60x40,,断面 60x40,DSF0634bP_out,HF,60x40(158.6),,補間した形の断面を追加
 1610.46067,HF,out,DKF1230aP,60x40,,断面 60x40,DQF1695uP_in,HF,60x40(158.6),,補間した形の断面を追加
 1610.61931,HF,in,DQF1695uP,60x40,,断面 60x40,DKF1230aP_out,HF,60x40(158.6),,補間した形の断面を追加
 1612.31431,HF,out,DQF1695uP,60x40,,断面 60x40,DKF0634aP_in,HF,60x40(158.6),,補間した形の断面を追加
 1612.47259,HF,in,DKF0634aP,60x40,,断面 60x40,DQF1695uP_out,HF,60x40(158.6),,補間した形の断面を追加
-1613.10664,HF,out,DKF0634aP,60x40,,断面 60x40,DTFi0572aP_in,HF,60x40(158.6),,補間した形の断面を追加
-1613.10692,HF,in,DTFi0572aP,60x40,,断面 60x40,DKF0634aP_out,HF,60x40(158.6),,名前を付け替え
-1613.67892,HF,out,DTFi0572aP,76x48,,断面 76x48,DKF1560aP_in,HF,,,名前を付け替え
-1613.83907,HF,in,DKF1560aP,76x48,yes,KEKB,DTFi0572aP_out,HF,,,同じ形の断面を追加
+1613.10664,HF,out,DKF0634aP,60x40,,断面 60x40,DTFi0572aP_in,HF,,,補間した形の断面を追加
+1613.10692,HF,in,DTFi0572aP,60x40,,断面 60x40,DKF0634aP_out,HF,,,名前を付け替え
+1613.67892,HF,out,DTFi0572aP,76x48,,断面 76x48,DKF1560aP_in,HF,76x48(160),,名前を付け替え
+1613.83907,HF,in,DKF1560aP,76x48,yes,KEKB,DTFi0572aP_out,HF,76x48(160),,同じ形の断面を追加
 1615.39913,HF,out,DKF1560aP,76x48,yes,KEKB,DTA0250aP_in,HF,76x48(160),,同じ形の断面を追加
 1615.55936,HF,in,DTA0250aP,76x48,,断面 76x48,DKF1560aP_out,HF,76x48(160),,名前を付け替え
-1615.80936,MO,out,DTA0250aP,f80,,断面 f80,DTAg0306aP_in,MO,76x48(160),ベローズの型が HF,名前を付け替え
-1615.85061,MO,in,DTAg0306aP,f80,,断面 f80,DTA0250aP_out,MO,76x48(160),ベローズの型が HF,名前を付け替え
+1615.80936,MO,out,DTA0250aP,f80,,断面 f80,GV-D07_L4_in,MO,,,名前を付け替え
+1615.80936,MO,in,GV-D07_L4,f80,,GV の断面 f80,DTA0250aP_out,MO,,,名前を付け替え
+1615.85061,MO,out,GV-D07_L4,f80,,GV の断面 f80,DTAg0306aP_in,MO,,,名前を付け替え
+1615.85061,MO,in,DTAg0306aP,f80,,断面 f80,GV-D07_L4_out,MO,,,名前を付け替え
 1616.15661,MO,out,DTAg0306aP,f90x220_Ar,,断面 f90x220_Ar,DQA1450dP_in,MO,,,名前を付け替え
 1616.21036,MO,in,DQA1450dP,f90x220_Ar,,断面 f90x220_Ar,DTAg0306aP_out,MO,,,同じ形の断面を追加
-1617.66036,MO,out,DQA1450dP,f90x220_Ar,,断面 f90x220_Ar,DBA3650aP_in,MO,,,同じ形の断面を追加
-1617.86117,MO,in,DBA3650aP,f90x220_Ar,,断面 f90x220_Ar,DQA1450dP_out,MO,,,同じ形の断面を追加
-1621.51208,MO,out,DBA3650aP,f90x220_Ar,,断面 f90x220_Ar,DSAc0985aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1621.71227,MO,in,DSAc0985aP,f90x220_Ar,,断面 f90x220_Ar,DBA3650aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1617.66036,MO,out,DQA1450dP,f90x220_Ar,,断面 f90x220_Ar,DBA3650aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1617.86117,MO,in,DBA3650aP,f90x220_Ar,,断面 f90x220_Ar,DQA1450dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1621.51208,MO,out,DBA3650aP,f90x220_Ar,,断面 f90x220_Ar,DSAc0985aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1621.71227,MO,in,DSAc0985aP,f90x220_Ar,,断面 f90x220_Ar,DBA3650aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1622.69727,MO,out,DSAc0985aP,f90x220_Ar,,断面 f90x220_Ar,DQAb1818dP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1622.89695,MO,in,DQAb1818dP,f90x220_Ar,,断面 f90x220_Ar,DSAc0985aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1624.71495,MO,out,DQAb1818dP,f90x220_Ar,,断面 f90x220_Ar,DSA0950bP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1624.91496,MO,in,DSA0950bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1818dP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1624.71495,MO,out,DQAb1818dP,f90x220_Ar,,断面 f90x220_Ar,DSA0950bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1624.91496,MO,in,DSA0950bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1818dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1625.86496,MO,out,DSA0950bP,f90x220_Ar,,断面 f90x220_Ar,DTAi1368aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1626.06488,MO,in,DTAi1368aP,f90x220_Ar,,断面 f90x220_Ar,DSA0950bP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-1627.43288,HF,out,DTAi1368aP,122x50,,断面 122x50,DQA1340uP_in,HF,f90x220_Al-Ar(200),ベローズの型が MO,名前を付け替え
-1627.61288,HF,in,DQA1340uP,122x50,,断面 122x50,DTAi1368aP_out,HF,f90x220_Al-Ar(200),ベローズの型が MO,同じ形の断面を追加
+1627.43288,HF,out,DTAi1368aP,122x50,,断面 122x50,DQA1340uP_in,HF,122x50(180),,名前を付け替え
+1627.61288,HF,in,DQA1340uP,122x50,,断面 122x50,DTAi1368aP_out,HF,122x50(180),,同じ形の断面を追加
 1628.95288,HF,out,DQA1340uP,122x50,,断面 122x50,DSAabt3440aP_in,HF,122x50(180),,同じ形の断面を追加
 1629.13282,HF,in,DSAabt3440aP,122x50,,断面 122x50,DQA1340uP_out,HF,122x50(180),,名前を付け替え
-1632.57282,MO,out,DSAabt3440aP,f90,,断面 f90,DQA2030dP_in,MO,122x50(180),ベローズの型が HF,名前を付け替え
-1632.75282,MO,in,DQA2030dP,f90,,断面 f90,DSAabt3440aP_out,MO,122x50(180),ベローズの型が HF,名前を付け替え
-1634.78282,MO,out,DQA2030dP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_in,MO,f90_Al(180),,名前を付け替え
-1634.98335,MO,in,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA2030dP_out,MO,f90_Al(180),,同じ形の断面を追加
+1632.57282,MO,out,DSAabt3440aP,f90,,断面 f90,DQA2030dP_in,MO,f90_Al(180),,名前を付け替え
+1632.75282,MO,in,DQA2030dP,f90,,断面 f90,DSAabt3440aP_out,MO,f90_Al(180),,名前を付け替え
+1634.78282,MO,out,DQA2030dP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
+1634.98335,MO,in,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA2030dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1637.29135,MO,out,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1637.49074,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1639.48274,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAig2148aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1640.12402,MO,in,DSAig2148aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1642.27202,MO,out,DSAig2148aP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1642.47216,MO,in,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DSAig2148aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1639.48274,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D07_L5_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1639.70338,MO,in,GV-D07_L5,f90x220A,,GV の断面 f90x220A,DQA1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1639.90338,MO,out,GV-D07_L5,f90x220A,,GV の断面 f90x220A,DSAig2148aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1640.12402,MO,in,DSAig2148aP,f90x220_Ar,,断面 f90x220_Ar,GV-D07_L5_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1642.27202,MO,out,DSAig2148aP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1642.47216,MO,in,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DSAig2148aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1644.29816,MO,out,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1644.49776,MO,in,DBA4711aP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1649.20985,MO,out,DBA4711aP,f90x220_Ar,,断面 f90x220_Ar,DQA1424dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1267,18 +1325,18 @@
 1701.19497,MO,in,DSAi1651bP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1702.84597,MO,out,DSAi1651bP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1703.0457,MO,in,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAi1651bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1705.3657,MO,out,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1705.3657,MO,in,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1705.56547,MO,out,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAelecgr2842aP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
-1705.56547,MO,in,DSAelecgr2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1705.3657,MO,out,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1705.3657,MO,in,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1705.56547,MO,out,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAelecgr2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1705.56547,MO,in,DSAelecgr2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1708.40747,MO,out,DSAelecgr2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1708.60761,MO,in,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSAelecgr2842aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1710.92761,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD06H1_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1711.1272,MO,in,PMD06H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1710.92761,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD06H1_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+1711.1272,MO,in,PMD06H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 1712.6272,MO,out,PMD06H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 1712.82728,MO,in,DSAi0608bP,f90x220_Ar,,断面 f90x220_Ar,PMD06H1_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-1713.43528,MO,out,DSAi0608bP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-1713.43528,MO,in,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608bP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+1713.43528,MO,out,DSAi0608bP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1713.43528,MO,in,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1713.63553,MO,out,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1713.63553,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1715.62753,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1299,12 +1357,12 @@
 1736.90445,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1738.89645,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1738.89645,MO,in,DSAi0608aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1738.95414,MO,out,DSAi0608aP,f90x220_Ar,,断面 f90x220_Ar,PMD06H2_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1738.95414,MO,in,PMD06H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1738.95414,MO,out,DSAi0608aP,f90x220_Ar,,断面 f90x220_Ar,PMD06H2_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+1738.95414,MO,in,PMD06H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 1739.09648,MO,out,PMD06H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 1739.09648,MO,in,DSAir2308bP,f90x220_Ar,,断面 f90x220_Ar,PMD06H2_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-1741.40448,MO,out,DSAir2308bP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-1741.60511,MO,in,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308bP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+1741.40448,MO,out,DSAir2308bP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1741.60511,MO,in,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1743.92511,MO,out,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1744.12488,MO,in,DSA2842aP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1746.96688,MO,out,DSA2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1317,10 +1375,12 @@
 1756.44948,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1758.44148,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1758.64237,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1762.70337,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1763.34276,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1765.33476,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1765.5349,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1762.70337,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D07_L6_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1762.92306,MO,in,GV-D07_L6,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1763.12306,MO,out,GV-D07_L6,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1763.34276,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D07_L6_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1765.33476,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1765.5349,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1770.0359,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1770.23604,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1772.22804,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1329,20 +1389,20 @@
 1777.33976,MO,in,DSAi1651bP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1778.99076,MO,out,DSAi1651bP,f90x220_Ar,,断面 f90x220_Ar,DQAz2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1779.19049,MO,in,DQAz2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAi1651bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1781.51049,MO,out,DQAz2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1781.51049,MO,in,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAz2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1781.71027,MO,out,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAelec2842aP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
-1781.71027,MO,in,DSAelec2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1781.51049,MO,out,DQAz2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1781.51049,MO,in,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAz2320uP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1781.71027,MO,out,DSAdum2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAelec2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1781.71027,MO,in,DSAelec2842aP,f90x220_Ar,,断面 f90x220_Ar,DSAdum2842aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1784.55227,MO,out,DSAelec2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1784.75241,MO,in,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSAelec2842aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1787.07241,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD06H3_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1787.272,MO,in,PMD06H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1787.07241,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD06H3_1500aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1787.272,MO,in,PMD06H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1788.772,MO,out,PMD06H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608fP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1788.97208,MO,in,DSAi0608fP,f90x220_Ar,,断面 f90x220_Ar,PMD06H3_1500aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1789.58007,MO,out,DSAi0608fP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1789.58007,MO,in,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608fP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1789.78033,MO,out,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
-1789.78033,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1789.58007,MO,out,DSAi0608fP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1789.58007,MO,in,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608fP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1789.78033,MO,out,DSAir2308eP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1789.78033,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308eP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1791.77233,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1791.97361,MO,in,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1794.56161,MO,out,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1359,14 +1419,14 @@
 1810.2611,MO,in,DSAi2588aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1826dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1812.8491,MO,out,DSAi2588aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1813.04924,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1815.04124,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608eP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1815.04124,MO,in,DSAi0608eP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1815.04124,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608eP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+1815.04124,MO,in,DSAi0608eP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1815.09893,MO,out,DSAi0608eP,f90x220_Ar,,断面 f90x220_Ar,PMD06H4_1500aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
 1815.09893,MO,in,PMD06H4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0608eP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1815.24127,MO,out,PMD06H4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308fP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1815.24127,MO,in,DSAir2308fP,f90x220_Ar,,断面 f90x220_Ar,PMD06H4_1500aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-1817.54927,MO,out,DSAir2308fP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
-1817.7499,MO,in,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308fP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1815.24127,MO,out,PMD06H4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308fP_in,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1815.24127,MO,in,DSAir2308fP,f90x220_Ar,,断面 f90x220_Ar,PMD06H4_1500aP_out,MO,(f90x220_Al-Ar(200)),,同じ形の断面を追加
+1817.54927,MO,out,DSAir2308fP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1817.7499,MO,in,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1820.0699,MO,out,DQA2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2842aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1820.26968,MO,in,DSA2842aP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1823.11168,MO,out,DSA2842aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1379,10 +1439,12 @@
 1832.59428,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1834.58628,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1834.78716,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1838.84816,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1839.48755,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1841.47955,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-1841.6797,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1838.84816,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D06_L1_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1839.06786,MO,in,GV-D06_L1,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1839.26786,MO,out,GV-D06_L1,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1839.48755,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D06_L1_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+1841.47955,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1841.6797,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1846.1807,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1846.38084,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1848.37284,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1399,12 +1461,12 @@
 1863.13287,MO,in,DSA2607aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1865.73987,MO,out,DSA2607aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1865.93901,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSA2607aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1867.93101,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSA1187aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-1868.1903,MO,in,DSA1187aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1867.93101,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSA1187aP_in,MO,,,同じ形の断面を追加
+1868.1903,MO,in,DSA1187aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_out,MO,,,同じ形の断面を追加
 1869.3773,MO,out,DSA1187aP,f90x220_Ar,,断面 f90x220_Ar,PMD06V1_1500aP_in,MO,,,同じ形の断面を追加
 1869.57729,MO,in,PMD06V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSA1187aP_out,MO,,,同じ形の断面を追加
-1871.0778,MO,out,PMD06V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2887aP_in,MO,,,同じ形の断面を追加
-1871.0778,MO,in,DSAidum2887aP,f90x220_Ar,,断面 f90x220_Ar,PMD06V1_1500aP_out,MO,,,同じ形の断面を追加
+1871.0778,MO,out,PMD06V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2887aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+1871.0778,MO,in,DSAidum2887aP,f90x220_Ar,,断面 f90x220_Ar,PMD06V1_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1871.21844,MO,out,DSAidum2887aP,f90x220_Ar,,断面 f90x220_Ar,DQA1691uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1871.21844,MO,in,DQA1691uP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2887aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 1872.90944,MO,out,DQA1691uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1499,10 +1561,12 @@
 1999.81716,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2001.80916,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2002.01004,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2006.07104,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2006.71043,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2008.70243,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2008.90258,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2006.07104,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D05_L1_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2006.29074,MO,in,GV-D05_L1,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2006.49074,MO,out,GV-D05_L1,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2006.71043,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D05_L1_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2008.70243,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2008.90258,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2013.40358,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2013.60372,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2015.59572,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1589,10 +1653,12 @@
 2132.56171,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2134.55371,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2134.75449,MO,in,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2136.62249,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2137.26312,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir1868aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2139.58312,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2139.78291,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2136.62249,MO,out,DSAir1868aP,f90x220_Ar,,断面 f90x220_Ar,GV-D05_L2_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2136.84281,MO,in,GV-D05_L2,f90x220A,,GV の断面 f90x220A,DSAir1868aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2137.04281,MO,out,GV-D05_L2,f90x220A,,GV の断面 f90x220A,DQAg2320uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2137.26312,MO,in,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,GV-D05_L2_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2139.58312,MO,out,DQAg2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2139.78291,MO,in,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAg2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2142.50691,MO,out,DSA2724aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1826dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2142.70704,MO,in,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSA2724aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2144.53304,MO,out,DQAs1826dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2390aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1621,70 +1687,80 @@
 2169.47626,MO,in,DSAi2955aP,f90x220_Ar,,断面 f90x220_Ar,DSAi2592aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2172.43126,MO,out,DSAi2955aP,f90x220_Ar,,断面 f90x220_Ar,DTOg1860aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2172.63162,MO,in,DTOg1860aP,f90x220_Ar,,断面 f90x220_Ar,DSAi2955aP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-2174.49162,HF,out,DTOg1860aP,f150,,断面 f150,DSOhom0280aP_in,HF,f90x220_Al-Ar(200),ベローズの型が MO,名前を付け替え
-2174.69162,HF,in,DSOhom0280aP,f150,yes,KEKB,DTOg1860aP_out,HF,f90x220_Al-Ar(200),ベローズの型が MO,同じ形の断面を追加
+2174.49162,HF,out,DTOg1860aP,f150,,断面 f150,DSOhom0280aP_in,HF,f150(200),,名前を付け替え
+2174.69162,HF,in,DSOhom0280aP,f150,yes,KEKB,DTOg1860aP_out,HF,f150(200),,同じ形の断面を追加
 2174.97162,HF,out,DSOhom0280aP,f150,yes,KEKB,DSOrf0800aP_in,HF,f150(200),,同じ形の断面を追加
 2175.17162,HF,in,DSOrf0800aP,f150,,断面 f150,DSOhom0280aP_out,HF,f150(200),,同じ形の断面を追加
-2175.97162,HF,out,DSOrf0800aP,f150,,断面 f150,DQR2916dP_in,HF,f150(200),,同じ形の断面を追加
-2176.28162,HF,in,DQR2916dP,f150,,断面 f150,DSOrf0800aP_out,HF,f150(200),,同じ形の断面を追加
+2175.97162,HF,out,DSOrf0800aP,f150,,断面 f150,GV-D05_L3_in,HF,,,同じ形の断面を追加
+2176.07162,HF,in,GV-D05_L3,D05_L3(110),,GV の断面が書かれていない。向かいの端から,DSOrf0800aP_out,HF,,,同じ形の断面を追加
+2176.18162,HF,out,GV-D05_L3,D05_L3(110),,GV の断面が書かれていない。向かいの端から,DQR2916dP_in,HF,f150(200),,同じ形の断面を追加
+2176.28162,HF,in,DQR2916dP,f150,,断面 f150,GV-D05_L3_out,HF,f150(200),,同じ形の断面を追加
 2179.19762,HF,out,DQR2916dP,f150,,断面 f150,DARES2600bP_in,HF,f150(200),,補間した形の断面を追加
 2179.39757,HF,in,DARES2600bP,f150,yes,KEKB,DQR2916dP_out,HF,f150(200),,補間した形の断面を追加
 2181.99757,HF,out,DARES2600bP,f150,yes,KEKB,DARES3000bP_in,HF,f150(200),,同じ形の断面を追加
 2182.19752,HF,in,DARES3000bP,f150,yes,KEKB,DARES2600bP_out,HF,f150(200),,同じ形の断面を追加
-2185.19752,HF,out,DARES3000bP,f150,yes,KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
-2185.70742,HF,in,DQR2916dP,f150,,断面 f150,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
+2185.19752,HF,out,DARES3000bP,f150,yes,KEKB,GV(RF)@2185.5_in,HF,f150(200),,補間した形の断面を追加
+2185.39747,HF,in,GV(RF)@2185.5,f150,yes,GV設置日 KEKB,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
+2185.50747,HF,out,GV(RF)@2185.5,f150,yes,GV設置日 KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
+2185.70742,HF,in,DQR2916dP,f150,,断面 f150,GV(RF)@2185.5_out,HF,f150(200),,補間した形の断面を追加
 2188.62342,HF,out,DQR2916dP,f150,,断面 f150,DARES2600bP_in,HF,f150(200),,補間した形の断面を追加
 2188.82337,HF,in,DARES2600bP,f150,yes,KEKB,DQR2916dP_out,HF,f150(200),,補間した形の断面を追加
 2191.42337,HF,out,DARES2600bP,f150,yes,KEKB,DARES3000bP_in,HF,f150(200),,同じ形の断面を追加
 2191.62332,HF,in,DARES3000bP,f150,yes,KEKB,DARES2600bP_out,HF,f150(200),,同じ形の断面を追加
-2194.62332,HF,out,DARES3000bP,f150,yes,KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
-2195.13322,HF,in,DQR2916dP,f150,,断面 f150,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
+2194.62332,HF,out,DARES3000bP,f150,yes,KEKB,GV(RF)@2194.9_in,HF,f150(200),,補間した形の断面を追加
+2194.82327,HF,in,GV(RF)@2194.9,f150,yes,GV設置日 KEKB,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
+2194.93327,HF,out,GV(RF)@2194.9,f150,yes,GV設置日 KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
+2195.13322,HF,in,DQR2916dP,f150,,断面 f150,GV(RF)@2194.9_out,HF,f150(200),,補間した形の断面を追加
 2198.04922,HF,out,DQR2916dP,f150,,断面 f150,DARES2600bP_in,HF,f150(200),,補間した形の断面を追加
 2198.24917,HF,in,DARES2600bP,f150,yes,KEKB,DQR2916dP_out,HF,f150(200),,補間した形の断面を追加
 2200.84917,HF,out,DARES2600bP,f150,yes,KEKB,DARES3000bP_in,HF,f150(200),,同じ形の断面を追加
 2201.04912,HF,in,DARES3000bP,f150,yes,KEKB,DARES2600bP_out,HF,f150(200),,同じ形の断面を追加
-2204.04912,HF,out,DARES3000bP,f150,yes,KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
-2204.55902,HF,in,DQR2916dP,f150,,断面 f150,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
-2207.47502,HF,out,DQR2916dP,f150,,断面 f150,DSOrfp0800aP_in,HF,f150(200),,同じ形の断面を追加
-2207.78502,HF,in,DSOrfp0800aP,f150,,断面 f150,DQR2916dP_out,HF,f150(200),,同じ形の断面を追加
-2208.58502,HF,out,DSOrfp0800aP,f150,,断面 f150,DSOhom0280bP_in,HF,,,同じ形の断面を追加
-2208.78502,HF,in,DSOhom0280bP,f150,yes,KEKB,DSOrfp0800aP_out,HF,,,同じ形の断面を追加
+2204.04912,HF,out,DARES3000bP,f150,yes,KEKB,GV(RF)@2204.3_in,HF,f150(200),,補間した形の断面を追加
+2204.24907,HF,in,GV(RF)@2204.3,f150,yes,GV設置日 KEKB,DARES3000bP_out,HF,f150(200),,補間した形の断面を追加
+2204.35907,HF,out,GV(RF)@2204.3,f150,yes,GV設置日 KEKB,DQR2916dP_in,HF,f150(200),,補間した形の断面を追加
+2204.55902,HF,in,DQR2916dP,f150,,断面 f150,GV(RF)@2204.3_out,HF,f150(200),,補間した形の断面を追加
+2207.47502,HF,out,DQR2916dP,f150,,断面 f150,GV-D05_L4_in,HF,f150(200),,同じ形の断面を追加
+2207.57502,HF,in,GV-D05_L4,D05_L4(110)(New) Reuse,,GV の断面が書かれていない。向かいの端から,DQR2916dP_out,HF,f150(200),,同じ形の断面を追加
+2207.68502,HF,out,GV-D05_L4,D05_L4(110)(New) Reuse,,GV の断面が書かれていない。向かいの端から,DSOrfp0800aP_in,HF,,,同じ形の断面を追加
+2207.78502,HF,in,DSOrfp0800aP,f150,,断面 f150,GV-D05_L4_out,HF,,,同じ形の断面を追加
+2208.58502,HF,out,DSOrfp0800aP,f150,,断面 f150,DSOhom0280bP_in,HF,f150(200),,同じ形の断面を追加
+2208.78502,HF,in,DSOhom0280bP,f150,yes,KEKB,DSOrfp0800aP_out,HF,f150(200),,同じ形の断面を追加
 2209.06502,HF,out,DSOhom0280bP,f150,yes,KEKB,DTOg1450nP_in,HF,f150(200),,名前を付け替え
 2209.06502,HF,in,DTOg1450nP,f150,,断面 f150,DSOhom0280bP_out,HF,f150(200),,名前を付け替え
-2210.89526,MO,out,DTOg1450nP,f90,,断面 f90,DSAip1002nP_in,MO,f150(200),ベローズの型が HF,名前を付け替え
-2210.89526,MO,in,DSAip1002nP,f90,,断面 f90,DTOg1450nP_out,MO,f150(200),ベローズの型が HF,名前を付け替え
+2210.89526,MO,out,DTOg1450nP,f90,,断面 f90,DSAip1002nP_in,MO,,,名前を付け替え
+2210.89526,MO,in,DSAip1002nP,f90,,断面 f90,DTOg1450nP_out,MO,,,名前を付け替え
 2211.89726,MO,out,DSAip1002nP,f90,,断面 f90,DQX2220dP_in,MO,,,同じ形の断面を追加
 2212.02702,MO,in,DQX2220dP,f90,,断面 f90,DSAip1002nP_out,MO,,,名前を付け替え
-2214.34702,MO,out,DQX2220dP,f90x220_Ar,,断面 f90x220_Ar,DSAia2588nP_in,MO,,,名前を付け替え
-2214.49877,MO,in,DSAia2588nP,f90x220_Ar,,断面 f90x220_Ar,DQX2220dP_out,MO,,,同じ形の断面を追加
+2214.34702,MO,out,DQX2220dP,f90x220_Ar,,断面 f90x220_Ar,DSAia2588nP_in,MO,f90x220_Cu-St(200),,名前を付け替え
+2214.49877,MO,in,DSAia2588nP,f90x220_Ar,,断面 f90x220_Ar,DQX2220dP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 2217.08677,MO,out,DSAia2588nP,f90x220_Ar,,断面 f90x220_Ar,DSAa2842nP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 2217.28677,MO,in,DSAa2842nP,f90x220_Ar,,断面 f90x220_Ar,DSAia2588nP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 2220.12877,MO,out,DSAa2842nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
 2220.32877,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAa2842nP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-2222.32077,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAc2842nP_in,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-2222.52077,MO,in,DSAc2842nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Cu-St(200),,同じ形の断面を追加
-2225.36277,MO,out,DSAc2842nP,f90x220_Ar,,断面 f90x220_Ar,DSAia0608nP_in,MO,,,同じ形の断面を追加
-2225.36277,MO,in,DSAia0608nP,f90x220_Ar,,断面 f90x220_Ar,DSAc2842nP_out,MO,,,同じ形の断面を追加
+2222.32077,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAc2842nP_in,MO,,,同じ形の断面を追加
+2222.52077,MO,in,DSAc2842nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,,,同じ形の断面を追加
+2225.36277,MO,out,DSAc2842nP,f90x220_Ar,,断面 f90x220_Ar,DSAia0608nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2225.36277,MO,in,DSAia0608nP,f90x220_Ar,,断面 f90x220_Ar,DSAc2842nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2226.17102,MO,out,DSAia0608nP,f90x220_Ar,,断面 f90x220_Ar,DSWb3670nP_in,MO,f90x220_Cu-Wi(200),,名前を付け替え
 2226.17102,MO,in,DSWb3670nP,f90x220_St,,断面 f90x220_St,DSAia0608nP_out,MO,f90x220_Cu-Wi(200),,名前を付け替え
-2229.84102,MO,out,DSWb3670nP,f90x220_St,,断面 f90x220_St,DSWa3670nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2230.04102,MO,in,DSWa3670nP,f90x220_St,,断面 f90x220_St,DSWb3670nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2229.84102,MO,out,DSWb3670nP,f90x220_St,,断面 f90x220_St,DSWa3670nP_in,MO,,,同じ形の断面を追加
+2230.04102,MO,in,DSWa3670nP,f90x220_St,,断面 f90x220_St,DSWb3670nP_out,MO,,,同じ形の断面を追加
 2233.71102,MO,out,DSWa3670nP,f90x220_St,,断面 f90x220_St,DSAi0800nP_in,MO,,,名前を付け替え
 2233.91102,MO,in,DSAi0800nP,f90x220_Ar,,断面 f90x220_Ar,DSWa3670nP_out,MO,,,名前を付け替え
-2234.71102,MO,out,DSAi0800nP,f90x220_Ar,,断面 f90x220_Ar,DQA1424dP_in,MO,,,同じ形の断面を追加
-2234.91102,MO,in,DQA1424dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0800nP_out,MO,,,同じ形の断面を追加
+2234.71102,MO,out,DSAi0800nP,f90x220_Ar,,断面 f90x220_Ar,DQA1424dP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2234.91102,MO,in,DQA1424dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0800nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2236.33502,MO,out,DQA1424dP,f90x220_Ar,,断面 f90x220_Ar,PMNLCV1_0800nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2236.53552,MO,in,PMNLCV1_0800nP,f90x220_Ar,,断面 f90x220_Ar,DQA1424dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2237.33552,MO,out,PMNLCV1_0800nP,f90x220_Ar,,断面 f90x220_Ar,DSWc3670nP_in,MO,f90x220_Cu-Wi(200),,名前を付け替え
 2237.53602,MO,in,DSWc3670nP,f90x220_St,,断面 f90x220_St,PMNLCV1_0800nP_out,MO,f90x220_Cu-Wi(200),,名前を付け替え
-2241.20602,MO,out,DSWc3670nP,f90x220_St,,断面 f90x220_St,DSWd3670nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2241.40577,MO,in,DSWd3670nP,f90x220_St,,断面 f90x220_St,DSWc3670nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2241.20602,MO,out,DSWc3670nP,f90x220_St,,断面 f90x220_St,DSWd3670nP_in,MO,,,同じ形の断面を追加
+2241.40577,MO,in,DSWd3670nP,f90x220_St,,断面 f90x220_St,DSWc3670nP_out,MO,,,同じ形の断面を追加
 2245.07577,MO,out,DSWd3670nP,f90x220_St,,断面 f90x220_St,DSAib0608nP_in,MO,,,名前を付け替え
 2245.07577,MO,in,DSAib0608nP,f90x220_Ar,,断面 f90x220_Ar,DSWd3670nP_out,MO,,,名前を付け替え
 2245.88377,MO,out,DSAib0608nP,f90x220_Ar,,断面 f90x220_Ar,DSAd2842nP_in,MO,,,同じ形の断面を追加
 2245.88377,MO,in,DSAd2842nP,f90x220_Ar,,断面 f90x220_Ar,DSAib0608nP_out,MO,,,同じ形の断面を追加
-2248.72577,MO,out,DSAd2842nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,,,補間した形の断面を追加
-2248.92602,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAd2842nP_out,MO,,,同じ形の断面を追加
+2248.72577,MO,out,DSAd2842nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Cu-Wi(200),,補間した形の断面を追加
+2248.92602,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAd2842nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2250.91802,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAib2588nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2250.99176,MO,in,DSAib2588nP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2253.83376,MO,out,DSAib2588nP,f90x220_Ar,,断面 f90x220_Ar,DSAb2842nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -1695,10 +1771,12 @@
 2259.51256,MO,in,DSAi0888nP,f90x220_Ar,,断面 f90x220_Ar,DQX2320uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2260.31256,MO,out,DSAi0888nP,f90x220_Ar,,断面 f90x220_Ar,DSAci1200nP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2260.36698,MO,in,DSAci1200nP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888nP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2261.86698,MO,out,DSAci1200nP,f90x220_Ar,,断面 f90x220_Ar,DQWg1266dP_in,MO,f90x220_Cu-Wi(200),,名前を付け替え
-2262.17582,MO,in,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSAci1200nP_out,MO,f90x220_Cu-Wi(200),,名前を付け替え
-2263.44182,MO,out,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,,,同じ形の断面を追加
-2263.64182,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWg1266dP_out,MO,,,同じ形の断面を追加
+2261.86698,MO,out,DSAci1200nP,f90x220_Ar,,断面 f90x220_Ar,GV-D04_L1_in,MO,f90x220_Cu-Wi-GV(220),,名前を付け替え
+2261.9214,MO,in,GV-D04_L1,f90x220,,GV の断面 f90x220,DSAci1200nP_out,MO,f90x220_Cu-Wi-GV(220),,補間した形の断面を追加
+2262.1214,MO,out,GV-D04_L1,f90x220,,GV の断面 f90x220,DQWg1266dP_in,MO,,,補間した形の断面を追加
+2262.17582,MO,in,DQWg1266dP,f90x220_St,,断面 f90x220_St,GV-D04_L1_out,MO,,,名前を付け替え
+2263.44182,MO,out,DQWg1266dP,f90x220_St,,断面 f90x220_St,DSW3670bP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2263.64182,MO,in,DSW3670bP,f90x220_St,,断面 f90x220_St,DQWg1266dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2267.31182,MO,out,DSW3670bP,f90x220_St,,断面 f90x220_St,DSW3670fP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2267.51162,MO,in,DSW3670fP,f90x220_St,,断面 f90x220_St,DSW3670bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2271.18162,MO,out,DSW3670fP,f90x220_St,,断面 f90x220_St,DQWi1486dP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -1747,10 +1825,12 @@
 2337.36222,MO,in,DQWi2147dP,f90x220_St,,断面 f90x220_St,DSW3670fP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2339.50922,MO,out,DQWi2147dP,f90x220_St,,断面 f90x220_St,DSW4184aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2339.70839,MO,in,DSW4184aP,f90x220_St,,断面 f90x220_St,DQWi2147dP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2343.89239,MO,out,DSW4184aP,f90x220_St,,断面 f90x220_St,DQWig2010uP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2344.31248,MO,in,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW4184aP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2346.32248,MO,out,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW3884bP_in,MO,,,同じ形の断面を追加
-2346.52209,MO,in,DSW3884bP,f90x220_St,,断面 f90x220_St,DQWig2010uP_out,MO,,,同じ形の断面を追加
+2343.89239,MO,out,DSW4184aP,f90x220_St,,断面 f90x220_St,GV-D04_L2_in,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+2344.00243,MO,in,GV-D04_L2,f90x220,,GV の断面 f90x220,DSW4184aP_out,MO,f90x220_Cu-Wi-GV(220),,同じ形の断面を追加
+2344.20243,MO,out,GV-D04_L2,f90x220,,GV の断面 f90x220,DQWig2010uP_in,MO,,,同じ形の断面を追加
+2344.31248,MO,in,DQWig2010uP,f90x220_St,,断面 f90x220_St,GV-D04_L2_out,MO,,,同じ形の断面を追加
+2346.32248,MO,out,DQWig2010uP,f90x220_St,,断面 f90x220_St,DSW3884bP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2346.52209,MO,in,DSW3884bP,f90x220_St,,断面 f90x220_St,DQWig2010uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2350.40609,MO,out,DSW3884bP,f90x220_St,,断面 f90x220_St,DSWir3884aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2350.60609,MO,in,DSWir3884aP,f90x220_St,,断面 f90x220_St,DSW3884bP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2354.49009,MO,out,DSWir3884aP,f90x220_St,,断面 f90x220_St,DSW3884aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
@@ -1765,8 +1845,8 @@
 2365.51092,MO,in,DSW2555aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2368.06592,MO,out,DSW2555aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
 2368.26591,MO,in,DQWi1758uP,f90x220_St,,断面 f90x220_St,DSW2555aP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2370.02391,MO,out,DQWi1758uP,f90x220_St,,断面 f90x220_St,DBW2172aP_in,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
-2370.22452,MO,in,DBW2172aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Wi(200),,同じ形の断面を追加
+2370.02391,MO,out,DQWi1758uP,f90x220_St,,断面 f90x220_St,DBW2172aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2370.22452,MO,in,DBW2172aP,f90x220_St,,断面 f90x220_St,DQWi1758uP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2372.3968,MO,out,DBW2172aP,f90x220_St,,断面 f90x220_St,DSW1525aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2372.59743,MO,in,DSW1525aP,f90x220_St,,断面 f90x220_St,DBW2172aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2374.12243,MO,out,DSW1525aP,f90x220_St,,断面 f90x220_St,DBW1800aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
@@ -1775,16 +1855,18 @@
 2376.32214,MO,in,DQW1500dP,f90x220_St,,断面 f90x220_St,DBW1800aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2377.82214,MO,out,DQW1500dP,f90x220_St,,断面 f90x220_St,DSWir2390aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2378.02194,MO,in,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQW1500dP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2380.41194,MO,out,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQAb1826uP_in,MO,f90x220_Cu-Ar(200),,名前を付け替え
-2380.61208,MO,in,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSWir2390aP_out,MO,f90x220_Cu-Ar(200),,名前を付け替え
-2382.43808,MO,out,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-2382.63787,MO,in,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1826uP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+2380.41194,MO,out,DSWir2390aP,f90x220_St,,断面 f90x220_St,DQAb1826uP_in,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+2380.61208,MO,in,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSWir2390aP_out,MO,f90x220_Al_Cu-Ar(200),,名前を付け替え
+2382.43808,MO,out,DQAb1826uP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2382.63787,MO,in,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAb1826uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2385.36187,MO,out,DSA2724bP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2385.56201,MO,in,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSA2724bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2387.88201,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2388.52179,MO,in,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2390.38979,MO,out,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2390.58918,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2387.88201,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,GV-D04_L3_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2388.1019,MO,in,GV-D04_L3,f90x220A,,GV の断面 f90x220A,DQAs2320dP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2388.3019,MO,out,GV-D04_L3,f90x220A,,GV の断面 f90x220A,DSAirg1868bP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2388.52179,MO,in,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,GV-D04_L3_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2390.38979,MO,out,DSAirg1868bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2390.58918,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAirg1868bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2392.58118,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2392.78246,MO,in,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2395.37046,MO,out,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1869,10 +1951,12 @@
 2509.54793,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2511.53993,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2511.74081,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2515.80181,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2516.4412,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2518.4332,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2518.63335,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2515.80181,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D04_L4_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2516.02151,MO,in,GV-D04_L4,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2516.2215,MO,out,GV-D04_L4,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2516.4412,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D04_L4_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2518.4332,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2518.63335,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2523.13435,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2523.33449,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2525.32649,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1889,12 +1973,12 @@
 2540.37138,MO,in,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2542.67938,MO,out,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2542.87877,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2544.87077,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2545.07219,MO,in,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2544.87077,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2545.07219,MO,in,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2545.96019,MO,out,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,PMD03V4_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2546.22005,MO,in,PMD03V4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2547.72055,MO,out,PMD03V4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2547.72055,MO,in,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V4_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2547.72055,MO,out,PMD03V4_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2547.72055,MO,in,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V4_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2547.86019,MO,out,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2547.86019,MO,in,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2549.68619,MO,out,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1941,12 +2025,12 @@
 2610.90389,MO,in,DSAir2558aP,f90x220_Ar,,断面 f90x220_Ar,DQA2320uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2613.46189,MO,out,DSAir2558aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2613.71103,MO,in,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,DSAir2558aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2616.03103,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD03H1_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2616.23137,MO,in,PMD03H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2616.03103,MO,out,DQAs2320dP,f90x220_Ar,,断面 f90x220_Ar,PMD03H1_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2616.23137,MO,in,PMD03H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320dP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2617.73188,MO,out,PMD03H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2617.93145,MO,in,DSAi0907bP,f90x220_Ar,,断面 f90x220_Ar,PMD03H1_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2618.83845,MO,out,DSAi0907bP,f90x220_Ar,,断面 f90x220_Ar,DSA2607cP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2618.83845,MO,in,DSA2607cP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907bP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2618.83845,MO,out,DSAi0907bP,f90x220_Ar,,断面 f90x220_Ar,DSA2607cP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2618.83845,MO,in,DSA2607cP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2619.03671,MO,out,DSA2607cP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2619.03671,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSA2607cP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2621.02871,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2887aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -1973,12 +2057,12 @@
 2654.12549,MO,in,DSAi2887bP,f90x220_Ar,,断面 f90x220_Ar,DQA1691dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2657.01249,MO,out,DSAi2887bP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2657.21263,MO,in,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi2887bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2659.20463,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2659.20463,MO,in,DSAi0907aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2659.20463,MO,out,DQA1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2659.20463,MO,in,DSAi0907aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992dP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2659.2795,MO,out,DSAi0907aP,f90x220_Ar,,断面 f90x220_Ar,PMD03H2_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2659.2795,MO,in,PMD03H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0907aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2659.40332,MO,out,PMD03H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSA2607bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2659.40332,MO,in,DSA2607bP,f90x220_Ar,,断面 f90x220_Ar,PMD03H2_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2659.40332,MO,out,PMD03H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSA2607bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2659.40332,MO,in,DSA2607bP,f90x220_Ar,,断面 f90x220_Ar,PMD03H2_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2662.01032,MO,out,DSA2607bP,f90x220_Ar,,断面 f90x220_Ar,DQAs2320uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2662.21105,MO,in,DQAs2320uP,f90x220_Ar,,断面 f90x220_Ar,DSA2607bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2664.53105,MO,out,DQAs2320uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2558aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2013,12 +2097,12 @@
 2707.59426,MO,in,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQX2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2709.90226,MO,out,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2710.10165,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2712.09365,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2712.29507,MO,in,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2712.09365,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2712.29507,MO,in,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2713.18307,MO,out,DSAi0888aP,f90x220_Ar,,断面 f90x220_Ar,PMD03V1_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2713.38307,MO,in,PMD03V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi0888aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2714.88307,MO,out,PMD03V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2714.88307,MO,in,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V1_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2714.88307,MO,out,PMD03V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2714.88307,MO,in,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V1_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2715.08307,MO,out,DSAidum2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2715.08307,MO,in,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DSAidum2588bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2716.90907,MO,out,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2049,10 +2133,12 @@
 2752.9156,MO,in,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2754.9076,MO,out,DQAn1992dP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2755.10849,MO,in,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAn1992dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2759.16949,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2759.80888,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4061aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2761.80088,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2762.00102,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2759.16949,MO,out,DSAi4061aP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L1_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2759.38918,MO,in,GV-D02_L1,f90x220A,,GV の断面 f90x220A,DSAi4061aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2759.58918,MO,out,GV-D02_L1,f90x220A,,GV の断面 f90x220A,DQAg1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2759.80888,MO,in,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L1_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2761.80088,MO,out,DQAg1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2762.00102,MO,in,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAg1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2766.50202,MO,out,DSAi4501aP,f90x220_Ar,,断面 f90x220_Ar,DQAs1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2766.70216,MO,in,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAi4501aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2768.69416,MO,out,DQAs1992uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2069,12 +2155,12 @@
 2783.73906,MO,in,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQX2320dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2786.04706,MO,out,DSAir2308aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2786.24645,MO,in,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAir2308aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2788.23845,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAidum0888aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2788.23845,MO,in,DSAidum0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2788.23845,MO,out,DQA1992uP,f90x220_Ar,,断面 f90x220_Ar,DSAidum0888aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2788.23845,MO,in,DSAidum0888aP,f90x220_Ar,,断面 f90x220_Ar,DQA1992uP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2788.3133,MO,out,DSAidum0888aP,f90x220_Ar,,断面 f90x220_Ar,PMD03V2_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
 2788.3133,MO,in,PMD03V2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAidum0888aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2788.43973,MO,out,PMD03V2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2788.43973,MO,in,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V2_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2788.43973,MO,out,PMD03V2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2788.43973,MO,in,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,PMD03V2_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2791.02773,MO,out,DSAi2588bP,f90x220_Ar,,断面 f90x220_Ar,DQA1826uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2791.22787,MO,in,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DSAi2588bP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2793.05387,MO,out,DQA1826uP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2117,24 +2203,26 @@
 2849.95113,MO,in,DSA0950aP,f90x220_Ar,,断面 f90x220_Ar,DBA4711aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2850.90113,MO,out,DSA0950aP,f90x220_Ar,,断面 f90x220_Ar,DQX2820uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2851.10115,MO,in,DQX2820uP,f90x220_Ar,,断面 f90x220_Ar,DSA0950aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2853.92115,MO,out,DQX2820uP,f90x220_Ar,,断面 f90x220_Ar,DSTig2373aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2854.56146,MO,in,DSTig2373aP,f90x220_Ar,,断面 f90x220_Ar,DQX2820uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2856.93446,MO,out,DSTig2373aP,f90x220_Ar,,断面 f90x220_Ar,DQT1992uP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
-2857.13463,MO,in,DQT1992uP,f90x220_Ar,,断面 f90x220_Ar,DSTig2373aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2853.92115,MO,out,DQX2820uP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L2_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2854.14131,MO,in,GV-D02_L2,f90x220A,,GV の断面 f90x220A,DQX2820uP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2854.3413,MO,out,GV-D02_L2,f90x220A,,GV の断面 f90x220A,DSTig2373aP_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2854.56146,MO,in,DSTig2373aP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L2_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2856.93446,MO,out,DSTig2373aP,f90x220_Ar,,断面 f90x220_Ar,DQT1992uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2857.13463,MO,in,DQT1992uP,f90x220_Ar,,断面 f90x220_Ar,DSTig2373aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2859.12663,MO,out,DQT1992uP,f90x220_Ar,,断面 f90x220_Ar,DST2957aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2859.32645,MO,in,DST2957aP,f90x220_Ar,,断面 f90x220_Ar,DQT1992uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2862.28345,MO,out,DST2957aP,f90x220_Ar,,断面 f90x220_Ar,DSTir3396aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2862.4827,MO,in,DSTir3396aP,f90x220_Ar,,断面 f90x220_Ar,DST2957aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2865.8787,MO,out,DSTir3396aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2866.0787,MO,in,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DSTir3396aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2866.6787,MO,out,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-2866.6787,MO,in,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
-2868.4207,MO,out,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTi3396aP_in,MO,,,同じ形の断面を追加
-2868.62068,MO,in,DSTi3396aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_out,MO,,,同じ形の断面を追加
-2872.01668,MO,out,DSTi3396aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H1_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2872.21761,MO,in,PMD02H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTi3396aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2873.71761,MO,out,PMD02H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DST1500fP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2873.71761,MO,in,DST1500fP,f90x220_Ar,,断面 f90x220_Ar,PMD02H1_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2865.8787,MO,out,DSTir3396aP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_in,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+2866.0787,MO,in,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DSTir3396aP_out,MO,f90x220_Al_Cu-Ar(200),,同じ形の断面を追加
+2866.6787,MO,out,DSTs0600aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_in,MO,,,同じ形の断面を追加
+2866.6787,MO,in,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTs0600aP_out,MO,,,同じ形の断面を追加
+2868.4207,MO,out,DQT1742uP,f90x220_Ar,,断面 f90x220_Ar,DSTi3396aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2868.62068,MO,in,DSTi3396aP,f90x220_Ar,,断面 f90x220_Ar,DQT1742uP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2872.01668,MO,out,DSTi3396aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H1_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2872.21761,MO,in,PMD02H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTi3396aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2873.71761,MO,out,PMD02H1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DST1500fP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2873.71761,MO,in,DST1500fP,f90x220_Ar,,断面 f90x220_Ar,PMD02H1_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2873.9163,MO,out,DST1500fP,f90x220_Ar,,断面 f90x220_Ar,DBT4445aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2873.9163,MO,in,DBT4445aP,f90x220_Ar,,断面 f90x220_Ar,DST1500fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2878.36177,MO,out,DBT4445aP,f90x220_Ar,,断面 f90x220_Ar,DQT1005uP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2151,10 +2239,10 @@
 2890.26861,MO,in,DQT2100dP,f90x220_Ar,,断面 f90x220_Ar,DSTir1184aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2892.36861,MO,out,DQT2100dP,f90x220_Ar,,断面 f90x220_Ar,DSTi2386aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2892.56852,MO,in,DSTi2386aP,f90x220_Ar,,断面 f90x220_Ar,DQT2100dP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2894.95452,MO,out,DSTi2386aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H2_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2895.15493,MO,in,PMD02H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTi2386aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2896.65493,MO,out,PMD02H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DST1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
-2896.65493,MO,in,DST1500aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H2_1500aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2894.95452,MO,out,DSTi2386aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H2_1500aP_in,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2895.15493,MO,in,PMD02H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTi2386aP_out,MO,(f90x220_Al_Cu-Ar(200)),,同じ形の断面を追加
+2896.65493,MO,out,PMD02H2_1500aP,f90x220_Ar,,断面 f90x220_Ar,DST1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2896.65493,MO,in,DST1500aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H2_1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2896.85467,MO,out,DST1500aP,f90x220_Ar,,断面 f90x220_Ar,DBT1515aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2896.85467,MO,in,DBT1515aP,f90x220_Ar,,断面 f90x220_Ar,DST1500aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2898.36966,MO,out,DBT1515aP,f90x220_Ar,,断面 f90x220_Ar,DQXi2571dP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
@@ -2173,32 +2261,36 @@
 2917.24633,MO,in,DQTir2159dP,f90x220_Ar,,断面 f90x220_Ar,DBT4445fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2919.40533,MO,out,DQTir2159dP,f90x220_Ar,,断面 f90x220_Ar,DBT2778aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
 2919.60536,MO,in,DBT2778aP,f90x220_Ar,,断面 f90x220_Ar,DQTir2159dP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-2922.38371,MO,out,DBT2778aP,f90,,断面 f90,DQX1720uP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
-2922.56357,MO,in,DQX1720uP,f90,,断面 f90,DBT2778aP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
-2924.28357,MO,out,DQX1720uP,f90x220_Ar,,断面 f90x220_Ar,DBTt4689aP_in,MO,f90_Al(180),,名前を付け替え
-2924.4835,MO,in,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,DQX1720uP_out,MO,f90_Al(180),,名前を付け替え
-2929.17351,MO,out,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2929.37414,MO,in,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DBTt4689aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2930.87414,MO,out,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500fP_in,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
-2930.87414,MO,in,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_out,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
-2931.07344,MO,out,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,DSTt1540aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2931.07344,MO,in,DSTt1540aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500fP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2932.61344,MO,out,DSTt1540aP,f90x220_Ar,,断面 f90x220_Ar,DSTctirg1567aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2933.25344,MO,in,DSTctirg1567aP,f90x220_Ar,,断面 f90x220_Ar,DSTt1540aP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
-2934.82044,MO,out,DSTctirg1567aP,f90x220_Ar,,断面 f90x220_Ar,DQTct1800dP_in,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
-2935.01999,MO,in,DQTct1800dP,f90x220_Ar,,断面 f90x220_Ar,DSTctirg1567aP_out,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
-2936.81999,MO,out,DQTct1800dP,f90x220_Ar,,断面 f90x220_Ar,DSTts0600aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2936.81999,MO,in,DSTts0600aP,f90x220_Ar,,断面 f90x220_Ar,DQTct1800dP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2937.41998,MO,out,DSTts0600aP,f90x220_Ar,,断面 f90x220_Ar,DSTctig2800aP_in,MO,,,同じ形の断面を追加
-2938.05998,MO,in,DSTctig2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTts0600aP_out,MO,,,同じ形の断面を追加
-2940.85998,MO,out,DSTctig2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTct2435aP_in,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
-2941.06003,MO,in,DSTct2435aP,f90x220_Ar,,断面 f90x220_Ar,DSTctig2800aP_out,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2922.38371,MO,out,DBT2778aP,f90,,断面 f90,DQX1720uP_in,MO,f90_Al(180),,名前を付け替え
+2922.56357,MO,in,DQX1720uP,f90,,断面 f90,DBT2778aP_out,MO,f90_Al(180),,名前を付け替え
+2924.28357,MO,out,DQX1720uP,f90x220_Ar,,断面 f90x220_Ar,DBTt4689aP_in,MO,f90x220_Al-Ar(200),,名前を付け替え
+2924.4835,MO,in,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,DQX1720uP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
+2929.17351,MO,out,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_in,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2929.37414,MO,in,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DBTt4689aP_out,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2930.87414,MO,out,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500fP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2930.87414,MO,in,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2931.07344,MO,out,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,DSTt1540aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2931.07344,MO,in,DSTt1540aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500fP_out,MO,f90x220_Al-Ar(200),,同じ形の断面を追加
+2932.61344,MO,out,DSTt1540aP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L3_in,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2932.83344,MO,in,GV-D02_L3,f90x220A,,GV の断面 f90x220A,DSTt1540aP_out,MO,f90x220_Al_Cu-Ar-GV(220),,同じ形の断面を追加
+2933.03344,MO,out,GV-D02_L3,f90x220A,,GV の断面 f90x220A,DSTctirg1567aP_in,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2933.25344,MO,in,DSTctirg1567aP,f90x220_Ar,,断面 f90x220_Ar,GV-D02_L3_out,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2934.82044,MO,out,DSTctirg1567aP,f90x220_Ar,,断面 f90x220_Ar,DQTct1800dP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2935.01999,MO,in,DQTct1800dP,f90x220_Ar,,断面 f90x220_Ar,DSTctirg1567aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2936.81999,MO,out,DQTct1800dP,f90x220_Ar,,断面 f90x220_Ar,DSTts0600aP_in,MO,,,同じ形の断面を追加
+2936.81999,MO,in,DSTts0600aP,f90x220_Ar,,断面 f90x220_Ar,DQTct1800dP_out,MO,,,同じ形の断面を追加
+2937.41998,MO,out,DSTts0600aP,f90x220_Ar,,断面 f90x220_Ar,Stopper@2937.7_in,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2937.63998,MO,in,Stopper@2937.7,f90x220A,,GV の断面 f90x220A,DSTts0600aP_out,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2937.83998,MO,out,Stopper@2937.7,f90x220A,,GV の断面 f90x220A,DSTctig2800aP_in,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2938.05998,MO,in,DSTctig2800aP,f90x220_Ar,,断面 f90x220_Ar,Stopper@2937.7_out,MO,f90x220_Cu-Ar-GV(220),,同じ形の断面を追加
+2940.85998,MO,out,DSTctig2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTct2435aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2941.06003,MO,in,DSTct2435aP,f90x220_Ar,,断面 f90x220_Ar,DSTctig2800aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2943.49503,MO,out,DSTct2435aP,f90x220_Ar,,断面 f90x220_Ar,DSTcti2800aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2943.69503,MO,in,DSTcti2800aP,f90x220_Ar,,断面 f90x220_Ar,DSTct2435aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2946.49503,MO,out,DSTcti2800aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H3_1500aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2946.69502,MO,in,PMD02H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTcti2800aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
-2948.19502,MO,out,PMD02H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500aP_in,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
-2948.19502,MO,in,DSTct1500aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H3_1500aP_out,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2946.49503,MO,out,DSTcti2800aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H3_1500aP_in,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2946.69502,MO,in,PMD02H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTcti2800aP_out,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2948.19502,MO,out,PMD02H3_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2948.19502,MO,in,DSTct1500aP,f90x220_Ar,,断面 f90x220_Ar,PMD02H3_1500aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2948.39503,MO,out,DSTct1500aP,f90x220_Ar,,断面 f90x220_Ar,DQTctir2764dP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2948.39503,MO,in,DQTctir2764dP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2951.15903,MO,out,DQTctir2764dP,f90x220_Ar,,断面 f90x220_Ar,DBTct2750aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
@@ -2225,8 +2317,8 @@
 2979.40634,MO,in,DBTct2750fP,f90x220_Ar,,断面 f90x220_Ar,DQTct1014dP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2982.15718,MO,out,DBTct2750fP,f90x220_Ar,,断面 f90x220_Ar,DTTctir1097aP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2982.35726,MO,in,DTTctir1097aP,f90x220_Ar,,断面 f90x220_Ar,DBTct2750fP_out,MO,f90x220_Cu-Ar(200),,名前を付け替え
-2983.45426,MO,out,DTTctir1097aP,f90,,断面 f90,DBTc4689hP_in,MO,f90x220_Cu-Ar(200),,名前を付け替え
-2983.6343,MO,in,DBTc4689hP,f90,,断面 f90,DTTctir1097aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
+2983.45426,MO,out,DTTctir1097aP,f90,,断面 f90,DBTc4689hP_in,MO,f90_Cu(180),,名前を付け替え
+2983.6343,MO,in,DBTc4689hP,f90,,断面 f90,DTTctir1097aP_out,MO,f90_Cu(180),,同じ形の断面を追加
 2988.32447,MO,out,DBTc4689hP,f90,,断面 f90,DQXc2634uP_in,MO,f90_Cu(180),,同じ形の断面を追加
 2988.5046,MO,in,DQXc2634uP,f90,,断面 f90,DBTc4689hP_out,MO,f90_Cu(180),,同じ形の断面を追加
 2991.1386,MO,out,DQXc2634uP,f90,,断面 f90,DBTc4689iP_in,MO,f90_Cu(180),,同じ形の断面を追加
@@ -2235,16 +2327,18 @@
 2996.18836,MO,in,DQTcp2015uP,f90,,断面 f90,DBTc4689iP_out,MO,f90_Cu(180),,同じ形の断面を追加
 2998.20336,MO,out,DQTcp2015uP,f90,,断面 f90,DSTsi1112aP_in,MO,f90_Cu(180),,同じ形の断面を追加
 2998.38313,MO,in,DSTsi1112aP,f90,,断面 f90,DQTcp2015uP_out,MO,f90_Cu(180),,同じ形の断面を追加
-2999.49513,MO,out,DSTsi1112aP,f90,,断面 f90,PMD02H4_1500aP_in,MO,f90_Cu(180),,同じ形の断面を追加
-2999.67427,MO,in,PMD02H4_1500aP,f90,,断面 f90,DSTsi1112aP_out,MO,f90_Cu(180),,同じ形の断面を追加
-3001.17477,MO,out,PMD02H4_1500aP,f90,,断面 f90,DSTc1500aP_in,MO,(f90_Cu(180)),,名前を付け替え
-3001.17477,MO,in,DSTc1500aP,f90,,断面 f90,PMD02H4_1500aP_out,MO,(f90_Cu(180)),,名前を付け替え
-3001.17477,MO,out,DSTc1500aP,f90,,断面 f90,DTTcg0300aP_in,MO,f90_Cu(180),,名前を付け替え
-3001.17477,MO,in,DTTcg0300aP,f90,,断面 f90,DSTc1500aP_out,MO,f90_Cu(180),,名前を付け替え
-3001.47477,MO,out,DTTcg0300aP,f80,,断面 f80,D-QLC1RP_in,MO,,,名前を付け替え
-3001.96977,MO,in,D-QLC1RP,f80,,断面 f80,DTTcg0300aP_out,MO,,,同じ形の断面を追加
-3003.92777,MO,out,D-QLC1RP,f80,,断面 f80,D-QKBRP_in,MO,f80_Cu-GV(200),,同じ形の断面を追加
-3004.10797,MO,in,D-QKBRP,f80,,断面 f80,D-QLC1RP_out,MO,f80_Cu-GV(200),,同じ形の断面を追加
+2999.49513,MO,out,DSTsi1112aP,f90,,断面 f90,PMD02H4_1500aP_in,MO,(f90_Cu(180)),,同じ形の断面を追加
+2999.67427,MO,in,PMD02H4_1500aP,f90,,断面 f90,DSTsi1112aP_out,MO,(f90_Cu(180)),,同じ形の断面を追加
+3001.17477,MO,out,PMD02H4_1500aP,f90,,断面 f90,DSTc1500aP_in,MO,f90_Cu(180),,名前を付け替え
+3001.17477,MO,in,DSTc1500aP,f90,,断面 f90,PMD02H4_1500aP_out,MO,f90_Cu(180),,名前を付け替え
+3001.17477,MO,out,DSTc1500aP,f90,,断面 f90,DTTcg0300aP_in,MO,,,名前を付け替え
+3001.17477,MO,in,DTTcg0300aP,f90,,断面 f90,DSTc1500aP_out,MO,,,名前を付け替え
+3001.47477,MO,out,DTTcg0300aP,f80,,断面 f80,GV-D02_L4_in,MO,f80_Cu-GV(200),,名前を付け替え
+3001.67477,MO,in,GV-D02_L4,f80,,GV の断面 f80,DTTcg0300aP_out,MO,f80_Cu-GV(200),,同じ形の断面を追加
+3001.76977,MO,out,GV-D02_L4,f80,,GV の断面 f80,D-QLC1RP_in,MO,f80_Cu-GV(200),,同じ形の断面を追加
+3001.96977,MO,in,D-QLC1RP,f80,,断面 f80,GV-D02_L4_out,MO,f80_Cu-GV(200),,同じ形の断面を追加
+3003.92777,MO,out,D-QLC1RP,f80,,断面 f80,D-QKBRP_in,MO,f80_Cu(180),,同じ形の断面を追加
+3004.10797,MO,in,D-QKBRP,f80,,断面 f80,D-QLC1RP_out,MO,f80_Cu(180),,同じ形の断面を追加
 3005.46797,MO,out,D-QKBRP,f80,,断面 f80,D-BLC1RP_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3005.64804,MO,in,D-BLC1RP,f80,,断面 f80,D-QKBRP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3008.19808,MO,out,D-BLC1RP,f80,,断面 f80,D-BLCWRP_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
@@ -2253,5 +2347,5 @@
 3011.10804,MO,in,D-QKARP,f80,,断面 f80,D-BLCWRP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3012.36808,MO,out,D-QKARP,f80,,断面 f80,DQCSRaP_in,MO,f80_Cu(180),,同じ形の断面を追加
 3012.54831,MO,in,DQCSRaP,f80,,断面 f80,D-QKARP_out,MO,f80_Cu(180),,同じ形の断面を追加
-3014.04931,MO,out,DQCSRaP,f80,,断面 f80,,,f80_Cu(180),,なし（前後の形が補間できない）
+3014.04931,MO,out,DQCSRaP,f80,,断面 f80,,,,,なし（前後の形が補間できない）
 3014.22953,MO,in,DIPaP,f80,,断面 f80,,,,,なし（前後の形が補間できない）

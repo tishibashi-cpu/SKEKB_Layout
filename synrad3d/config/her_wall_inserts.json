@@ -304,5 +304,11 @@
     "base_d_start_mm / base_d_end_mm": "ベース管の内径 [mm]。s_start → s_end で線形テーパー。end を省くと一定径",
     "round_mm": "径の丸め [mm]（既定 0.01）",
     "start_with": "base（既定）/ crest。s_start を谷から始めるか山から始めるか"
+  },
+  "flange_overrides": {
+    "_note": "フランジの種類（MO / HF）を端ごとに指定する（キーは <ダクト名 or GV-…>_<in|out>、in = 上流端）。断面コードからの推測と違う所だけ書く",
+    "DTRg1860aE_out": "MO",
+    "GV-D05_H4_in": "MO",
+    "_D05_H4": "大穂ウィグラー区間の下流端。DTRg1860aE（f90x220_St → f150）は両端とも MO で、ベローズ f90x220_Cu-St（MO）を挟み、ゲートバルブ D05_H4 の上流側が MO、下流側（DSOrf0800aE、両端ヘリコフレックス）がヘリコフレックス。ゲートバルブで変換している（2026-12-25 石橋さん確認）"
   }
 }
