@@ -559,6 +559,8 @@ python synrad3d_wall.py ../sler_1802_60_1.dispog -o wall/sler_1802_60_1.wall3d
 
 wall file は SAD のラティスの座標（+x がリング外側、**+y が実物の下向き**）です。CAD は上が上のまま
 作れば、スクリプトが変換します（→ `synrad3d/README.md` の 5 章）。前の `_ydown` 版がこれです。
+ダクト端（ガスケット）には、フランジの種類（MO / ヘリコフレックス）を名前にした目印の断面が入り、
+同じ内容の一覧 `wall/<名前>_flanges.csv` も出ます（→ `synrad3d/README.md` の 1.2 節）。
 
 * `synrad3d_wall.py` … wall file 本体の生成。断面は各ダクトの両端（フランジ位置）に置く
 * `dxf_to_wall.py` … CAD で切った断面 DXF を形状ライブラリに取り込む

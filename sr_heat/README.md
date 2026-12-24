@@ -42,6 +42,11 @@ synrad3d の出力の先頭の `photon_number_factor` (f) を使い、1 光子�
 3. 部品に応じて `wall_heat3d.py`、`flange_pair_heat3d.py`、`thin_shell_edge.py` のどれかを流す
 4. 解析式と比べるなら `sr_wall_analytic.py`
 
+ガスケットの位置とフランジの種類（MO / ヘリコフレックス）は、wall と同じフォルダの
+`<wall>_flanges.csv`（`s_m`、`flange`、`duct`、`face` …）にあります。synrad3d の出力には断面の名前が
+出ないので、`photons.npz` の `s1` をこの `s_m` と突き合わせて、どのガスケットに当たったかを調べます
+（wall の中にも `FLG-MO …` / `FLG-HF …` の名前の断面が入っています → `synrad3d/README.md` 1.2 節）。
+
 ## 3. `sr_wall_analytic.py`:解析式
 
 局所座標で、x は曲げの外向きを正、光の当たる壁は x = −d(s)（曲げの内側、逆曲げなら −x の壁）とします。

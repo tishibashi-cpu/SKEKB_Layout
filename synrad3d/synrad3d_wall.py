@@ -1151,7 +1151,7 @@ def duct_layout(elements, component, blocks=None):
             continue
         mag = str(r.get("Mag Name", "") or "").strip()
         rows.append({"duct": duct, "mag": mag,
-                     "L": _duct_length_mm(r, duct) / 1000.0})
+                     "L": _duct_length_mm(r, duct) / 1000.0, "comp": r})
     mag_pos = {}
     for i, r in enumerate(rows):
         if r["duct"] and r["mag"] in pos:
@@ -1212,6 +1212,92 @@ def _orient_tapers(items):
     return items, flipped
 
 
+# --------------------------------------------------------------------------
+# フランジ（ダクト端のガスケット）の一覧
+# --------------------------------------------------------------------------
+
+LAST_FLANGES: list = []      # 直近の build_sections でのダクト端（ガスケット）の一覧
+
+# 断面コード（ダクト端）→ フランジの種類。MO = MO フランジ（シール部がビームから見て凸）、
+# HF = ヘリコフレックス（どちらかといえば凹）。KEKB 時代のパイプはヘリコフレックスで、
+# SuperKEKB で新しく作ったパイプも、ヘリコフレックスの区間では KEKB と同じ断面で作られて
+# いる（Duct_Table で KEKB のダクトとつながる記入のないダクトの端は、すべて KEKB 系の断面）。
+FLANGE_HF_CODES = {"104x50", "65x48", "f150", "f94", "f64", "f104", "f110", "76x48",
+                   "60x40", "122x50", "f34"}
+FLANGE_MO_CODES = {"f90", "f80"}
+
+
+def flange_kind(code):
+    """断面コード 1 つ → "MO" / "HF" / None（わからない）。"""
+    c = re.sub(r"\(.*?\)", "", str(code or "")).strip()
+    c = re.sub(r"_(Al|Cu|Ar|St|Wi|Sp|mx|Al_Cu)\b.*$", "", c) if "x" in c else c
+    if not c or c == "-":
+        return None
+    if re.search(r"x(220|190)", c):          # アンテチェンバ付き（f90x220、f80x220、f50x190 …）
+        return "MO"
+    base = re.split(r"[_(]", c)[0]
+    if base in FLANGE_MO_CODES:
+        return "MO"
+    if base in FLANGE_HF_CODES:
+        return "HF"
+    return None
+
+
+def _is_kekb(comp):
+    """Duct_Table の「ダクトベーキング」「ダクト設置日」に KEKB とあるダクト。"""
+    comp = comp or {}
+    return any("KEKB" in str(comp.get(k, "") or "") for k in
+               ("ダクトベーキング", "ダクト設置日", "Duct Baked", "Duct Installed"))
+
+
+def _bellows_kind(comp):
+    b = str((comp or {}).get("Bellows-type", "") or "").strip().strip("()")
+    b = re.sub(r"\(\d+\)\)?$", "", b)            # 長さ (200) を落とす
+    if not b or b == "-":
+        return None, ""
+    b = b.split("-")[0] if not re.search(r"x(220|190)", b) else b
+    return flange_kind(b), str((comp or {}).get("Bellows-type", "")).strip()
+
+
+def _flange_list(items, circ):
+    """ダクト端ごとのフランジ（ガスケット）の一覧。items: [(row, parts)]（s の順）。
+
+    種類は 1. そのダクトに KEKB の記入があればヘリコフレックス、2. なければその端の断面
+    コード（テーパーは両端で別）から。つなぎ目の向かいのダクトの端、Component の行の
+    ベローズの型と食い違えば check に書く。"""
+    ends = []
+    for k, (r, parts) in enumerate(items):
+        comp = r.get("comp")
+        kekb = _is_kekb(comp)
+        for face, code, s_ in (("in", parts[0], r["s_in"]), ("out", parts[-1], r["s_out"])):
+            kind = "HF" if kekb else flange_kind(code)
+            ends.append({"s_m": round(s_ % circ, 5), "flange": kind or "?", "face": face,
+                         "duct": r["duct"], "end_section": code,
+                         "duct_KEKB": "yes" if kekb else "",
+                         "evidence": "KEKB" if kekb else (f"断面 {code}" if kind else "断面から決まらない"),
+                         "_k": k, "_bel": _bellows_kind(comp)})
+    # つなぎ目の向かい（前のダクトの出口と次のダクトの入口）とベローズで照合
+    for i, e in enumerate(ends):
+        j = i + 1 if e["face"] == "out" else i - 1
+        o = ends[j] if 0 <= j < len(ends) and ends[j]["face"] != e["face"] else None
+        e["neighbor"] = f"{o['duct']}_{o['face']}" if o else ""
+        e["neighbor_flange"] = o["flange"] if o else ""
+        bk, bname = e["_bel"] if e["face"] == "out" else (ends[i - 1]["_bel"] if i > 0 else (None, ""))
+        e["bellows_type"] = bname
+        chk = []
+        if o and e["flange"] != "?" and o["flange"] != "?" and o["flange"] != e["flange"]:
+            chk.append(f"向かいの端が {o['flange']}")
+        if bk and e["flange"] != "?" and bk != e["flange"]:
+            chk.append(f"ベローズの型が {bk}")
+        if e["flange"] == "?":
+            chk.append("種類不明")
+        e["check"] = "; ".join(chk)
+    for e in ends:
+        e.pop("_k"); e.pop("_bel")
+        e["wall_marker"] = ""
+    return ends
+
+
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
                       overrides=None, blocks=None, wing_minus=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
@@ -1236,6 +1322,8 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
             continue
         items.append((r, _split_taper(code, library)))
     items, flipped = _orient_tapers(items)
+    global LAST_FLANGES
+    LAST_FLANGES = _flange_list(items, st["circ"])
 
     out = []
     wing_flipped: list = []
@@ -1320,6 +1408,60 @@ def insert_spans(inserts, elements):
         g = float(ins.get("guard", 0.0))
         spans.append((span[0] - g, span[1] + g, name))
     return spans
+
+
+def _flange_markers(sections, flanges, library, auto_cache, tol=2e-5):
+    """ダクト端（ガスケット）の s に、名前 "FLG-<種類> <ダクト>_<in/out>" の断面を置く。
+
+    形はその s の壁のまま（synrad3d の結果は変わらない）:
+    - その s に断面があれば名前だけ付け替える
+    - 前後の断面が同じ形なら、その形の断面を足す
+    - 前後で形が違えば、Synrad3D と同じ r(θ) の線形補間で作った形の断面を足す
+      （頂点の間引き 0.03 mm 以内。r0 のある形・サブチェンバのある形の間では置かない）"""
+    import bisect
+    import plan_profile as _pp
+    shp = lambda sid: auto_cache.get(sid) or library.get(sid) or {}
+    ss = [t[0] for t in sections]
+    new = list(sections)
+    adds = []
+    n = {"renamed": 0, "copied": 0, "interpolated": 0, "skipped": 0}
+    for f in flanges:
+        s = f["s_m"]
+        name = f"FLG-{f['flange']} {f['duct']}_{f['face']}"
+        i = bisect.bisect_right(ss, s) - 1
+        if i < 0 or i + 1 >= len(sections):
+            f["wall_marker"] = "なし（wall の端）"; n["skipped"] += 1; continue
+        if abs(ss[i] - s) <= tol or abs(ss[i + 1] - s) <= tol:
+            k = i if abs(ss[i] - s) <= tol else i + 1
+            sk, sid, lab = new[k]
+            new[k] = (sk, sid, name if not str(lab).startswith("FLG-") else f"{lab} / {name}")
+            f["wall_marker"] = "名前を付け替え"; n["renamed"] += 1; continue
+        a, b = sections[i][1], sections[i + 1][1]
+        A, B = shp(a), shp(b)
+        if a == b:
+            adds.append((s, a, name)); f["wall_marker"] = "同じ形の断面を追加"; n["copied"] += 1; continue
+        bad = lambda q: (not q or q.get("_placeholder") or q.get("overlays") or q.get("absolute_vertices")
+                         or any(abs(x) > 0 for x in q.get("r0", [0, 0])))
+        if bad(A) or bad(B):
+            f["wall_marker"] = "なし（前後の形が補間できない）"; n["skipped"] += 1; continue
+        t = (s - ss[i]) / (ss[i + 1] - ss[i])
+        P = _pp._interp_poly(np.array(_shape_polygon(A)), np.array(_shape_polygon(B)), t)
+        v, sym = _pp.poly_to_shape(P)
+        sh = {"v": v, "_auto": f"flange marker, {t:.3f} between {a} and {b}"}
+        if validate_shape(sh):
+            f["wall_marker"] = "なし（補間した形が頂点規則に合わない）"; n["skipped"] += 1; continue
+        import hashlib
+        sid = "FL_" + hashlib.sha1(repr(v).encode()).hexdigest()[:8]
+        auto_cache[sid] = sh
+        adds.append((s, sid, name)); f["wall_marker"] = "補間した形の断面を追加"; n["interpolated"] += 1
+    new += adds
+    new.sort(key=lambda t: t[0])
+    note = (f"フランジ（ダクト端）の目印 {len(flanges)} 個: 名前の付け替え {n['renamed']}、同じ形の断面を追加 "
+            f"{n['copied']}、補間した形を追加 {n['interpolated']}、置けなかった {n['skipped']}"
+            f"（MO {sum(f['flange'] == 'MO' for f in flanges)}、ヘリコフレックス "
+            f"{sum(f['flange'] == 'HF' for f in flanges)}、不明 {sum(f['flange'] == '?' for f in flanges)}、"
+            f"要確認 {sum(bool(f['check']) for f in flanges)}）")
+    return new, note
 
 
 def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
@@ -1455,6 +1597,9 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
         if n_fix:
             insert_notes.append(f"差し込みの _Ar 断面も左右反転: {n_fix} 個")
     insert_notes = layout_notes + insert_notes
+    if component is not None and LAST_FLANGES and not ins_cfg.get("flange_markers_disabled"):
+        sections, mnote = _flange_markers(sections, LAST_FLANGES, library, auto_cache)
+        insert_notes.append(mnote)
 
     # s を厳密に増加させる（同値は微小量ずらす）
     eps = 1e-6
@@ -1740,6 +1885,14 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
             wr.writeheader()
             wr.writerows(sorted(LAST_PLAN_REPORT, key=lambda r: (r["s_start"], r["side"])))
         result["plan_report"] = str(rep)
+    if LAST_FLANGES:
+        import csv
+        rep = out.with_name(out.stem + "_flanges.csv")
+        with open(rep, "w", newline="", encoding="utf-8-sig") as f:
+            wr = csv.DictWriter(f, fieldnames=list(LAST_FLANGES[0].keys()))
+            wr.writeheader()
+            wr.writerows(sorted(LAST_FLANGES, key=lambda r: r["s_m"]))
+        result["flange_report"] = str(rep)
     return result
 
 
