@@ -252,20 +252,19 @@ def _load_library():
 
     ライブラリの形状は CAD の断面図どおり +y が上向きで書いてある。wall は SAD の
     ラティスの座標（+y が下向き）なので、上下対称でない形状（片側だけに刃がある垂直
-    コリメータなど）を上下反転して返す（--y-axis up のときは反転しない）。"""
+    コリメータなど）を上下反転して返す。"""
     raw = _load("wall_shapes.json", {}) or {}
     lib = {k: v for k, v in raw.items() if not k.startswith("_")}
-    if Y_AXIS == "down":
-        keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
-        for v in lib.values():
-            ov = [o for o in (v.get("overlays") or []) if o in lib]
-            polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
-            for o in ov:
-                mir = polys[o] * [1, -1]
-                if any(len(polys[q]) == len(mir) and
-                       set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
-                    keep.add(o)
-        lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
+    keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
+    for v in lib.values():
+        ov = [o for o in (v.get("overlays") or []) if o in lib]
+        polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
+        for o in ov:
+            mir = polys[o] * [1, -1]
+            if any(len(polys[q]) == len(mir) and
+                   set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
+                keep.add(o)
+    lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
     return lib
 
 
@@ -825,17 +824,12 @@ def _find_config_file(name, base_dir):
     return base_dir / path
 
 
-# wall の +y の向き（--y-axis）。"down" が標準で、SAD のラティスと同じ右手系。"up" は図として
-# 見るための版で、sections_file は名前に _yup の付いたものを読む
-Y_AXIS = "down"
-
-FRAME_LINES = {
-    "down": ["! Coordinates: x, y, s [m] of the SAD lattice (right-handed), relative to the reference orbit.",
-             "! Seen along +s with up at the top, +x points to the right (outside of the ring) and +y points down.",
-             "! up = -y"],
-    "up": ["! WARNING: +y points UP and +x to the outside of the ring: this is LEFT-HANDED and does not",
-           "! match the SAD lattice or lattices converted from it. For pictures only, not for tracking."],
-}
+# wall の座標の説明（wall file の先頭に書く）。Shinku は "! up = -y" を読む
+FRAME_LINES = [
+    "! Coordinates: x, y, s [m] of the SAD lattice (right-handed), relative to the reference orbit.",
+    "! Seen along +s with up at the top, +x points to the right (outside of the ring) and +y points down.",
+    "! up = -y",
+]
 
 
 def _y_axis_of(data):
@@ -858,19 +852,15 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
             continue
         name = ins.get("name", "STEP")
         fname = ins["sections_file"]
-        if Y_AXIS == "up":                    # IR_LER_step.json → IR_LER_step_yup.json
-            q = Path(fname)
-            fname = str(q.with_name(f"{q.stem}_yup{q.suffix}"))
-            name = f"{name} [yup]"
         path = _find_config_file(fname, base_dir)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             notes.append(f"{name}: 読み込み失敗 ({e})")
             continue
-        if _y_axis_of(data) not in (None, Y_AXIS):      # 名前の付け方が古いファイルなど
-            raise ValueError(f"{path}: +y が {_y_axis_of(data)} の断面列です。作る wall は +y が "
-                             f"{Y_AXIS} なので使えません（README「座標と上下の向き」）")
+        if _y_axis_of(data) == "up":          # 前の作り方の断面列など
+            raise ValueError(f"{path}: +y が上向きの断面列です。wall は +y が下向き（SAD のラティスの"
+                             "座標）なので使えません。作り直してください（README「座標と上下の向き」）")
         if ins.get("at_elements"):
             # 1 台分の相対の断面列（s = 中心からの距離）を、dispog の要素の位置（中心）に置く
             # （加速空洞など。rf_cavity_to_wall.py の出力）
@@ -1672,7 +1662,7 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
 
     lines = []
     lines.append(f"! Synrad3D wall file (auto-generated) ring={ring}")
-    lines += FRAME_LINES[Y_AXIS]
+    lines += FRAME_LINES
     lines.append(f"! sections={len(sections)}  shapes={len(used)}")
     if placeholders:
         lines.append("! NOTE: 次の断面コードは仮形状です。wall_shapes.json で定義してください:")
@@ -1784,18 +1774,13 @@ def _main(argv=None):
                    help="頂点規則に違反した形状があっても wall file を書き出す（確認用）")
     p.add_argument("--include-fake", action="store_true",
                    help="--update-collimators: FPM*（実機なしのマーカー）も取り込む")
-    p.add_argument("--y-axis", choices=["down", "up"], default="down",
-                   help="wall の +y の向き。down（既定）が SAD・Shinku・Bmad 用の標準。up は図として見る"
-                        "ためだけの版（左手系。計算には使わない。出力名に _yup を付ける）")
     p.add_argument("--ir-variant", default=None, help=argparse.SUPPRESS)     # 前の名前
     p.add_argument("--placement", choices=["duct", "element"], default="duct",
                    help="断面の置き方: duct=ダクト両端（既定）/ element=要素ごとに 1 つ（旧方式）")
     a = p.parse_args(argv)
     if a.ir_variant is not None:
         p.error("--ir-variant は廃止しました。前の ydown 版が標準になったので、何も付けずに実行してください"
-                "（+y が上向きの版は --y-axis up）")
-    global Y_AXIS
-    Y_AXIS = a.y_axis
+                "（README「座標と上下の向き」）")
 
     if a.check_shapes:
         res = check_library()
@@ -1834,7 +1819,7 @@ def _main(argv=None):
         print(f"出力: {r['path']}")
         return 0
 
-    out = a.out or (Path(a.dispog).stem + ("_yup" if Y_AXIS == "up" else "") + ".wall3d")
+    out = a.out or (Path(a.dispog).stem + ".wall3d")
     info = write_wall_file(a.dispog, ring, out, a.allow_invalid, a.placement)
     print(f"  断面配置 {info['sections']} 個 / 形状 {info['shapes']} 種")
     for n in info["inserts"]:

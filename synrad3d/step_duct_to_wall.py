@@ -15,7 +15,7 @@ y が上向きとする。z に垂直な面で切った断面をそのまま wal
   ラティスの座標は右手系で +x がリング外側、s はラティスの s。このとき +y は下向き。
   LER（ビームは +s 向き）: x_lattice = −x_STEP、s = s_up + z
   HER（ビームは −s 向き）: x_lattice = +x_STEP、s = s_up − z
-  y = −y_STEP（下向き）。_yup 版（--y-axis up）は y = y_STEP（上向き。図として見るだけの左手系）
+  y = −y_STEP（下向き）
   どちらのパイプも、入射ビームチャネルはリング内側（−x）になる。
 
 出力は step_to_wall.py の IR と同じ形式の断面列（config/wall_profiles/<name>.json）。
@@ -90,7 +90,7 @@ def sample(solids, length, coarse=50.0, fine=1.0, tol=0.02):
     return keep
 
 
-def build(path, ring, s_up, y_down, name=None, sep_wall_mm=None):
+def build(path, ring, s_up, name=None, sep_wall_mm=None):
     solids = st.load_solids(path)
     lo = min(s[1][2] for s in solids); hi = max(s[2][2] for s in solids)
     length = hi - lo
@@ -98,14 +98,13 @@ def build(path, ring, s_up, y_down, name=None, sep_wall_mm=None):
     ring = ring.upper()
     xsign = -1.0 if ring == "LER" else 1.0
     zsign = 1.0 if ring == "LER" else -1.0
-    ysign = -1.0 if y_down else 1.0
     secs = sample(solids, length)
     # 合流の段（壁の終わり）は前後に断面を置いて段にする
     zs = [z for z, _ in secs]
     shapes, sections = {}, []
     names_by_geom = {}
     for z, poly in secs:
-        p = shp_scale(poly, xfact=xsign * 1e-3, yfact=ysign * 1e-3, origin=(0, 0))
+        p = shp_scale(poly, xfact=xsign * 1e-3, yfact=-1e-3, origin=(0, 0))
         P = np.array(p.exterior.coords)[:-1]
         v, _sym = pp.poly_to_shape(P)
         key = json.dumps(v)
@@ -124,12 +123,12 @@ def build(path, ring, s_up, y_down, name=None, sep_wall_mm=None):
         "_note": (f"step_duct_to_wall.py で {Path(path).name}（真空領域の 3D モデル）から作った "
                   f"{name} の断面列。s はラティスの s [m]（上流端のフランジ面 s = {s_up}、"
                   f"ビームは {'+' if zsign > 0 else '−'}s 向き）。x はラティスの x（+ がリング外側）、"
-                  f"y は {'下向き（ラティスの右手系）' if y_down else '上向き'}。"
+                  f"y は 下向き（ラティスの右手系）。"
                   "壁で分かれている区間は軌道を含む蓄積ビームチャネルだけ。"),
         "source": Path(path).name, "ring": ring,
         "settings": {"s_up_m": s_up, "length_mm": round(length, 3),
                      "x_lattice": "−x_STEP" if xsign < 0 else "+x_STEP",
-                     "y_axis": "down" if y_down else "up"},
+                     "y_axis": "down"},
         "sections": sections, "shapes": shapes,
     }
 
@@ -141,12 +140,10 @@ def _main(argv=None):
     p.add_argument("--s-up", type=float, required=True, help="上流端のフランジ面の s [m]")
     p.add_argument("--name", default=None)
     p.add_argument("--outdir", default=str(HERE / "config" / "wall_profiles"))
-    p.add_argument("--y-axis", choices=["down", "up"], default="down",
-                   help="wall の +y の向き。down（既定）が SAD のラティスの座標、up は図として見る版（_yup）")
     a = p.parse_args(argv)
     name = a.name or Path(a.step).stem
-    res = build(a.step, a.ring, a.s_up, a.y_axis == "down", name)
-    out = Path(a.outdir) / f"{name}{'_yup' if a.y_axis == 'up' else ''}.json"
+    res = build(a.step, a.ring, a.s_up, name)
+    out = Path(a.outdir) / f"{name}.json"
     out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     s = [r["s"] for r in res["sections"]]
     print(f"{out.name}: 断面 {len(s)} 個（形状 {len(res['shapes'])} 種）、"
