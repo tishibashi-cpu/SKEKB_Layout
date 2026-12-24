@@ -54,8 +54,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import Point, Polygon
-from shapely.ops import unary_union
+from shapely import set_precision
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import linemerge, unary_union
 
 from OCP.STEPControl import STEPControl_Reader
 from OCP.TopExp import TopExp_Explorer
@@ -64,7 +65,10 @@ from OCP.TopoDS import TopoDS
 from OCP.gp import gp_Ax3, gp_Pln, gp_Pnt, gp_Dir
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Section
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
+from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
+from OCP.TopLoc import TopLoc_Location
 from OCP.GCPnts import GCPnts_QuasiUniformDeflection
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
@@ -222,21 +226,74 @@ def _faces_section(s, o, n, u, v):
     return out
 
 
+MESH_TOL = 0.005       # 三角形に分けるときの許容差 [mm]
+_MESHES = {}
+REPAIRED = {"section": [], "mesh": []}      # 一部が抜けて切り直した断面の位置（CAD）
+
+
+def _mesh(s):
+    """立体の表面の三角形 (n, 3, 3) [mm]。面どうしは縁の点を共有するので、面の交線が
+    欠けている壊れた立体でも閉じる。"""
+    if id(s) not in _MESHES:
+        BRepMesh_IncrementalMesh(s, MESH_TOL, False, 0.05, True)
+        out = []
+        ex = TopExp_Explorer(s, TopAbs_FACE)
+        while ex.More():
+            loc = TopLoc_Location()
+            t = BRep_Tool.Triangulation_s(TopoDS.Face(ex.Current()), loc)
+            if t is not None:
+                mv = loc.Transformation()
+                p = [t.Node(i).Transformed(mv) for i in range(1, t.NbNodes() + 1)]
+                p = np.array([[q.X(), q.Y(), q.Z()] for q in p])
+                k = np.array([t.Triangle(i).Get() for i in range(1, t.NbTriangles() + 1)]) - 1
+                out.append(p[k])
+            ex.Next()
+        _MESHES[id(s)] = np.concatenate(out)
+    return _MESHES[id(s)]
+
+
+def _faces_mesh(s, o, n, u, v):
+    """三角形に分けた立体の断面 → shapely 多角形のリスト。"""
+    q = (_mesh(s) - o) @ np.array([u, v, n]).T
+    above = q[:, :, 2] > 0
+    q, above = (w[above.any(axis=1) & ~above.all(axis=1)] for w in (q, above))
+    segs = []
+    for t, up in zip(q, above):
+        segs.append([t[a, :2] + (t[b, :2] - t[a, :2]) * t[a, 2] / (t[a, 2] - t[b, 2])
+                     for a, b in ((0, 1), (1, 2), (2, 0)) if up[a] != up[b]])
+    if not segs:
+        return []
+    lines = linemerge(set_precision(unary_union([LineString(g) for g in segs]), 1e-4))
+    loops = _chain_loops([np.array(g.coords) for g in getattr(lines, "geoms", [lines])
+                          if g.length > 0])
+    polys = sorted((Polygon(g).buffer(0) for g in loops), key=lambda p: -p.area)
+    out = []
+    for pg in (p for p in polys if p.area > 1e-6):
+        for i, w in enumerate(out):
+            if w.contains(pg.representative_point()):
+                out[i] = w.difference(pg)
+                break
+        else:
+            out.append(pg)
+    return out
+
+
 def slice_plane(solids, origin, normal, u, half=150.0):
     """
     origin を通り normal に垂直な面で切る。面内座標 (u, v = normal × u) [mm] の
     shapely 図形を返す（立体ごとの断面の和集合）。
 
-    まず面と立体の共通部分（BRepAlgoAPI_Common）を取り、結果が空の立体だけ交線
-    （BRepAlgoAPI_Section）をつないで組み直す。Common はリッジのような曲面で失敗して
-    断面が抜けることがあり、Section は面が立体の平らな端面と重なると崩れるため、
-    両方を使い分ける。
+    まず面と立体の共通部分（BRepAlgoAPI_Common）を取る。Common はリッジのような曲面や
+    壊れた立体で失敗し、断面の一部だけが何も言わずに抜けることがある。そこで三角形に
+    分けた立体の断面と面積を比べ、足りないときは交線（BRepAlgoAPI_Section）をつないだ
+    もの、それも足りなければ三角形の断面を使う。Section は面が立体の平らな端面と重なると
+    崩れるので、はじめからは使わない。
     """
     o = np.asarray(origin, float)
     n = np.asarray(normal, float); n = n / np.linalg.norm(n)
     u = np.asarray(u, float); u = u - n * (u @ n); u = u / np.linalg.norm(u)
     v = np.cross(n, u)
-    polys = []
+    polys, fixed = [], False
     for s, lo, hi in solids:
         corners = np.array([[a, b, c] for a in (lo[0], hi[0]) for b in (lo[1], hi[1])
                             for c in (lo[2], hi[2])])
@@ -244,10 +301,29 @@ def slice_plane(solids, origin, normal, u, half=150.0):
         if dist.min() > 1e-6 or dist.max() < -1e-6:
             continue
         got = _faces_common(s, o, n, u, v, half)
-        if not got:
+        ref = _faces_mesh(s, o, n, u, v)
+        if _short(got, ref):
+            part = bool(got)                  # 一部だけ抜けていた（空なら抜けたと分かる）
             got = _faces_section(s, o, n, u, v)
+            how = "section"
+            if _short(got, ref) or _short(ref, got):
+                got, how = ref, "mesh"
+            if part or how == "mesh":
+                REPAIRED[how].append(tuple(o))
+            fixed = True
         polys += got
-    return unary_union(polys) if polys else None
+    if not polys:
+        return None
+    if fixed:                                 # 突き合わせの立体の間にできる丸めのすき間を閉じる
+        polys = [p.buffer(1e-3, join_style="mitre") for p in polys]
+        return unary_union(polys).buffer(-1e-3, join_style="mitre")
+    return unary_union(polys)
+
+
+def _short(a, b):
+    """断面 a の面積が b より明らかに小さいか（0.2 mm² と 0.5% の大きいほうを超える）。"""
+    a, b = (sum(p.area for p in q) for q in (a, b))
+    return b - a > max(0.2, 0.005 * b)
 
 
 def _parts(g):
@@ -393,7 +469,9 @@ def _dev(a, b):
 
 def sample(solids, frame, s_lo, s_hi, coarse=5.0, fine=0.25, tol=0.02, log=None):
     """適応サンプリング。戻り値 [(s_mm, polygon, r(θ))]（s 昇順）。"""
-    cache = {}
+    cache, missing = {}, []
+    for q in REPAIRED.values():
+        q.clear()
 
     def get(s):
         s = round(s, 4)
@@ -406,6 +484,8 @@ def sample(solids, frame, s_lo, s_hi, coarse=5.0, fine=0.25, tol=0.02, log=None)
                     if q is not None:
                         p = q
                         break
+            if p is None:
+                missing.append(s)
             cache[s] = (p, r_theta(p) if p is not None else None)
         return cache[s]
 
@@ -433,6 +513,13 @@ def sample(solids, frame, s_lo, s_hi, coarse=5.0, fine=0.25, tol=0.02, log=None)
         refine(a, b)
         if log and i % 100 == 0:
             log(f"  s = {a:8.1f} mm まで（断面 {len(cache)} 個）")
+    for how, name in (("section", "交線をつないで"), ("mesh", "三角形に分けて")):
+        at = sorted({round(float((np.array(o) - frame.ip) @ frame.t), 1) for o in REPAIRED[how]})
+        if at and log:
+            log(f"{name}切り直した断面 {len(at)} 個: s = " + ", ".join(map(str, at)) + " mm")
+    if missing and log:
+        log("警告: 切れなかった断面があります。前後の断面を直線でつなぐので、形を確かめてください: s = "
+            + ", ".join(f"{s:.1f}" for s in sorted(missing)[:20]) + " mm")
     out = [(s, p, r) for s, (p, r) in sorted(cache.items()) if p is not None]
     return out
 
