@@ -409,6 +409,33 @@ LER のウィグラー磁石の一部を撤去し、それ以降は周長を補�
 
 ## 5. 座標系（重要）
 
+### 座標と上下の向き
+
+**wall file は SAD のラティスの座標で書きます。+y は実物の下向きです。**
+
+| | +s の向きに見て | 使い道 |
+|---|---|---|
+| `xxx.wall3d`（**標準**） | +x が右（リング外側）、**+y が下** | SAD・Shinku、SAD から変換した Bmad・Xsuite のラティス |
+| `xxx_yup.wall3d` | +x が右（リング外側）、+y が上 | 図として見るだけ。左手系なので計算には使わない |
+
+- 入力（CAD の STEP、断面の DXF、`wall_shapes.json`）は、ふつうどおり**上が上**で作ります。
+  上下の反転はスクリプトがするので、手で符号を変える必要はありません。
+- wall file の先頭に、座標の説明と `! up = -y` が書かれます。Shinku の `shinku-wallview` は
+  これを読んで、実物の上を画面の上にして描きます。
+- `_yup` 版は `--y-axis up` で作れます。断面列（`wall_profiles/`）も名前の付け方は同じで、
+  向きの違うファイルを読むとエラーで止まります。
+- Bmad と Xsuite の一般の約束は「右手系、y が鉛直上向き、正の偏向角は −x へ（上から見て
+  時計回り）」です。SuperKEKB のラティスは SAD の x・y をそのまま使って変換しているので、
+  Bmad・Xsuite でも +y は下向きになり、標準の版が合います。はじめから y を上向きに書いた
+  ラティスでは +x が左になるので、標準の版の x と y の両方の符号を変えた wall が必要です
+  （`_yup` 版は x の符号が違うので合いません）。
+
+> **2026-12-24 に名前を変えました。** それまでの `_ydown` 版が無印に、それまでの無印
+> （+y が上）が `_yup` 版になりました。`! up = -y` の行が無い古い無印のファイルは +y が上です。
+> `--ir-variant` は廃止し、付けるとエラーになります。
+
+### 原点と x の向き
+
 - `-plot xy` の **原点 (0,0) は reference orbit**（ラティスの局所基準座標の x = y = 0）で、
   `r0` ではありません。`r0` は r(θ) を張る中心にすぎず、プロットには `r0` というラベル
   付きの点として別に表示されます。軸の単位は cm です。
@@ -706,21 +733,17 @@ CAD の X 軸と全体座標の x 軸は平行とみなしています（LER の
 最大 +0.8 mm）。このずれは Synrad3D がラティスを追跡するときに入るので、wall には
 入れません。
 
-**垂直方向の向き（確認中）**：ラティスの s は両リングとも Belle II の −z 向きなので、+x を外側
+**垂直方向の向き**：ラティスの s は両リングとも Belle II の −z 向きなので、+x を外側
 （Belle II の +x）とすると、右手系ではラティスの +y は Belle II の下向きになります。Xsuite 002 の
 アパーチャ（ジャックさん作成）も、LER のパイプの上下のずれがこの向き（+1.0 / +1.5 mm）で
-入っています。確認が取れるまで、2 種類を作れるようにしています。
+入っています。標準の wall はこの向きで作ります（→「座標と上下の向き」）。
 
 ```bash
-python step_to_wall.py IR_modified_11_vacuum.stp --ring ler                  # +y = CAD +z（上向き）→ IR_LER_step.json
-python step_to_wall.py IR_modified_11_vacuum.stp --ring ler --y-axis down    # +y = CAD −z（下向き）→ IR_LER_step_ydown.json
-python synrad3d_wall.py sler_1802_60_1.dispog                                # 上向き版を使う
-python synrad3d_wall.py sler_1802_60_1.dispog --ir-variant ydown -o sler_1802_60_1_ydown.wall3d
+python step_to_wall.py IR_modified_11_vacuum.stp --ring ler      # +y = CAD −z（下向き）→ IR_LER_step.json
+python synrad3d_wall.py sler_1802_60_1.dispog -o wall/sler_1802_60_1.wall3d
 ```
 
-`--ir-variant NAME` は、差し込み台帳の `sections_file` の名前に `_NAME` を付けたファイルを読みます。
-
-`--ir-variant ydown` のときは、形状ライブラリ（`wall_shapes.json`）のうち上下対称でない形状も
+形状ライブラリ（`wall_shapes.json`）のうち上下対称でない形状も、wall に書くときに
 上下反転します。ライブラリの断面は CAD の断面図どおり +y が上向きで書いてある前提です。
 いま反転されるのは、片側だけに刃がある垂直コリメータ（LER D05V1、HER D09V1–4・D12V1–4）です。
 頂点の順を逆にして反時計回りを保ち、円弧の指定を 1 つ隣の頂点へ移すので、形は正確に鏡像に
@@ -990,7 +1013,7 @@ AutoCAD の図面（上から見た平面図）から取り込みます。水平
 ```bash
 python step_duct_to_wall.py DSFi5802aP.stp --ring ler --s-up 1601.7775
 python step_duct_to_wall.py DSFai4150aE.stp --ring her --s-up 1423.9044
-# → config/wall_profiles/<name>.json と <name>_ydown.json
+# → config/wall_profiles/<name>.json
 ```
 
 - STEP は真空領域の立体で、z がビームの進む向き（z = 0 が上流端）、y が上向きとします。
@@ -1002,8 +1025,7 @@ python step_duct_to_wall.py DSFai4150aE.stp --ring her --s-up 1423.9044
   形が変わらない区間は端だけを置きます。
 - 座標：STEP が右手系で +y が上向きのとき、ラティスの x（+ が外側）は LER で −x_STEP、HER で
   +x_STEP です。どちらのパイプも、入射ビームチャネルはリング内側（−x）になります。
-- y は通常版で上向き、`_ydown` 版で下向き（ラティスの右手系）です。`--ir-variant ydown` で
-  IR と同じように `_ydown` 版に切り替わります。
+- y は −y_STEP（下向き、ラティスの右手系）です。
 - 差し込み台帳の範囲になるので、この区間では AutoCAD の平面図（6c 章）は使いません。
 
 ---
@@ -1014,8 +1036,8 @@ python step_duct_to_wall.py DSFai4150aE.stp --ring her --s-up 1423.9044
 断面列を作り、dispog の空洞の要素の位置に全台置きます。
 
 ```
-python rf_cavity_to_wall.py ARES.stp     # → config/wall_profiles/ARES.json, ARES_ydown.json
-python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json, SCC_ydown.json
+python rf_cavity_to_wall.py ARES.stp     # → config/wall_profiles/ARES.json
+python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json
 ```
 
 - 断面列の s は空洞中心からの距離 [m]（`"relative": true`）。半径が段で変わる所は 0.5 mm の

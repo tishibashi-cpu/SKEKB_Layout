@@ -9,7 +9,7 @@ synrad3d_wall.py の差し込み台帳から {"sections_file": ...} で読み込
 座標の対応（SuperKEKB IR のモデル IR_modified_11_vacuum.stp の場合）:
   CAD x … SAD / Bmad の全体座標の -x（180° 回転。CAD の X 軸は全体座標の x 軸と平行）
   CAD y … 水平方向 x（+y がリングの外側 = 両リングとも wall file の +x）
-  CAD z … 垂直方向 y
+  CAD z … 垂直方向（上向き）。wall の +y は CAD の -z（下向き。SAD のラティスの右手系）
   ラティスの s は両リングとも CAD の -x 向きに増える。SAD は粒子を正電荷として
   扱うので、HER は「s の正の向きに進む陽電子」として書かれており、実際の電子は
   s の負の向き（CAD の +x 向き）に進む。LER の陽電子は s の正の向き（CAD の -x 向き）。
@@ -568,7 +568,7 @@ def _key(sh):
 
 def build(step_path, ring, s_lo=None, s_hi=None, coarse=5.0, fine=0.25, tol=0.02,
           margin=30.0, log=print, cache=None, use_pipe_axis=False, cad_rotation=0.0,
-          y_axis="up"):
+          y_axis="down"):
     solids = load_solids(step_path)
     log(f"立体 {len(solids)} 個を読み込みました")
     axes = fit_axes(solids)
@@ -644,10 +644,10 @@ def main(argv=None):
                    help="基準軌道ではなく、当てはめたパイプ軸に垂直に切る（旧方式）")
     p.add_argument("--cad-rotation", type=float, default=0.0,
                    help="CAD の X 軸と全体座標の x 軸のなす角 [mrad]（既定 0）")
-    p.add_argument("--y-axis", choices=["up", "down"], default="up",
-                   help="wall の +y を CAD の +z（up、既定）か -z（down）にする。down の出力は "
-                        "IR_<RING>_step_ydown.json。ラティスの s が Belle II の -z 向きで +x が外側なら、"
-                        "右手系では +y は下向き（down）になる")
+    p.add_argument("--y-axis", choices=["down", "up"], default="down",
+                   help="wall の +y の向き。down（既定、CAD の -z）が SAD のラティスの座標。ラティスの s が "
+                        "Belle II の -z 向きで +x が外側なので、右手系では +y は下向きになる。up（CAD の +z）は "
+                        "図として見るための版で、出力は IR_<RING>_step_yup.json")
     p.add_argument("--axes-only", action="store_true", help="ビーム軸の当てはめ結果だけ表示")
     a = p.parse_args(argv)
 
@@ -661,7 +661,7 @@ def main(argv=None):
     data, st = build(a.step, a.ring, lo, hi, a.coarse, a.fine, a.tol, cache=a.cache,
                      use_pipe_axis=a.pipe_axis, cad_rotation=a.cad_rotation / 1000,
                      y_axis=a.y_axis)
-    suffix = "_ydown" if a.y_axis == "down" else ""
+    suffix = "_yup" if a.y_axis == "up" else ""
     out = Path(a.output) if a.output else (_HERE / "config" / "wall_profiles"
                                            / f"IR_{a.ring.upper()}_step{suffix}.json")
     out.parent.mkdir(parents=True, exist_ok=True)

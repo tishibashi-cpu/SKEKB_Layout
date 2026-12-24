@@ -1,5 +1,5 @@
 {
- "_note": "rf_cavity_to_wall.py で ARES.stp から作った空洞 1 台分の断面列。s は空洞中心からの距離 [m]（relative）。差し込み台帳の at_elements で空洞の要素の位置に置く。y は 下向き（_ydown）",
+ "_note": "rf_cavity_to_wall.py で ARES.stp から作った空洞 1 台分の断面列。s は空洞中心からの距離 [m]（relative）。差し込み台帳の at_elements で空洞の要素の位置に置く。y は 上向き（_yup）",
  "source": "ARES.stp",
  "relative": true,
  "settings": {
@@ -7,7 +7,7 @@
    -250.0,
    250.0
   ],
-  "y_axis": "down"
+  "y_axis": "up"
  },
  "sections": [
   {

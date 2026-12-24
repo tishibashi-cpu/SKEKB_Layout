@@ -15,12 +15,11 @@ y が上向きとする。z に垂直な面で切った断面をそのまま wal
   ラティスの座標は右手系で +x がリング外側、s はラティスの s。このとき +y は下向き。
   LER（ビームは +s 向き）: x_lattice = −x_STEP、s = s_up + z
   HER（ビームは −s 向き）: x_lattice = +x_STEP、s = s_up − z
-  y: 通常版は y = y_STEP（上向き）、_ydown 版は y = −y_STEP（ラティスの右手系）
+  y = −y_STEP（下向き）。_yup 版（--y-axis up）は y = y_STEP（上向き。図として見るだけの左手系）
   どちらのパイプも、入射ビームチャネルはリング内側（−x）になる。
 
-出力は step_to_wall.py の IR と同じ形式の断面列（config/wall_profiles/<name>.json と
-<name>_ydown.json）。差し込み台帳の "sections_file" で読み込む（--ir-variant ydown で
-_ydown 版に切り替わる）。s は IP からの距離（正）なので、そのまま置かれる。
+出力は step_to_wall.py の IR と同じ形式の断面列（config/wall_profiles/<name>.json）。
+差し込み台帳の "sections_file" で読み込む。s は IP からの距離（正）なので、そのまま置かれる。
 
 使い方:
   python step_duct_to_wall.py DSFi5802aP.stp --ring ler --s-up 1601.7775
@@ -142,15 +141,16 @@ def _main(argv=None):
     p.add_argument("--s-up", type=float, required=True, help="上流端のフランジ面の s [m]")
     p.add_argument("--name", default=None)
     p.add_argument("--outdir", default=str(HERE / "config" / "wall_profiles"))
+    p.add_argument("--y-axis", choices=["down", "up"], default="down",
+                   help="wall の +y の向き。down（既定）が SAD のラティスの座標、up は図として見る版（_yup）")
     a = p.parse_args(argv)
     name = a.name or Path(a.step).stem
-    for yd in (False, True):
-        res = build(a.step, a.ring, a.s_up, yd, name)
-        out = Path(a.outdir) / f"{name}{'_ydown' if yd else ''}.json"
-        out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-        s = [r["s"] for r in res["sections"]]
-        print(f"{out.name}: 断面 {len(s)} 個（形状 {len(res['shapes'])} 種）、"
-              f"s = {min(s):.4f} … {max(s):.4f}")
+    res = build(a.step, a.ring, a.s_up, a.y_axis == "down", name)
+    out = Path(a.outdir) / f"{name}{'_yup' if a.y_axis == 'up' else ''}.json"
+    out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    s = [r["s"] for r in res["sections"]]
+    print(f"{out.name}: 断面 {len(s)} 個（形状 {len(res['shapes'])} 種）、"
+          f"s = {min(s):.4f} … {max(s):.4f}")
 
 
 if __name__ == "__main__":

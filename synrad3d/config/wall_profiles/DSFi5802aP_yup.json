@@ -1,12 +1,12 @@
 {
- "_note": "step_duct_to_wall.py で DSFi5802aP.stp（真空領域の 3D モデル）から作った DSFi5802aP の断面列。s はラティスの s [m]（上流端のフランジ面 s = 1601.7775、ビームは +s 向き）。x はラティスの x（+ がリング外側）、y は 下向き（ラティスの右手系）。壁で分かれている区間は軌道を含む蓄積ビームチャネルだけ。",
+ "_note": "step_duct_to_wall.py で DSFi5802aP.stp（真空領域の 3D モデル）から作った DSFi5802aP の断面列。s はラティスの s [m]（上流端のフランジ面 s = 1601.7775、ビームは +s 向き）。x はラティスの x（+ がリング外側）、y は 上向き。壁で分かれている区間は軌道を含む蓄積ビームチャネルだけ。",
  "source": "DSFi5802aP.stp",
  "ring": "LER",
  "settings": {
   "s_up_m": 1601.7775,
   "length_mm": 5802.0,
   "x_lattice": "−x_STEP",
-  "y_axis": "down"
+  "y_axis": "up"
  },
  "sections": [
   {

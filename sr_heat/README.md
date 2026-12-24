@@ -102,7 +102,7 @@ python thin_shell_edge.py 'prod/her_on_corr/s*/photons.npz' --s 0.5765,0.5795 --
 ## 6. `add_gasket.py`:ガスケットの出っ張り
 
 ```bash
-python add_gasket.py ../synrad3d/wall/sler_1802_60_1_ydown.wall3d work.wall3d --s 2930.0741 --h 0.1 --t 1.0
+python add_gasket.py ../synrad3d/wall/sler_1802_60_1.wall3d work.wall3d --s 2930.0741 --h 0.1 --t 1.0
 ```
 
 s の ±t/2 に、その場所の断面を全周で h だけ内側へ寄せた断面を置きます（元の wall は変えない）。
