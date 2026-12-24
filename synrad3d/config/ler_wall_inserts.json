@@ -72,6 +72,11 @@
     ],
     "_extra_labels_note": "図面から取れないマスクを記入（H##）として足す: block_s = そのパイプの上流・下流のフランジの s、side = \"+\" / \"-\"、H = 高さ [mm]。drawn_block を書くと、そのブロックの dim 画層の線（block_s の範囲）の形を使い、頂点を H に合わせる。無ければ記入だけのマスクと同じテンプレートで、gLt = フランジ→マスク下流端・マスクの長さ・上流端の斜面 [mm]（アーク部の標準は 55/170/20）"
   },
+  "_extra_joints_note": "ダクトのブロックの中にあるつなぎ目（joint_list.py が一覧に足す）。s = ガスケットの中央 [m]",
+  "extra_joints": [
+    {"s": 2929.8741, "name": "D02V1 upstream 500 mm pipe out / bellows in", "tolerance": 0.001, "note": "inside block PMD02V1_1500aP"},
+    {"s": 2930.0741, "name": "D02V1 bellows out / D02V1 in", "tolerance": 0.001, "note": "inside block PMD02V1_1500aP"}
+  ],
   "inserts": [
     {
       "name": "IR (STEP)",

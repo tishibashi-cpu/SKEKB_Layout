@@ -1070,6 +1070,21 @@ python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json
  "at_elements": ["CA?F?P*", "CA?ORP*"], "beam_direction": 1, "replace": true, "guard": 0.0}
 ```
 
+## 6f. フランジのつなぎ目の一覧（`joint_list.py`）
+
+wall file には断面の形しか無く、フランジのつなぎ目（ガスケット）の位置は残りません（同じ断面が続くダクトは
+まとめて書かれます）。`joint_list.py` は wall file と同じダクトの並びから、両端のフランジ面の位置を CSV に書き出します。
+
+```bash
+python joint_list.py sler_1802_60_1.dispog -o sler_1802_60_1_joints.csv
+```
+
+列は s [m]、名前、tolerance [m]（位置の確かさの目安）、備考です。Shinku の `shinku-joints` がそのまま読み、
+直接光が当たるつなぎ目をパワーの順に並べます。位置が確かなのは平面図から拾ったダクトの端で（数 mm）、
+磁石や前後のダクトから推定したものは 50〜200 mm、詰まっている所ではそれ以上ずれることがあります。
+コリメータのブロックや QCS の内側のつなぎ目は、台帳に無いので入りません。分かっているものは
+`config/<ring>_wall_inserts.json` の `extra_joints` に足します（いまは D02V1 の上流の 2 か所）。
+
 ## 7. 運用上の注意
 
 - 生成した wall の **s は Bmad ラティスの s と一致**している必要があります（dispog の s が

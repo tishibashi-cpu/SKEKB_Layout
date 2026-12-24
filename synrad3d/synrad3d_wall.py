@@ -1185,6 +1185,8 @@ def duct_layout(elements, component, blocks=None):
         n_drop = sum(1 for i in plan if i not in anchor_pos)
         plan = {i: v for i, v in plan.items() if i in anchor_pos}
         joints, squeezed, overlaps = place(anchor_pos)
+    for i, r in enumerate(rows):              # 位置の出どころ（joint_list.py が使う）
+        r["how"] = m[i][2] if i in plan else "magnet" if i in mag_pos else "between"
     js = sorted(joints)
     stats = {"rows": len(rows), "anchors": len(mag_pos), "circ": circ,
              "joint_median": js[len(js) // 2] if js else 0.0,
