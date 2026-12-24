@@ -250,22 +250,21 @@ class _WingSide:
 def _load_library():
     """wall_shapes.json を読む。'_' 始まりのキー（注記）は落とす。
 
-    --ir-variant ydown（ラティスの右手系で +y が下向き）のときは、上下対称でない形状
-    （片側だけに刃がある垂直コリメータなど）を上下反転して返す。ライブラリの形状は
-    CAD の断面図どおり +y が上向きで書いてある前提。"""
+    ライブラリの形状は CAD の断面図どおり +y が上向きで書いてある。wall は SAD の
+    ラティスの座標（+y が下向き）なので、上下対称でない形状（片側だけに刃がある垂直
+    コリメータなど）を上下反転して返す。"""
     raw = _load("wall_shapes.json", {}) or {}
     lib = {k: v for k, v in raw.items() if not k.startswith("_")}
-    if IR_VARIANT == "ydown":
-        keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
-        for v in lib.values():
-            ov = [o for o in (v.get("overlays") or []) if o in lib]
-            polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
-            for o in ov:
-                mir = polys[o] * [1, -1]
-                if any(len(polys[q]) == len(mir) and
-                       set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
-                    keep.add(o)
-        lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
+    keep = set()      # 上下に対になったサブチェンバ（水平コリメータの上下ローブ）はそのまま
+    for v in lib.values():
+        ov = [o for o in (v.get("overlays") or []) if o in lib]
+        polys = {o: np.round(np.array(_shape_polygon(lib[o], 1.0)) * 1e6) for o in ov}
+        for o in ov:
+            mir = polys[o] * [1, -1]
+            if any(len(polys[q]) == len(mir) and
+                   set(map(tuple, polys[q])) == set(map(tuple, mir)) for q in ov if q != o):
+                keep.add(o)
+    lib = {k: (v if k in keep else _mirror_y(v)) for k, v in lib.items()}
     return lib
 
 
@@ -825,7 +824,18 @@ def _find_config_file(name, base_dir):
     return base_dir / path
 
 
-IR_VARIANT = ""   # --ir-variant で設定。sections_file の名前に _<variant> を付けて読む
+# wall の座標の説明（wall file の先頭に書く）。Shinku は "! up = -y" を読む
+FRAME_LINES = [
+    "! Coordinates: x, y, s [m] of the SAD lattice (right-handed), relative to the reference orbit.",
+    "! Seen along +s with up at the top, +x points to the right (outside of the ring) and +y points down.",
+    "! up = -y",
+]
+
+
+def _y_axis_of(data):
+    """断面列ファイルの y の向き（"up" / "down"）。書かれていなければ None。"""
+    t = str((data.get("settings") or {}).get("y_axis", ""))
+    return "down" if "down" in t or "下向き" in t else "up" if "up" in t or "上向き" in t else None
 
 
 def _expand_sections_files(inserts, base_dir, elements, notes):
@@ -842,16 +852,15 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
             continue
         name = ins.get("name", "STEP")
         fname = ins["sections_file"]
-        if IR_VARIANT:                        # --ir-variant ydown → IR_LER_step_ydown.json
-            q = Path(fname)
-            fname = str(q.with_name(f"{q.stem}_{IR_VARIANT}{q.suffix}"))
-            name = f"{name} [{IR_VARIANT}]"
         path = _find_config_file(fname, base_dir)
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             notes.append(f"{name}: 読み込み失敗 ({e})")
             continue
+        if _y_axis_of(data) == "up":          # 前の作り方の断面列など
+            raise ValueError(f"{path}: +y が上向きの断面列です。wall は +y が下向き（SAD のラティスの"
+                             "座標）なので使えません。作り直してください（README「座標と上下の向き」）")
         if ins.get("at_elements"):
             # 1 台分の相対の断面列（s = 中心からの距離）を、dispog の要素の位置（中心）に置く
             # （加速空洞など。rf_cavity_to_wall.py の出力）
@@ -1653,6 +1662,7 @@ def write_wall_file(dispog_path: str, ring: str, out_path: str,
 
     lines = []
     lines.append(f"! Synrad3D wall file (auto-generated) ring={ring}")
+    lines += FRAME_LINES
     lines.append(f"! sections={len(sections)}  shapes={len(used)}")
     if placeholders:
         lines.append("! NOTE: 次の断面コードは仮形状です。wall_shapes.json で定義してください:")
@@ -1764,13 +1774,13 @@ def _main(argv=None):
                    help="頂点規則に違反した形状があっても wall file を書き出す（確認用）")
     p.add_argument("--include-fake", action="store_true",
                    help="--update-collimators: FPM*（実機なしのマーカー）も取り込む")
-    p.add_argument("--ir-variant", default="",
-                   help="STEP の IR 断面ファイルの別版を使う（例: ydown → IR_<RING>_step_ydown.json）")
+    p.add_argument("--ir-variant", default=None, help=argparse.SUPPRESS)     # 前の名前
     p.add_argument("--placement", choices=["duct", "element"], default="duct",
                    help="断面の置き方: duct=ダクト両端（既定）/ element=要素ごとに 1 つ（旧方式）")
     a = p.parse_args(argv)
-    global IR_VARIANT
-    IR_VARIANT = a.ir_variant
+    if a.ir_variant is not None:
+        p.error("--ir-variant は廃止しました。前の ydown 版が標準になったので、何も付けずに実行してください"
+                "（README「座標と上下の向き」）")
 
     if a.check_shapes:
         res = check_library()

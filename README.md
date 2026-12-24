@@ -555,9 +555,10 @@ dispog の s と Duct_Table の断面コードから、Bmad/Synrad3D の `wall_f
 ```bash
 cd synrad3d
 python synrad3d_wall.py ../sler_1802_60_1.dispog -o wall/sler_1802_60_1.wall3d
-# IR の垂直方向を下向き（+y = 下）にした版（Xsuite と向きを確認中のため 2 種類作れる）
-python synrad3d_wall.py ../sler_1802_60_1.dispog --ir-variant ydown -o wall/sler_1802_60_1_ydown.wall3d
 ```
+
+wall file は SAD のラティスの座標（+x がリング外側、**+y が実物の下向き**）です。CAD は上が上のまま
+作れば、スクリプトが変換します（→ `synrad3d/README.md` の 5 章）。前の `_ydown` 版がこれです。
 
 * `synrad3d_wall.py` … wall file 本体の生成。断面は各ダクトの両端（フランジ位置）に置く
 * `dxf_to_wall.py` … CAD で切った断面 DXF を形状ライブラリに取り込む

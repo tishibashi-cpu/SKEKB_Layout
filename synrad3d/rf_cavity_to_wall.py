@@ -7,15 +7,15 @@ z に垂直な面で切った断面を、空洞中心からの距離 [m] を s �
 書き出す。差し込み台帳では "at_elements" で dispog の空洞の要素（長さ 0 の CAVI、
 位置 = 空洞の中心）を指定し、その全台に同じ断面列を置く（synrad3d_wall.py が展開する）。
 
-座標の対応: x_lattice = xsign * x_STEP、y = y_STEP（通常版、上向き）、
-_ydown 版は y = −y_STEP。s = s_center + beam_direction * z。
+座標の対応: x_lattice = xsign * x_STEP、y = −y_STEP（下向き。SAD のラティスの座標）。
+s = s_center + beam_direction * z。
 いまの 2 つのモデルは軸対称なので、向きは結果に影響しない。
 
 使い方:
   python rf_cavity_to_wall.py ARES.stp
   python rf_cavity_to_wall.py SCC.stp
 
-出力: config/wall_profiles/<name>.json と <name>_ydown.json
+出力: config/wall_profiles/<name>.json
 
 必要なパッケージ: cadquery-ocp, shapely, numpy
 """
@@ -71,15 +71,14 @@ def sample(solids, lo, hi, coarse=10.0, fine=0.5, tol=0.02):
     return keep
 
 
-def build(path, y_down, name=None, xsign=1.0):
+def build(path, name=None, xsign=1.0):
     solids = st.load_solids(path)
     lo = min(s[1][2] for s in solids); hi = max(s[2][2] for s in solids)
     name = name or Path(path).stem
-    ysign = -1.0 if y_down else 1.0
     secs = sample(solids, lo, hi)
     shapes, sections, by_geom = {}, [], {}
     for z, poly in secs:
-        p = shp_scale(poly, xfact=xsign * 1e-3, yfact=ysign * 1e-3, origin=(0, 0))
+        p = shp_scale(poly, xfact=xsign * 1e-3, yfact=-1e-3, origin=(0, 0))
         v, _sym = pp.poly_to_shape(np.array(p.exterior.coords)[:-1])
         key = json.dumps(v)
         if key not in by_geom:
@@ -94,10 +93,10 @@ def build(path, y_down, name=None, xsign=1.0):
     return {
         "_note": (f"rf_cavity_to_wall.py で {Path(path).name} から作った空洞 1 台分の断面列。"
                   "s は空洞中心からの距離 [m]（relative）。差し込み台帳の at_elements で"
-                  "空洞の要素の位置に置く。y は " + ("下向き（_ydown）" if y_down else "上向き")),
+                  "空洞の要素の位置に置く。y は 下向き（SAD のラティスの座標）"),
         "source": Path(path).name,
         "relative": True,
-        "settings": {"z_range_mm": [round(lo, 3), round(hi, 3)], "y_axis": "down" if y_down else "up"},
+        "settings": {"z_range_mm": [round(lo, 3), round(hi, 3)], "y_axis": "down"},
         "sections": sections,
         "shapes": shapes,
     }
@@ -111,13 +110,12 @@ def _main(argv=None):
     a = p.parse_args(argv)
     name = a.name or Path(a.step).stem
     out = Path(a.outdir); out.mkdir(parents=True, exist_ok=True)
-    for yd, suf in ((False, ""), (True, "_ydown")):
-        d = build(a.step, yd, name)
-        f = out / f"{name}{suf}.json"
-        f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-        rs = [max(abs(x) for x, _ in sh["v"]) * 1e3 for sh in d["shapes"].values()]
-        print(f"{f}: {len(d['sections'])} 断面（形状 {len(d['shapes'])} 種）、"
-              f"z = {d['settings']['z_range_mm']} mm、半径 {min(rs):.1f}–{max(rs):.1f} mm")
+    d = build(a.step, name)
+    f = out / f"{name}.json"
+    f.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    rs = [max(abs(x) for x, _ in sh["v"]) * 1e3 for sh in d["shapes"].values()]
+    print(f"{f}: {len(d['sections'])} 断面（形状 {len(d['shapes'])} 種）、"
+          f"z = {d['settings']['z_range_mm']} mm、半径 {min(rs):.1f}–{max(rs):.1f} mm")
 
 
 if __name__ == "__main__":
