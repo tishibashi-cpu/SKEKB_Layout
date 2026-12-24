@@ -15,6 +15,7 @@ sr_heat/
 ├── sr_wall_analytic.py  弧からの SR が下流の壁に落とす線パワー密度（解析式、影も光線ごとに判定）
 ├── add_gasket.py        wall file にガスケットの出っ張りを足した作業用の写しを作る
 ├── wall_heat3d.py       壁の部品（ガスケット + フランジなど）の 3 次元の定常の熱伝導（有限体積法）
+├── flange_pair_heat3d.py  ガスケットを両側のフランジで挟んだ所の 3 次元の熱伝導（冷却する側を選べる）
 ├── thin_shell_edge.py   薄い円筒の端面（段差など）に SR が当たるときの温度（2 次元、Fourier 級数）
 └── water.py             冷却水の膜の熱伝達率（Gnielinski の式）
 ```
@@ -38,7 +39,7 @@ synrad3d の出力の先頭の `photon_number_factor` (f) を使い、1 光子�
 1. synrad3d を流す（`wall_file`、`ix_ele_track_start/end`、`num_photons`、`random_seed` などは普通に）。
    部品の形を変えて調べたいときは、先に `add_gasket.py` で wall の写しを作る
 2. `python reduce_dat.py run_dir` で `run_dir/photons.npz` を作る（`synrad3d.dat` は消える。残すなら `--keep`）
-3. 部品に応じて `wall_heat3d.py` か `thin_shell_edge.py` を流す
+3. 部品に応じて `wall_heat3d.py`、`flange_pair_heat3d.py`、`thin_shell_edge.py` のどれかを流す
 4. 解析式と比べるなら `sr_wall_analytic.py`
 
 ## 3. `sr_wall_analytic.py`:解析式
@@ -109,11 +110,30 @@ s の ±t/2 に、その場所の断面を全周で h だけ内側へ寄せた�
 synrad3d の `shape_def` は頂点が 100 個までなので、円弧は既定で 12 本の線にします
 （半径 45 mm の円弧で最大 0.05 mm 内側にずれる。直線の部分は正確）。
 
-## 7. 使った例（2026-12）
+## 7. `flange_pair_heat3d.py`:両側のフランジで挟んだガスケット
+
+`wall_heat3d.py` は下流側のフランジだけを解きます。こちらは上流側にも同じ形のフランジを鏡映しに置きます。
+
+- 座標:u = 0 がガスケットの上流の面、w はガスケットの上面からの深さ。`--length`、`--neck`、`--water` は
+  ガスケットの面から外へ、フランジの壁の面から奥へ測り、両側に同じものを置く
+- `--cool both|up|down` で水を流す側を選ぶ（up = 上流側）。ガスケットの両面に接触の熱抵抗 1/`--h-contact`
+- 光子の glob は複数書ける。1 つの glob の中はシードの平均、glob どうしは足し合わせる
+  （光源の磁石を分けて流したとき）
+- 出っ張りの面に当たった熱は、深さの向きに一様にならす。マスクの影が面の一部にかかるときは `--face-as-hit`
+- `--cell` は角の付近のセルの大きさ（既定 0.025 mm）。0.0125 mm にして収束を確かめる
+- 確かめたこと:一様に加熱した板の厳密解と 0.1%、水へ出る熱と入れた熱が一致。約 60 万セル、1 コアで約 20 秒（pyamg あり）
+
+```bash
+python flange_pair_heat3d.py 'runs/magnet1/s*/photons.npz' 'runs/magnet2/s*/photons.npz' \
+    --s-face 2930.0736 --x-wall -110 --protrusion 0.1 --gasket 1 --k-gasket 390 --k-body 320 --h-contact 3e4 \
+    --length 54 --depth 25 --neck 34,49,7.5 --water 0.5,7.5 --h-water 9000 --cool both --out T.npz
+```
+
+## 8. 使った例（2026-12）
 
 | 部品 | 道具 | 結果（1 A、冷却水から） |
 |---|---|---|
-| LER、BLB3RP の下流、ベローズと D02V1 のあいだのガスケット（Cu、フランジ Cr-Cu、水 5 L/min、反射なし） | `sr_wall_analytic.py`、`add_gasket.py`、`wall_heat3d.py` を両側のフランジに広げたもの（注） | ガスケットに 0.58 W（出っ張り 0.1 mm で 2.01 W）。ガスケットの最高温度は、両側冷却で 8.1 K（14.9 K）、ベローズ側だけの冷却で 15.4 K（22.2 K） |
+| LER、BLB3RP の下流、ベローズと D02V1 のあいだのガスケット（Cu、フランジ Cr-Cu、水 5 L/min、反射なし） | `sr_wall_analytic.py`、`add_gasket.py`、`flange_pair_heat3d.py` | ガスケットに 0.58 W（出っ張り 0.1 mm で 2.01 W）。ガスケットの最高温度は、両側冷却で 8.1 K（14.9 K）、ベローズ側だけの冷却で 15.4 K（22.2 K） |
 | HER / LER、QCS の BPM ベローズの φ21 → φ20 の段差（Cr-Cu、0.5 mm 厚、15 mm） | `thin_shell_edge.py` | 段差に 3.66 / 2.58 W。端は本体より 31.8 / 21.1 K 高い |
 
 注（ガスケットの例）:
@@ -124,5 +144,5 @@ synrad3d の `shape_def` は頂点が 100 個までなので、円弧は既定�
   絞る前に、広い範囲を少ない光子数で流して、どの磁石の光が届くかを確かめてください
 - `sr_wall_analytic.py` は、出口から壁まで曲げの無い磁石 1 台分の式です。間に別の偏向磁石がある光
   （ここでは BLX2RP の光）には使えません
-- 温度は、ガスケットの両側に同じ形のフランジを置いたモデルの値です。このモデルはこのフォルダには入っていません。
-  `wall_heat3d.py` は下流側のフランジだけを解くので、同じ値にはなりません
+- 温度は `flange_pair_heat3d.py` の値です（ガスケットの両側に同じ形のフランジ）。D02V1 側のフランジの実物の形は
+  確かめていません。`wall_heat3d.py` は下流側のフランジだけを解くので、同じ値にはなりません
