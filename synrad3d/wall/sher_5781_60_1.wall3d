@@ -2,7 +2,7 @@
 ! Coordinates: x, y, s [m] of the SAD lattice (right-handed), relative to the reference orbit.
 ! Seen along +s with up at the top, +x points to the right (outside of the ring) and +y points down.
 ! up = -y
-! sections=4434  shapes=1325
+! sections=4419  shapes=1325
 ! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
 !   ダクト両端配置: Component 1103 行、アンカー（磁石ダクト）600 本、つなぎ目の中央値 200 mm
 !   ダクトの位置を AutoCAD 図面から: 1010 本（長さが違い中心で合わせた 30 本、順序が矛盾して使わなかった 2 本）。残りは Component からの推定
@@ -1051,8 +1051,7 @@
 &place section = 392.61980, "FLG-HF DQ2309bE_in", "104x50" /
 &place section = 394.92870, "FLG-HF DMK_D12V4_in", "104x50" /
 &place section = 394.92880, "FLG-HF DQ2309bE_out", "104x50" /
-&place section = 394.92880, "FLG-HF PMD12V4_1500aE_in", "104x50" /
-&place section = 394.92880, "FLG-HF PMD12V4_1500aE_out", "104x50" /
+&place section = 394.92880, "FLG-HF PMD12V4_1500aE_in / FLG-HF PMD12V4_1500aE_out", "104x50" /
 &place section = 395.52914, "D12V4_in", "104x50" /
 &place section = 395.94014, "D12V4_tip", "D12V4" /
 &place section = 395.98014, "D12V4_tip", "D12V4" /
@@ -1128,9 +1127,7 @@
 &place section = 466.49580, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 466.69548, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 469.01348, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 469.01348, "FLG-HF PMD12V3_1500aE_in", "104x50" /
-&place section = 469.01348, "FLG-HF PMD12V3_1500aE_out", "104x50" /
-&place section = 469.01348, "FLG-HF DMK_D12V3_in", "104x50" /
+&place section = 469.01348, "FLG-HF PMD12V3_1500aE_in / FLG-HF PMD12V3_1500aE_out / FLG-HF DMK_D12V3_in", "104x50" /
 &place section = 469.91702, "D12V3_in", "104x50" /
 &place section = 470.32802, "D12V3_tip", "D12V3" /
 &place section = 470.36802, "D12V3_tip", "D12V3" /
@@ -1210,9 +1207,7 @@
 &place section = 542.16621, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 542.36588, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 544.68388, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 544.68388, "FLG-HF PMD12V2_1500aE_in", "104x50" /
-&place section = 544.68388, "FLG-HF PMD12V2_1500aE_out", "104x50" /
-&place section = 544.68388, "FLG-HF DMK_D12V2_in", "104x50" /
+&place section = 544.68388, "FLG-HF PMD12V2_1500aE_in / FLG-HF PMD12V2_1500aE_out / FLG-HF DMK_D12V2_in", "104x50" /
 &place section = 545.58743, "D12V2_in", "104x50" /
 &place section = 545.99843, "D12V2_tip", "D12V2" /
 &place section = 546.03843, "D12V2_tip", "D12V2" /
@@ -1288,9 +1283,7 @@
 &place section = 617.83662, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 618.03629, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 620.35429, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 620.35429, "FLG-HF PMD12V1_1500aE_in", "104x50" /
-&place section = 620.35429, "FLG-HF PMD12V1_1500aE_out", "104x50" /
-&place section = 620.35429, "FLG-HF DMK_D12V1_in", "104x50" /
+&place section = 620.35429, "FLG-HF PMD12V1_1500aE_in / FLG-HF PMD12V1_1500aE_out / FLG-HF DMK_D12V1_in", "104x50" /
 &place section = 620.95472, "D12V1_in", "104x50" /
 &place section = 621.36572, "D12V1_tip", "D12V1" /
 &place section = 621.40572, "D12V1_tip", "D12V1" /
@@ -1542,9 +1535,7 @@
 &place section = 902.00885, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 902.20853, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 904.52653, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 904.52653, "FLG-HF PMD09V4_1500aE_in", "104x50" /
-&place section = 904.52653, "FLG-HF PMD09V4_1500aE_out", "104x50" /
-&place section = 904.52653, "FLG-HF DMK_D09V4_in", "104x50" /
+&place section = 904.52653, "FLG-HF PMD09V4_1500aE_in / FLG-HF PMD09V4_1500aE_out / FLG-HF DMK_D09V4_in", "104x50" /
 &place section = 905.12753, "D09V4_in", "104x50" /
 &place section = 905.53853, "D09V4_tip", "D09V4" /
 &place section = 905.57853, "D09V4_tip", "D09V4" /
@@ -1618,9 +1609,7 @@
 &place section = 977.67926, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 977.87894, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 980.19694, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 980.19694, "FLG-HF PMD09V3_1500aE_in", "104x50" /
-&place section = 980.19694, "FLG-HF PMD09V3_1500aE_out", "104x50" /
-&place section = 980.19694, "FLG-HF DMK_D09V3_in", "104x50" /
+&place section = 980.19694, "FLG-HF PMD09V3_1500aE_in / FLG-HF PMD09V3_1500aE_out / FLG-HF DMK_D09V3_in", "104x50" /
 &place section = 981.09993, "D09V3_in", "104x50" /
 &place section = 981.51093, "D09V3_tip", "D09V3" /
 &place section = 981.55093, "D09V3_tip", "D09V3" /
@@ -1817,8 +1806,7 @@
 &place section = 1145.71211, "FLG-HF DQ2309bE_in", "104x50" /
 &place section = 1148.02101, "FLG-HF DMK_D09V2_in", "104x50" /
 &place section = 1148.02111, "FLG-HF DQ2309bE_out", "104x50" /
-&place section = 1148.02111, "FLG-HF PMD09V2_1500aE_in", "104x50" /
-&place section = 1148.02111, "FLG-HF PMD09V2_1500aE_out", "104x50" /
+&place section = 1148.02111, "FLG-HF PMD09V2_1500aE_in / FLG-HF PMD09V2_1500aE_out", "104x50" /
 &place section = 1148.62201, "D09V2_in", "104x50" /
 &place section = 1149.03301, "D09V2_tip", "D09V2" /
 &place section = 1149.07301, "D09V2_tip", "D09V2" /
@@ -1952,9 +1940,7 @@
 &place section = 1295.25852, "FLG-HF DB6348aE_out", "104x50" /
 &place section = 1295.45820, "FLG-HF DQ2318bE_in", "104x50" /
 &place section = 1297.77620, "FLG-HF DQ2318bE_out", "104x50" /
-&place section = 1297.77620, "FLG-HF PMD09V1_1500aE_in", "104x50" /
-&place section = 1297.77620, "FLG-HF PMD09V1_1500aE_out", "104x50" /
-&place section = 1297.77620, "FLG-HF DMK_D09V1_in", "104x50" /
+&place section = 1297.77620, "FLG-HF PMD09V1_1500aE_in / FLG-HF PMD09V1_1500aE_out / FLG-HF DMK_D09V1_in", "104x50" /
 &place section = 1298.67973, "D09V1_in", "104x50" /
 &place section = 1299.09073, "D09V1_tip", "D09V1" /
 &place section = 1299.13073, "D09V1_tip", "D09V1" /
@@ -2105,8 +2091,7 @@
 &place section = 1423.90440, "DSFai4150aE (STEP)", "DSFai4150aE_001" /
 &place section = 1423.99612, "FLG-HF DQFa1253dE_in", "FL_ab7c9f00" /
 &place section = 1424.04442, "FLG-HF DSFsbpm0130rE_out", "FL_b7388ec1" /
-&place section = 1424.04442, "FLG-HF DSFa0130aE_in", "FL_b7388ec1" /
-&place section = 1424.04442, "FLG-HF DSFa0130aE_out", "FL_b7388ec1" /
+&place section = 1424.04442, "FLG-HF DSFa0130aE_in / FLG-HF DSFa0130aE_out", "FL_b7388ec1" /
 &place section = 1425.32512, "FLG-HF DQFa1253dE_out", "FL_65015565" /
 &place section = 1425.36821, "FLG-HF DSF2734aE_in", "FL_5952f0e0" /
 &place section = 1428.02731, "FLG-HF DSFSEPT3_in", "FL_cde28ae2" /

@@ -1577,7 +1577,15 @@ def _flange_markers(sections, flanges, library, auto_cache, tol=2e-5):
         sid = "FL_" + hashlib.sha1(repr(v).encode()).hexdigest()[:8]
         auto_cache[sid] = sh
         adds.append((s, sid, name)); f["wall_marker"] = "補間した形の断面を追加"; n["interpolated"] += 1
-    new += adds
+    # 同じ s の目印は 2 つまでにし、3 つ目からは名前をまとめる（長さ 0 に縮めたダクトなど）。
+    # Synrad3D は同じ s の断面が 3 つ並ぶと読めない
+    merged: list = []
+    for t in sorted(adds, key=lambda t: t[0]):
+        if len(merged) > 1 and abs(merged[-2][0] - t[0]) < 1e-9 and merged[-1][1] == t[1]:
+            merged[-1] = (t[0], t[1], f"{merged[-1][2]} / {t[2]}")
+        else:
+            merged.append(t)
+    new += merged
     new.sort(key=lambda t: t[0])
     note = (f"フランジ（ダクト端）の目印 {len(flanges)} 個: 名前の付け替え {n['renamed']}、同じ形の断面を追加 "
             f"{n['copied']}、補間した形を追加 {n['interpolated']}、置けなかった {n['skipped']}"
