@@ -887,6 +887,32 @@ def _expand_sections_files(inserts, base_dir, elements, notes):
             notes.append(f"{name}: {data.get('source', path.name)} を {len(seen)} 台に配置"
                          f"（{', '.join(sorted(k[0] for k in seen))}）")
             continue
+        if ins.get("at_ducts"):
+            # ダクト 1 本分の断面列（z_mm = 下流端のフランジ面からの距離）を、名前の一致する
+            # すべてのダクトに置く。両端の位置はフランジの一覧（LAST_FLANGES）から取り、
+            # 図面と長さが少し違うときは全体を比例で合わせる（wiggler_ducts_to_wall.py の出力）
+            duct = data["ducts"][ins["duct"]]
+            bdir = float(ins.get("beam_direction", 1))
+            base = {k: v for k, v in ins.items()
+                    if k not in ("sections_file", "at_ducts", "duct", "beam_direction")}
+            faces = sorted((f["s_m"], f["face"], f["duct"]) for f in LAST_FLANGES
+                           if any(fnmatch.fnmatch(f["duct"], q) for q in ins["at_ducts"]))
+            pairs = [(a[0], b[0], a[2]) for a, b in zip(faces, faces[1:])
+                     if a[1] == "in" and b[1] == "out" and a[2] == b[2]]
+            for s0, s1, dname in pairs:
+                k = (s1 - s0) / float(duct["length_mm"])
+                if abs(k * 1e3 - 1.0) > 0.01:
+                    raise ValueError(f"{name}: {dname} の長さ {(s1 - s0) * 1e3:.0f} mm が断面列と合いません")
+                secs = []
+                for rec in duct["sections"]:
+                    sid = rec["shape"]
+                    sh = data["shapes"].get(sid)
+                    sh = dict(sh, _auto=f"{path.name}") if sh else None
+                    z = float(rec["z_mm"]) * k
+                    secs.append((s0 + z if bdir < 0 else s1 - z, sid, sh, name))
+                out.append(dict(base, name=f"{name} s={s0:.3f}", _secs=sorted(secs, key=lambda r: r[0])))
+            notes.append(f"{name}: {path.name} の {ins['duct']} を {len(pairs)} 本に配置")
+            continue
         circ = ins.get("circumference")
         if circ is None and elements:
             circ = max(float(e.s) + float(e.length or 0.0) for e in elements)
@@ -1551,7 +1577,15 @@ def _flange_markers(sections, flanges, library, auto_cache, tol=2e-5):
         sid = "FL_" + hashlib.sha1(repr(v).encode()).hexdigest()[:8]
         auto_cache[sid] = sh
         adds.append((s, sid, name)); f["wall_marker"] = "補間した形の断面を追加"; n["interpolated"] += 1
-    new += adds
+    # 同じ s の目印は 2 つまでにし、3 つ目からは名前をまとめる（長さ 0 に縮めたダクトなど）。
+    # Synrad3D は同じ s の断面が 3 つ並ぶと読めない
+    merged: list = []
+    for t in sorted(adds, key=lambda t: t[0]):
+        if len(merged) > 1 and abs(merged[-2][0] - t[0]) < 1e-9 and merged[-1][1] == t[1]:
+            merged[-1] = (t[0], t[1], f"{merged[-1][2]} / {t[2]}")
+        else:
+            merged.append(t)
+    new += merged
     new.sort(key=lambda t: t[0])
     note = (f"フランジ（ダクト端）の目印 {len(flanges)} 個: 名前の付け替え {n['renamed']}、同じ形の断面を追加 "
             f"{n['copied']}、補間した形を追加 {n['interpolated']}、置けなかった {n['skipped']}"

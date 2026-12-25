@@ -56,6 +56,10 @@
     ]
   },
   "inserts": [
+  {"name": "DSW3530 mask", "sections_file": "wall_profiles/HER_wiggler_ducts.json", "duct": "DSW3530", "at_ducts": ["DSW3530aE", "DSWb3530aE"], "beam_direction": -1, "replace": true, "guard": 0.0,
+   "_note": "下流端の SR マスク。平面図からは片側だけ約 100 mm の急な斜面になっていた。図面では左右とも約 515 mm"},
+  {"name": "DTWgk3400aE", "sections_file": "wall_profiles/HER_wiggler_ducts.json", "duct": "DTWgk3400", "at_ducts": ["DTWgk3400aE"], "beam_direction": -1, "replace": true, "guard": 0.0,
+   "_note": "104x50 から f90x220_St へのテーパー。平面図からは側壁のテーパーが取れず、下流端の −x 側に実物に無い H30 のマスクができていた"},
     {
       "name": "IR (STEP)",
       "sections_file": "wall_profiles/IR_HER_step.json",
