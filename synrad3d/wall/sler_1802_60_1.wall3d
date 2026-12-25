@@ -4,7 +4,7 @@
 ! up = -y
 ! sections=8464  shapes=1773
 ! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
-!   ダクト両端配置: Component 1177 行、アンカー（磁石ダクト）600 本、つなぎ目の中央値 200 mm
+!   ダクト両端配置: Component 1177 行、アンカー（磁石ダクト）603 本、つなぎ目の中央値 200 mm
 !   ダクトの位置を AutoCAD 図面から: 1072 本（長さが違い中心で合わせた 27 本、順序が矛盾して使わなかった 3 本）。残りは Component からの推定
 !   ダクトが入りきらず縮めた区間 25 か所: QR3P–DSFsrm0800aP, DSF1177aP–DSF1184aP, DSFa0150aP–DSFi5802aP, DTA0250aP–DTAg0306aP, QD3P.22–DSAelecgr2842aP, DSAi0608bP–QEAP.27, QEAP.28–DSAir2308bP, QD3P.24–DSAelec2842aP …
 !   磁石ダクト同士が重なり中点で接続 9 か所（最大 697 mm）
@@ -54,7 +54,7 @@
 !   ARES (STEP) CABORP: s=2199.5076..2200.0076 に 6 断面
 !   ARES (STEP) CAAORP: s=2202.6006..2203.1006 に 6 断面
 !   chicane NRP: s=658.4076..672.0976、14 点（dx 最大 134.8 mm）
-!   フランジ（ダクト端）の目印 2352 個: 名前の付け替え 104、同じ形の断面を追加 2149、補間した形を追加 79、置けなかった 20（MO 2096、ヘリコフレックス 256、不明 0、要確認 0）
+!   フランジ（ダクト端）の目印 2352 個: 名前の付け替え 104、同じ形の断面を追加 2149、補間した形を追加 79、置けなかった 20（MO 2090、ヘリコフレックス 262、不明 0、要確認 6）
 
 &place section = 0.00000, "IR (STEP)", "IRP_379" /
 &place section = 0.02701, "IR (STEP)", "IRP_380" /
@@ -285,7 +285,7 @@
 &place section = 2.35951, "IR (STEP)", "IRP_605" /
 &place section = 2.40951, "IR (STEP)", "IRP_606" /
 &place section = 3.17201, "IR (STEP)", "IRP_607" /
-&place section = 3.33626, "FLG-MO DQCSLaP_out", "IRP_607" /
+&place section = 3.33400, "FLG-HF DQCSLaP_out", "IRP_607" /
 &place section = 3.51649, "FLG-MO D-QKALP_in", "IRP_607" /
 &place section = 3.99999, "IR (STEP)", "IRP_607" /
 &place section = 5.01900, "plan", "f80" /
@@ -8171,7 +8171,7 @@
 &place section = 3005.42700, "plan", "f80" /
 &place section = 3012.30651, "IR (STEP)", "IRP_001" /
 &place section = 3012.36808, "FLG-MO D-QKARP_out", "IRP_001" /
-&place section = 3012.54831, "FLG-MO DQCSRaP_in", "IRP_001" /
+&place section = 3012.54950, "FLG-HF DQCSRaP_in", "IRP_001" /
 &place section = 3012.73351, "IR (STEP)", "IRP_001" /
 &place section = 3013.80601, "IR (STEP)", "IRP_002" /
 &place section = 3013.81101, "IR (STEP)", "IRP_003" /

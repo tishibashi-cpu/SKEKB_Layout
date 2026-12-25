@@ -305,8 +305,15 @@
     "round_mm": "径の丸め [mm]（既定 0.01）",
     "start_with": "base（既定）/ crest。s_start を谷から始めるか山から始めるか"
   },
+  "duct_ends": {
+    "_note": "両端の位置を IP からの s [m] で指定する（上流側は負。ビーム軸に沿った距離）。Duct_Table の長さは QCS を入れる前のダクトのものなので、図面の値を使う。QCS のダクトは両端ともデルタシール、IP チェンバーの端はシールの座がくぼんでいるので HF とする",
+    "DQCSLaE": {"s_in": 0.625, "s_out": 3.334, "flange": "HF", "section_in": "f21", "section_out": "f80", "note": "QCS のビームダクトの図面。デルタシール"},
+    "DQCSRaE": {"s_in": -3.757, "s_out": -0.625, "flange": "HF", "section_in": "f80", "section_out": "f21", "note": "QCS のビームダクトの図面。デルタシール"}
+  },
   "extra_joints": [
-    {"s": 1428.02731, "flange": "HF", "face": "in", "duct": "DSFSEPT3", "end_section": "65x48", "duct_KEKB": "yes", "note": "図面のブロックの上流端", "check": "図面では DSF2734aE（〜1428.188 m）の中。入射路（BT）のセプタムの端で、リングのつなぎ目か要確認"}
+    {"s": 1428.02731, "flange": "HF", "face": "in", "duct": "DSFSEPT3", "end_section": "65x48", "duct_KEKB": "yes", "note": "図面のブロックの上流端", "check": "図面では DSF2734aE（〜1428.188 m）の中。入射路（BT）のセプタムの端で、リングのつなぎ目か要確認"},
+    {"s": -0.482, "flange": "HF", "face": "in", "duct": "DIPaP", "end_section": "f20", "neighbor": "DQCSRaE_out", "neighbor_flange": "HF", "note": "IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）"},
+    {"s": 0.482, "flange": "HF", "face": "out", "duct": "DIPaP", "end_section": "f20", "neighbor": "DQCSLaE_in", "neighbor_flange": "HF", "note": "IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）"}
   ],
   "flange_overrides": {
     "_note": "フランジの種類（MO / HF）を端ごとに指定する（キーは <ダクト名 or GV-…>_<in|out>、in = 上流端）。断面コードからの推測と違う所だけ書く",
