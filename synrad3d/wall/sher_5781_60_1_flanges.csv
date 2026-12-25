@@ -1,7 +1,8 @@
 ﻿s_m,flange,face,duct,end_section,duct_KEKB,evidence,neighbor,neighbor_flange,bellows_type,check,wall_marker
-0.64913,MO,in,DQCSLaE,f80,,断面 f80,,,,,なし（前後の形が補間できない）
-2.06213,MO,out,DQCSLaE,f80,,断面 f80,D-QKALE_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
-3.51545,MO,in,D-QKALE,f80,,断面 f80,DQCSLaE_out,MO,f80_Cu(180),,同じ形の断面を追加
+0.482,HF,out,DIPaP,f20,,指定（差し込み台帳 extra_joints）: IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）,DQCSLaE_in,HF,,,なし（前後の形が補間できない）
+0.625,HF,in,DQCSLaE,f21,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,,,,,なし（前後の形が補間できない）
+3.334,HF,out,DQCSLaE,f80,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,D-QKALE_in,MO,f80_Cu(180),向かいの端が MO; ベローズの型が MO,同じ形の断面を追加
+3.51545,MO,in,D-QKALE,f80,,断面 f80,DQCSLaE_out,HF,f80_Cu(180),向かいの端が HF,同じ形の断面を追加
 4.90045,MO,out,D-QKALE,f80,,断面 f80,D-QLC2LE_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
 5.08038,MO,in,D-QLC2LE,f80,,断面 f80,D-QKALE_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
 7.16538,MO,out,D-QLC2LE,f80,,断面 f80,D-BLC1LE_in,MO,f80_Cu(180),,同じ形の断面を追加
@@ -2197,6 +2198,7 @@
 3009.09488,MO,in,D-QLC2RE-a,f80,,断面 f80,D-QLC2RE-b_out,MO,f80_Cu(180),,同じ形の断面を追加
 3011.09488,MO,out,D-QLC2RE-a,f80,,断面 f80,D-QKARE_in,MO,f80_Cu(180),,同じ形の断面を追加
 3011.2742,MO,in,D-QKARE,f80,,断面 f80,D-QLC2RE-a_out,MO,f80_Cu(180),,同じ形の断面を追加
-3012.3762,MO,out,D-QKARE,f80,,断面 f80,DQCSRaE_in,MO,f80_Cu(180),,同じ形の断面を追加
-3013.82952,MO,in,DQCSRaE,f80,,断面 f80,D-QKARE_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
-3015.51052,MO,out,DQCSRaE,f80,,断面 f80,,,,,補間した形の断面を追加
+3012.3762,MO,out,D-QKARE,f80,,断面 f80,DQCSRaE_in,HF,f80_Cu(180),向かいの端が HF,同じ形の断面を追加
+3012.5577,HF,in,DQCSRaE,f80,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,D-QKARE_out,MO,f80_Cu(180),向かいの端が MO; ベローズの型が MO,同じ形の断面を追加
+3015.6897,HF,out,DQCSRaE,f21,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,,,,,なし（前後の形が補間できない）
+3015.8327,HF,in,DIPaP,f20,,指定（差し込み台帳 extra_joints）: IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）,DQCSRaE_out,HF,,,なし（前後の形が補間できない）

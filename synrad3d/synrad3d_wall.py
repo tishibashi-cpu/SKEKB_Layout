@@ -1133,12 +1133,15 @@ def _fill_between(rows, anchors, circ):
     return joints, squeezed, overlaps
 
 
-def duct_layout(elements, component, blocks=None):
+def duct_layout(elements, component, blocks=None, duct_ends=None):
     """Component の各行に s_in / s_out [m] を付けて返す。戻り値 (rows, 統計)。
 
     blocks（plan_<RING>.json の "blocks"、AutoCAD 図面のダクトブロックの s 範囲）を
     渡すと、図面にあるダクトは図面の位置（両端＝フランジ面）に置き、それをアンカーに
-    して残りのダクトを並べる。"""
+    して残りのダクトを並べる。
+
+    duct_ends（差し込み台帳）は両端の位置を直に指定する {ダクト名: {"s_in", "s_out", …}}
+    （IP からの s [m]、上流側は負）。図面のブロックや Component の長さより優先する。"""
     pos = {}
     for e in elements:
         pos.setdefault(e.name.lstrip("-"), (float(e.s), float(e.length or 0.0)))
@@ -1158,6 +1161,20 @@ def duct_layout(elements, component, blocks=None):
             s, l = pos[r["mag"]]
             c = s + l / 2.0
             mag_pos[i] = (c - r["L"] / 2, c + r["L"] / 2)
+    fixed = {}
+    for name, q in (duct_ends or {}).items():
+        idx = [i for i, r in enumerate(rows) if r["duct"] == name]
+        if len(idx) != 1:
+            raise ValueError(f"duct_ends: {name} が Component に {len(idx)} 行あります（1 行だけのダクトに使う）")
+        a, b = float(q["s_in"]), float(q["s_out"])
+        if not a < b:
+            raise ValueError(f"duct_ends: s_in < s_out にしてください: {name}")
+        if b <= 0:                            # IP の上流。IP をまたぐダクトは s_in を負のまま並べる
+            a += circ; b += circ
+        fixed[idx[0]] = (a, b)
+        rows[idx[0]]["L"] = b - a
+        rows[idx[0]]["ends"] = q
+    mag_pos.update(fixed)
     if not mag_pos:
         raise ValueError("Component の磁石が dispog に 1 つもありません")
 
@@ -1171,17 +1188,19 @@ def duct_layout(elements, component, blocks=None):
             for key in ("s_in", "s_out"):
                 if r.get(key) is not None and r[key] >= circ:
                     r[key] -= circ
+                elif r.get(key) is not None and r[key] < 0 and "ends" in r:
+                    r[key] += circ
         return res
 
     joints, squeezed, overlaps = place(dict(mag_pos))
     plan = {}
     if blocks:
         m = _match_blocks(rows, blocks)
-        plan = {i: (a, b) for i, (a, b, _how) in m.items()}
+        plan = {i: (a, b) for i, (a, b, _how) in m.items() if i not in fixed}
         anchor_pos = dict(mag_pos); anchor_pos.update(plan)
-        weight = {i: (3 if i in plan else 1) for i in anchor_pos}
+        weight = {i: (100 if i in fixed else 3 if i in plan else 1) for i in anchor_pos}
         anchor_pos = _monotone_anchors(anchor_pos, weight, circ)
-        n_center = sum(1 for i, v in m.items() if v[2] == "center" and i in anchor_pos)
+        n_center = sum(1 for i, v in m.items() if v[2] == "center" and i in plan and i in anchor_pos)
         n_drop = sum(1 for i in plan if i not in anchor_pos)
         plan = {i: v for i, v in plan.items() if i in anchor_pos}
         joints, squeezed, overlaps = place(anchor_pos)
@@ -1311,6 +1330,12 @@ def _flange_list(units, circ, overrides=None, extra=None):
                          "duct_KEKB": "yes" if kekb else "",
                          "evidence": "KEKB" if kekb else (f"断面 {code}" if kind else "断面から決まらない"),
                          "_k": k, "_bel": _bellows_kind(comp)})
+            q = r.get("ends")                 # 位置を指定したダクト（種類・断面も指定できる）
+            if q:
+                e = ends[-1]
+                e["flange"] = q.get("flange", e["flange"])
+                e["end_section"] = q.get(f"section_{face}", code)
+                e["evidence"] = "指定（差し込み台帳 duct_ends）" + (f": {q['note']}" if q.get("note") else "")
     # 差し込み台帳の flange_overrides（"<ダクト名 or GV-…>_<in|out>": "MO" / "HF"）で指定した端
     for e in ends:
         v = (overrides or {}).get(f"{e['duct']}_{e['face']}")
@@ -1363,14 +1388,14 @@ def _extra_joint(q, circ, columns):
 
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
                       overrides=None, blocks=None, wing_minus=None, flange_overrides=None,
-                      extra_joints=None):
+                      extra_joints=None, duct_ends=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
 
     overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
     差し替える（null は「断面を置かない＝前後のダクトから補間」）。
     """
     overrides = overrides or {}
-    rows, st = duct_layout(elements, component, blocks)
+    rows, st = duct_layout(elements, component, blocks, duct_ends)
     items, overridden = [], []
     for r in rows:
         if not r["duct"] or r.get("s_in") is None:
@@ -1588,7 +1613,9 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
                                               wing_minus,
                                               {k: v for k, v in (ins_cfg.get("flange_overrides") or {}).items()
                                                if not k.startswith("_")},
-                                              ins_cfg.get("extra_joints"))
+                                              ins_cfg.get("extra_joints"),
+                                              {k: v for k, v in (ins_cfg.get("duct_ends") or {}).items()
+                                               if not k.startswith("_")})
         # 左右反転したダクトの s 範囲（差し込みの断面をそろえるため）
         _ins = {}
         for s_, sid_, lab_ in raw:

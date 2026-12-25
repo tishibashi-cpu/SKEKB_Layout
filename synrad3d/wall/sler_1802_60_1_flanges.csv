@@ -1,8 +1,8 @@
 ﻿s_m,flange,face,duct,end_section,duct_KEKB,evidence,neighbor,neighbor_flange,bellows_type,check,wall_marker
-1.92304,MO,out,DIPaP,f80,,断面 f80,DQCSLaP_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
-2.10326,MO,in,DQCSLaP,f80,,断面 f80,DIPaP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
-3.33626,MO,out,DQCSLaP,f80,,断面 f80,D-QKALP_in,MO,f80_Cu(180),,同じ形の断面を追加
-3.51649,MO,in,D-QKALP,f80,,断面 f80,DQCSLaP_out,MO,f80_Cu(180),,同じ形の断面を追加
+0.482,HF,out,DIPaP,f20,,指定（差し込み台帳 duct_ends）: IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）,DQCSLaP_in,HF,f80_Cu(180),ベローズの型が MO,なし（前後の形が補間できない）
+0.625,HF,in,DQCSLaP,f21,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,DIPaP_out,HF,f80_Cu(180),ベローズの型が MO,なし（前後の形が補間できない）
+3.334,HF,out,DQCSLaP,f80,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,D-QKALP_in,MO,f80_Cu(180),向かいの端が MO; ベローズの型が MO,同じ形の断面を追加
+3.51649,MO,in,D-QKALP,f80,,断面 f80,DQCSLaP_out,HF,f80_Cu(180),向かいの端が HF,同じ形の断面を追加
 5.1995,MO,out,D-QKALP,f80,,断面 f80,D-BLC1LP1_in,MO,f80_Cu(180),,同じ形の断面を追加
 5.37994,MO,in,D-BLC1LP1,f80,,断面 f80,D-QKALP_out,MO,f80_Cu(180),,同じ形の断面を追加
 7.19995,MO,out,D-BLC1LP1,f80,,断面 f80,D-BLC1LP2_in,MO,f80_Cu(180),,同じ形の断面を追加
@@ -2347,7 +2347,7 @@
 3008.37746,MO,in,D-BLCWRP,f80,,断面 f80,D-BLC1RP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3010.92748,MO,out,D-BLCWRP,f80,,断面 f80,D-QKARP_in,MO,f80_Cu(180),,なし（前後の形が補間できない）
 3011.10804,MO,in,D-QKARP,f80,,断面 f80,D-BLCWRP_out,MO,f80_Cu(180),,なし（前後の形が補間できない）
-3012.36808,MO,out,D-QKARP,f80,,断面 f80,DQCSRaP_in,MO,f80_Cu(180),,同じ形の断面を追加
-3012.54831,MO,in,DQCSRaP,f80,,断面 f80,D-QKARP_out,MO,f80_Cu(180),,同じ形の断面を追加
-3014.04931,MO,out,DQCSRaP,f80,,断面 f80,,,,,なし（前後の形が補間できない）
-3014.22953,MO,in,DIPaP,f80,,断面 f80,,,,,なし（前後の形が補間できない）
+3012.36808,MO,out,D-QKARP,f80,,断面 f80,DQCSRaP_in,HF,f80_Cu(180),向かいの端が HF,同じ形の断面を追加
+3012.5495,HF,in,DQCSRaP,f80,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,D-QKARP_out,MO,f80_Cu(180),向かいの端が MO; ベローズの型が MO,同じ形の断面を追加
+3015.6815,HF,out,DQCSRaP,f21,,指定（差し込み台帳 duct_ends）: QCS のビームダクトの図面。デルタシール,,,,,なし（前後の形が補間できない）
+3015.8245,HF,in,DIPaP,f20,,指定（差し込み台帳 duct_ends）: IP チェンバーの図面。シールの座がくぼんでいる（種類は推定）,,,,,なし（前後の形が補間できない）
