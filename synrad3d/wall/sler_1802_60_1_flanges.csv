@@ -2267,6 +2267,8 @@
 2924.4835,MO,in,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,DQX1720uP_out,MO,f90x220_Al-Ar(200),,名前を付け替え
 2929.17351,MO,out,DBTt4689aP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_in,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
 2929.37414,MO,in,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DBTt4689aP_out,MO,(f90x220_Cu-Ar(200)),,同じ形の断面を追加
+2929.87414,MO,out,D02V1_pipe500,f90x220_Ar,,指定（差し込み台帳 extra_joints）: PMD02V1_1500aP のブロックの中。上流の 500 mm のパイプの下流端,D02V1_in,MO,,,同じ形の断面を追加
+2930.07414,MO,in,D02V1,f90x220_Ar,,指定（差し込み台帳 extra_joints）: PMD02V1_1500aP のブロックの中。200 mm のベローズの下流、D02V1 の上流端,D02V1_pipe500_out,MO,,,同じ形の断面を追加
 2930.87414,MO,out,PMD02V1_1500aP,f90x220_Ar,,断面 f90x220_Ar,DSTct1500fP_in,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2930.87414,MO,in,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,PMD02V1_1500aP_out,MO,f90x220_Cu-Ar(200),,同じ形の断面を追加
 2931.07344,MO,out,DSTct1500fP,f90x220_Ar,,断面 f90x220_Ar,DSTt1540aP_in,MO,f90x220_Al-Ar(200),,同じ形の断面を追加

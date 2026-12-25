@@ -2,7 +2,7 @@
 ! Coordinates: x, y, s [m] of the SAD lattice (right-handed), relative to the reference orbit.
 ! Seen along +s with up at the top, +x points to the right (outside of the ring) and +y points down.
 ! up = -y
-! sections=8462  shapes=1773
+! sections=8464  shapes=1773
 ! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
 !   ダクト両端配置: Component 1177 行、アンカー（磁石ダクト）600 本、つなぎ目の中央値 200 mm
 !   ダクトの位置を AutoCAD 図面から: 1072 本（長さが違い中心で合わせた 27 本、順序が矛盾して使わなかった 3 本）。残りは Component からの推定
@@ -54,7 +54,7 @@
 !   ARES (STEP) CABORP: s=2199.5076..2200.0076 に 6 断面
 !   ARES (STEP) CAAORP: s=2202.6006..2203.1006 に 6 断面
 !   chicane NRP: s=658.4076..672.0976、14 点（dx 最大 134.8 mm）
-!   フランジ（ダクト端）の目印 2350 個: 名前の付け替え 104、同じ形の断面を追加 2147、補間した形を追加 79、置けなかった 20（MO 2094、ヘリコフレックス 256、不明 0、要確認 0）
+!   フランジ（ダクト端）の目印 2352 個: 名前の付け替え 104、同じ形の断面を追加 2149、補間した形を追加 79、置けなかった 20（MO 2096、ヘリコフレックス 256、不明 0、要確認 0）
 
 &place section = 0.00000, "IR (STEP)", "IRP_379" /
 &place section = 0.02701, "IR (STEP)", "IRP_380" /
@@ -7958,6 +7958,8 @@
 &place section = 2929.80000, "plan", "PL_828fe8fa" /
 &place section = 2929.81800, "plan", "PL_35b0d1c9" /
 &place section = 2929.81900, "plan", "f90x220_Ar_mx" /
+&place section = 2929.87414, "FLG-MO D02V1_pipe500_out", "f90x220_Ar_mx" /
+&place section = 2930.07414, "FLG-MO D02V1_in", "f90x220_Ar_mx" /
 &place section = 2930.16708, "D02V1_in", "f90x220_Ar_mx" /
 &place section = 2930.16708, "D02V1_in", "D02V1_colL:D02V1_lobeL@START" /
 &place section = 2930.16708, "D02V1_in", "D02V1_colR:D02V1_lobeR@START" /
