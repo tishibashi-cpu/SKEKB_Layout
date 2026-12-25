@@ -305,6 +305,9 @@
     "round_mm": "径の丸め [mm]（既定 0.01）",
     "start_with": "base（既定）/ crest。s_start を谷から始めるか山から始めるか"
   },
+  "extra_joints": [
+    {"s": 1428.02731, "flange": "HF", "face": "in", "duct": "DSFSEPT3", "end_section": "65x48", "duct_KEKB": "yes", "note": "図面のブロックの上流端", "check": "図面では DSF2734aE（〜1428.188 m）の中。入射路（BT）のセプタムの端で、リングのつなぎ目か要確認"}
+  ],
   "flange_overrides": {
     "_note": "フランジの種類（MO / HF）を端ごとに指定する（キーは <ダクト名 or GV-…>_<in|out>、in = 上流端）。断面コードからの推測と違う所だけ書く",
     "DTRg1860aE_out": "MO",

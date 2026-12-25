@@ -1278,7 +1278,7 @@ def _gv_code(text):
     return ""
 
 
-def _flange_list(units, circ, overrides=None):
+def _flange_list(units, circ, overrides=None, extra=None):
     """ダクト端・ゲートバルブ端ごとのフランジ（ガスケット）の一覧。units: [(row, parts)]
     （Component の順。ゲートバルブ・ストッパの行は parts = None）。
 
@@ -1344,11 +1344,26 @@ def _flange_list(units, circ, overrides=None):
     for e in ends:
         e.pop("_k"); e.pop("_bel"); e.pop("_gv", None)
         e["wall_marker"] = ""
-    return ends
+    return ends + [_extra_joint(q, circ, ends[0].keys()) for q in extra or []] if ends else ends
+
+
+def _extra_joint(q, circ, columns):
+    """差し込み台帳の extra_joints の 1 件を、フランジの一覧の 1 行にする（コリメータの
+    ブロックの中など、ダクトの並びからは出ないつなぎ目。s = ガスケットの中央 [m]）。"""
+    for k in ("s", "flange", "face", "duct"):
+        if k not in q:
+            raise ValueError(f"extra_joints: {k} がありません: {q}")
+    if q["flange"] not in ("MO", "HF") or q["face"] not in ("in", "out"):
+        raise ValueError(f"extra_joints: flange は MO / HF、face は in / out: {q}")
+    row = {c: str(q.get(c, "")) for c in columns}
+    row["s_m"] = round(float(q["s"]) % circ, 5)
+    row["evidence"] = "指定（差し込み台帳 extra_joints）" + (f": {q['note']}" if q.get("note") else "")
+    return row
 
 
 def duct_end_sections(elements, component, ducttype, library, auto_cache, placeholders,
-                      overrides=None, blocks=None, wing_minus=None, flange_overrides=None):
+                      overrides=None, blocks=None, wing_minus=None, flange_overrides=None,
+                      extra_joints=None):
     """各ダクトの入口・出口に断面を置いた (s, sid, label) の列とメモを返す。
 
     overrides: {ダクト名: 断面コード or null}。Duct_Type の断面コードを wall file 用に
@@ -1380,7 +1395,7 @@ def duct_end_sections(elements, component, ducttype, library, auto_cache, placeh
         elif (not r["duct"] and r.get("s_in") is not None
               and str((r.get("comp") or {}).get("GV", "") or "").strip() not in ("", "-")):
             units.append((r, None))           # ゲートバルブ・ストッパ（両端にフランジ）
-    LAST_FLANGES = _flange_list(units, st["circ"], flange_overrides)
+    LAST_FLANGES = _flange_list(units, st["circ"], flange_overrides, extra_joints)
 
     out = []
     wing_flipped: list = []
@@ -1572,7 +1587,8 @@ def build_sections(dispog_path: str, ring: str, placement: str = "duct"):
                                               auto_cache, placeholders, overrides, blocks,
                                               wing_minus,
                                               {k: v for k, v in (ins_cfg.get("flange_overrides") or {}).items()
-                                               if not k.startswith("_")})
+                                               if not k.startswith("_")},
+                                              ins_cfg.get("extra_joints"))
         # 左右反転したダクトの s 範囲（差し込みの断面をそろえるため）
         _ins = {}
         for s_, sid_, lab_ in raw:
