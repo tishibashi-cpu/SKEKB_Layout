@@ -1136,6 +1136,24 @@ python rf_cavity_to_wall.py SCC.stp      # → config/wall_profiles/SCC.json
  "at_elements": ["CA?F?P*", "CA?ORP*"], "beam_direction": 1, "replace": true, "guard": 0.0}
 ```
 
+## 6f. ウィグラー部のダクト（`wiggler_ducts_to_wall.py`）— DSW3530 のマスク、DTWgk3400aE
+
+平面図（6c）からは正しく取れないダクトを、図面の寸法から断面列にして置きます。
+
+| ダクト | 本数 | 平面図から作った形 | 図面の形（いまの wall） |
+|---|---|---|---|
+| DSW3530aE、DSWb3530aE | 6 | 下流端のマスクの斜面が、片側だけ約 100 mm と急 | 左右とも約 515 mm の斜面 |
+| DTWgk3400aE | 1 | 側壁のテーパーが無く、下流端の −x 側に実物に無い H30 のマスク | 半幅 80.1 → 46.2 mm の側壁のテーパー、下流端は 104x50 |
+
+```
+python wiggler_ducts_to_wall.py     # → config/wall_profiles/HER_wiggler_ducts.json
+```
+
+- 断面列は、下流端のフランジ面からの距離 `z_mm` で書きます。`shapes` に無い `shape` は断面コードです。
+- 置く位置は差し込み台帳の `"at_ducts"`（ダクト名、`*` `?` 可）で指定します。両端の位置はフランジの
+  一覧と同じで、図面の長さとの差（1 % まで）は比例で合わせます。`"duct"` はファイルの中の断面列の名前です。
+- DSW3530bE・DSWb3530bE のマスク（平面図から、左右とも約 495 mm）はそのままです。
+
 ## 7. 運用上の注意
 
 - 生成した wall の **s は Bmad ラティスの s と一致**している必要があります（dispog の s が
