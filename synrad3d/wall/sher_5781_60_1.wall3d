@@ -5,7 +5,7 @@
 ! sections=4431  shapes=1334
 ! 断面配置と差し込み（config/<ring>_wall_inserts.json）:
 !   ダクト両端配置: Component 1103 行、アンカー（磁石ダクト）598 本、つなぎ目の中央値 200 mm
-!   ダクトの位置を AutoCAD 図面から: 1009 本（長さが違い中心で合わせた 29 本、順序が矛盾して使わなかった 2 本）。残りは Component からの推定
+!   ダクトの位置を AutoCAD 図面から: 1010 本（長さが違い中心で合わせた 30 本、順序が矛盾して使わなかった 2 本）。残りは Component からの推定
 !   ダクトが入りきらず縮めた区間 27 か所: DSTts1120gE–QLC4LE, DSTtir1913aE–QLY2LE.1, QLY2LE.2–PMD01H3_1500aE, QLB2LE–BLB1LE, DSTi2300aE–DST1500aE, DSTi1800aE–DST1500fE, QT3TNE.2–DMK_D12V4, QF4E.6–DMK_D12H4 …
 !   磁石ダクト同士が重なり中点で接続 16 か所（最大 1317 mm）
 !   前後とつながるようにテーパーの向きを反転: DTFa1252aE, DTFig1062aE, DTOa0200aE, DTO0300aE
@@ -2268,12 +2268,12 @@
 &place section = 1495.11993, "FLG-HF DQKQX2E1E_out", "104x50" /
 &place section = 1495.31993, "FLG-HF DSKQX2E23E_in", "104x50" /
 &place section = 1499.91993, "FLG-HF DSKQX2E23E_out", "104x50" /
+&place section = 1500.10834, "FLG-HF DSF1230aE_in", "104x50" /
 &place section = 1500.16500, "plan", "104x50" /
 &place section = 1500.16600, "plan", "PL_5e1f15fc" /
 &place section = 1500.30000, "plan", "PL_1e55d92d" /
 &place section = 1500.30100, "plan", "104x50" /
-&place section = 1505.11963, "FLG-HF DSF1230aE_in", "104x50" /
-&place section = 1506.34963, "FLG-HF DSF1230aE_out", "104x50" /
+&place section = 1511.33834, "FLG-HF DSF1230aE_out", "104x50" /
 &place section = 1511.54933, "FLG-HF DSKQX2E21E_in", "104x50" /
 &place section = 1516.14933, "FLG-HF DSKQX2E21E_out", "104x50" /
 &place section = 1516.36033, "FLG-HF DQKQX2E2E_in", "104x50" /
