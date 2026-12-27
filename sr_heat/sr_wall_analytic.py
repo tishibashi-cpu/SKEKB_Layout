@@ -10,7 +10,7 @@
   * 影:その光が出口から s までのあいだで、上流の壁 (マスクの先端など) より内側を通るかを光線ごとに調べる
   * 縦の広がり (±1/γ ほど) とビームの大きさは入れない。縦に一様な壁 (縁がまっすぐなマスク) を仮定する
 
-    python sr_wall_analytic.py wall.wall3d --rho 79.994 --s-exit 2928.908 --E 4 --I 1 --side -x \\
+    python sr_wall_analytic.py wall.wall3d --rho 79.994 --s-exit 2928.908 --E 4 --I 1 --side=-x \\
         --from 2928.95 --to 2930.3 --at 2930.0741 --width 1.0
 """
 import argparse, math, re

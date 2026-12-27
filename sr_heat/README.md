@@ -68,7 +68,7 @@ synrad3d の出力の先頭の `photon_number_factor` (f) を使い、1 光子�
 面が小さい（数 mm）ときは両者は合います。
 
 ```bash
-python sr_wall_analytic.py wall.wall3d --rho 79.994 --s-exit 2928.908 --E 4 --I 1 --side -x \
+python sr_wall_analytic.py wall.wall3d --rho 79.994 --s-exit 2928.908 --E 4 --I 1 --side=-x \
     --from 2929.0 --to 2930.16 --at 2930.0741 --width 1.0
 ```
 

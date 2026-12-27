@@ -66,7 +66,7 @@ SuperKEKB メインリングのマグネット・ビームパイプ（ダクト�
   └─────────────────────────────────────────────┘
 
   すべての対応表・台帳は config/ にあり、人が編集できる。
-  xlsm を更新したら extract_config.py で config/ を作り直せる（第13章）。
+  xlsm を更新したら extract_config.py で config/ を作り直せる（第14章）。
 ```
 
 ---
@@ -92,9 +92,7 @@ skekb_layout/
     │   ── Duct_Table 書き出し（duct_table.py）で使う台帳 ──
     ├── {her,ler}_component.json   Component シート（行の背骨。Mag Type/IP,CCG/RP/VSW/GV/設置日 等）
     ├── {her,ler}_ducttype.json    Duct_Type シート（断面/注記/BPM/NEG 等。ダクト名で引く）
-    ├── {her,ler}_mag_others.json  Mag Others 列（手維持データを行位置で適用）
-    │
-    └── legacy/                    旧分割形式のファイル退避（参照用。実行には使われない）
+    └── {her,ler}_mag_others.json  Mag Others 列（手維持データを行位置で適用）
 
 synrad3d/                 Synrad3D wall 生成まわり一式（→ synrad3d/README.md）
 sr_heat/                  synrad3d の結果から SR の熱負荷と部品の温度を見積もる（→ sr_heat/README.md）
@@ -109,9 +107,10 @@ sr_heat/                  synrad3d の結果から SR の熱負荷と部品の�
 
 * **Python 3.9 以上**。
   * `.scr` 生成（`dispog2scr.py`）は **標準ライブラリのみ**で動きます（追加インストール不要）。
-  * Duct_Table 生成（`duct_table.py`）・wall 生成（`synrad3d/`）・config 再生成
-    （`extract_config.py`）は `openpyxl` が必要。`pip install -r requirements.txt` で
-    入ります（xlsm の VBA 解析まで行う場合は `oletools` も）。
+  * Duct_Table 生成（`duct_table.py`）と config 再生成（`extract_config.py`）は `openpyxl` が
+    必要。`pip install openpyxl` で入ります（xlsm の VBA 解析まで行う場合は `oletools` も）。
+  * wall 生成（`synrad3d/`）は `numpy` と `shapely` が必要（`pip install numpy shapely`）。
+    図面（DXF）の取り込みには `ezdxf`、STEP の取り込みには `cadquery-ocp` も使います。
 * **AutoCAD**（生成した `.scr` を読み込む）。AutoCAD 2027 for Mac と
   AutoCAD 2026 (Windows) で動作検証済み（前者の方が処理が速かったです）。
   Mac 版・Windows 版、日本語版・英語版のいずれでも動くよう作っています（→ 第7章）。
@@ -154,7 +153,7 @@ python dispog2scr.py  sler_1802_60_1.dispog  -o ./out
 > `オプション: クリアON / 配置後ロックON / 軌道円弧ON` のように現在の状態が表示されます。
 
 実行すると、配置数のサマリと **未解決要素**（対応表にブロックが無い要素）が
-表示されます。未解決が出たら第12章の手順で `config/` に追記します。
+表示されます。未解決が出たら第13章の手順で `config/` に追記します。
 `✓ 全要素のブロックを解決しました` と出れば対応表は完全です。
 
 **座標変換**：dispog の `OGx, OGy`［m］を `X = OGx × (-1000)`、`Y = OGy × (-1000)`
@@ -448,7 +447,7 @@ python dispog2scr.py sler_1802_60_1.dispog --no-arc -o ./out
 
 **最重要ポイント＝基点（原点）を崩さないこと。** ダクトブロックは要素の座標に
 同じ基点で挿入され、ビームラインからのオフセットは**ブロック内部の図形位置**として
-焼き込まれています（→ 11.2）。`WBLOCK` で書き出した DWG はブロック基点が原点に
+焼き込まれています（→ 12.2）。`WBLOCK` で書き出した DWG はブロック基点が原点に
 なるので、これをベースに合成すれば基点管理が自動的に正しく保たれます。
 
 1. **元ブロック2つを DWG に書き出す**：ブロック定義のある図面で
@@ -520,7 +519,7 @@ python duct_table.py --ler sler_1802_60_1.dispog -o Duct_Table.xlsx
   引く（通常行の細いグリッド線とは区別）
 
 台帳（Component / Duct_Type / Mag Others）は dispog に無い手維持データです。最新の
-xlsm が出たら `python extract_config.py <xlsm>` で再生成できます（第13章）。
+xlsm が出たら `python extract_config.py <xlsm>` で再生成できます（第14章）。
 
 > **なぜ `*_component.json` と `*_ducttype.json` は分けてあるのか（1本化しない理由）**
 > 2つは対応の向きが違います。`component` は **1行＝1ダクト設置**で、同じ断面のダクトが
@@ -671,7 +670,7 @@ PA≈9.7 W/mm²。
 
 `{her,ler}` はリング別（HER 用 / LER 用）に同じ構造で 2 つあります。
 
-### 11.1 `settings.json` — 幾何・レイヤ・色・挿入書式・クリア設定
+### 12.1 `settings.json` — 幾何・レイヤ・色・挿入書式・クリア設定
 
 主な項目：
 
@@ -684,7 +683,7 @@ PA≈9.7 W/mm²。
   `element_suffix`（E/P）、名前ラベルのオフセット方向、除外規則、QC のサンプリングなど。
 - `clear.unlock_common`：クリア時にアンロックする共通レイヤ。
 
-### 11.2 `.scr` 生成で使う対応表
+### 12.2 `.scr` 生成で使う対応表
 
 **`{her,ler}_ducts.json`** … 要素名 → **挿入するダクトブロック名リスト**。1ファイル
 完結の単一マップで、ブロック名は `_Or`（オーダー済み）も含む**最終名**です。
@@ -725,9 +724,8 @@ PA≈9.7 W/mm²。
 > `*_mag_overrides.csv` の 6 種に分かれていました。現行ラティスでは DuctBN 表と
 > overrides は一度も使われていない（直接マップが全要素をカバーしている）ことを
 > 確認したうえで、ダクトは 1 ファイル、マグネットは 1 ファイル（2 節）に統合しました。
-> 旧ファイルは `config/legacy/` に保存してあり、実行には使われません。
 
-### 11.3 Duct_Table 生成で使う台帳
+### 12.3 Duct_Table 生成で使う台帳
 
 **`{her,ler}_component.json`** … Component シートそのもの（**表の行の背骨**）。
 Mag Name / Mag Type / Duct Name / IP,CCG / RP / VSW / GV / Bellows / 各設置日 など、
@@ -744,16 +742,16 @@ NEG など）。ダクト名で引きます。例：
 リスト）を**行位置で**保持。手作業の例外で特定行へ振り分けられた手維持データのため、
 計算で作らず台帳として持っています。
 
-### 11.4 wall 生成で使うライブラリ
+### 12.4 wall 生成で使うライブラリ
 
 Synrad3D wall 生成で使う `wall_shapes.json` / `{her,ler}_wall_inserts.json` /
 `wall_profiles/*.csv` は `synrad3d/config/` にあります。内容は
 [`synrad3d/README.md`](synrad3d/README.md) を参照してください。
 
 > `*_component.json` / `*_ducttype.json` / `*_mag_others.json` などの台帳は dispog には
-> 無い手維持データです。最新の xlsm から `extract_config.py` で作り直せます（第13章）。
+> 無い手維持データです。最新の xlsm から `extract_config.py` で作り直せます（第14章）。
 
-### 11.5 ダクトブロック名の命名規則（旧 Denotation シートより）
+### 12.5 ダクトブロック名の命名規則（旧 Denotation シートより）
 
 `{ring}_ducts.json` などに現れるダクト名は、次の規則で構成されています
 （旧 xlsm の Denotation シートの凡例）。
@@ -800,7 +798,7 @@ Synrad3D wall 生成で使う `wall_shapes.json` / `{her,ler}_wall_inserts.json`
 基本は **`config/` の該当ファイルに追記するだけ**。Python 本体は変更しません。
 追記後はそのリングの dispog で再生成し、未解決が消えたか確認します。
 
-### 12.1 新しいマグネットが未解決になった場合
+### 13.1 新しいマグネットが未解決になった場合
 
 `dispog2scr.py` 実行時に例えば `未解決: QNEWLE` と出たら：
 
@@ -811,7 +809,7 @@ Synrad3D wall 生成で使う `wall_shapes.json` / `{her,ler}_wall_inserts.json`
    `"BNキー": "ブロック名"` を足すと、要素名を個別登録しなくても解決できます。
 4. 再生成して確認：`python dispog2scr.py sler_1802_60_1.dispog --ring LER --mag-only --preview`
 
-### 12.2 ビームダクトの追加・差し替え
+### 13.2 ビームダクトの追加・差し替え
 
 直す場所は **`config/{ring}_ducts.json` の 1 か所だけ**です。
 
@@ -827,24 +825,24 @@ Synrad3D wall 生成で使う `wall_shapes.json` / `{her,ler}_wall_inserts.json`
   書いた名前がそのまま挿入されます（図面側に同名ブロックが定義されている必要あり）。
 - 再生成して確認（`--duct-only`）。
 
-### 12.3 Duct_Table にも新しい行・列値を反映したい場合
+### 13.3 Duct_Table にも新しい行・列値を反映したい場合
 
 Duct_Table は Component（行の背骨）・Duct_Type・Mag Others の台帳から作ります。
 
 - **おすすめ（確実）**：元の xlsm に新規行・機器情報を追記し、
-  `python extract_config.py <その xlsm>` で台帳 config を作り直す（第13章）。
+  `python extract_config.py <その xlsm>` で台帳 config を作り直す（第14章）。
   Component の行構成・GV 境界行・Mag Others の振り分けは手維持データなので、xlsm を
   「正」として更新するのが安全です。
 - **手早く直す**：`{ring}_ducttype.json` にダクトの断面・注記等を 1 件追加すれば、
   そのダクトの物理列は引けます。ただし**行（Component の背骨）自体の追加は xlsm 経由が
   確実**です。
 
-### 12.4 幾何・レイヤ・色を変えたい場合
+### 13.4 幾何・レイヤ・色を変えたい場合
 
 `config/settings.json` を編集します（レイヤ名・色、文字高さ、座標スケール、クリア時の
 アンロック対象など）。
 
-### 12.5 マグネット名表示・ダクト角度のリング別調整
+### 13.5 マグネット名表示・ダクト角度のリング別調整
 
 マグネット名の注記とダクトの角度計算は HER と LER で定数・方向が異なり、
 `config/settings.json` のリング別設定で再現しています。
@@ -871,7 +869,7 @@ python extract_config.py  path/to/SKEKB_Layout_latest.xlsm
 
 これで次がまとめて作り直されます：`{ring}_ducts.json`・`{ring}_magnets.json`（旧分割
 ファイルから統合。オーダー済み `_Or` はセル色から判定して焼き込み）、Component /
-Duct_Type 台帳、Mag Others 列。旧分割形式は `config/legacy/` に退避されます。再生成後はバックアップ（または Git）で差分を確認すると安心です。
+Duct_Type 台帳、Mag Others 列。旧分割形式のファイルが `config/` にあれば `config/legacy/` に退避されます。再生成後はバックアップ（または Git）で差分を確認すると安心です。
 
 ---
 
@@ -909,8 +907,8 @@ Duct_Type 台帳、Mag Others 列。旧分割形式は `config/legacy/` に退�
   `-INSERT ? D*` で定義済みブロックを確認。`.scr` の改行が LF か（CR が混じると Mac で
   停止しやすい）。
 - **マグネット名が線の反対側（上下逆）に出る**：リング別のラベルオフセット方向の設定
-  （`settings.json` の `label_offset`）。HER と LER で向きが逆です（→ 12.5）。
-- **未解決要素が残る**：第12章のとおり `*_by_element.json` 等に追記。
+  （`settings.json` の `label_offset`）。HER と LER で向きが逆です（→ 13.5）。
+- **未解決要素が残る**：第13章のとおり `{ring}_magnets.json` / `{ring}_ducts.json` に追記。
 - **Mac でコマンド履歴を見たい**：`COPYHIST` でクリップボードにコピー（Text Window は
   Mac では開けない）。コマンドラインのパレットを広げて確認することも可。
 - **Duct_Table の値が合わない**：台帳（Component/Duct_Type/Mag Others）が古い可能性。
